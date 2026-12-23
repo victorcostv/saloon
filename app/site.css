@@ -127,6 +127,8 @@ body {
     box-shadow: 0 6px 0 var(--vinho-escuro);
 }
 
+a.selo { color: #fff !important; text-decoration: none; }
+
 .rodape { text-align: center; font-size: 0.9rem; margin-top: 8px; }
 .rodape a { color: var(--vinho-escuro); }
 .rodape a + a { margin-left: 14px; }
