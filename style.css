@@ -1,97 +1,150 @@
 /* ════════════════════════════════════════════════════════════
-   SALOON v5 — Cartoon (estilo original) + novas mecânicas
-   Base: branco + vinho #881337 + Bebas Neue + deserto cartoon
-   Mantidos do redesign: carta 3D, fichas de poker, estrela de
-   seleção, menu lateral, câmera entre jogadores.
+   SALOON — direção B do redesign (out/2026)
+   Papel creme com filete de latão sobre a arte do trailer, texto cor de
+   silhueta, um botão principal por tela, Ultra nos grandes momentos.
+   Ver docs/superpowers/specs/2026-10-18-redesign-ui-direcao-b-design.md.
    ════════════════════════════════════════════════════════════ */
 
-/* Fontes embutidas (SIL OFL) — o app roda sem rede. */
+/* Fontes embutidas (SIL OFL) — o app roda sem rede. Barlow para ler,
+   Barlow Condensed para rótulos e botões (sempre em caixa alta). */
 @font-face {
-    font-family: 'Bebas Neue';
+    font-family: 'Barlow';
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url('fonts/bebas-neue-latin.woff2') format('woff2');
+    src: url('fonts/barlow-latin-400.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-    font-family: 'Bebas Neue';
+    font-family: 'Barlow';
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url('fonts/bebas-neue-latin-ext.woff2') format('woff2');
+    src: url('fonts/barlow-latin-ext-400.woff2') format('woff2');
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-    font-family: 'Nunito';
+    font-family: 'Barlow';
     font-style: normal;
-    font-weight: 400 900;
+    font-weight: 500;
     font-display: block;
-    src: url('fonts/nunito-latin.woff2') format('woff2');
+    src: url('fonts/barlow-latin-500.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-    font-family: 'Nunito';
+    font-family: 'Barlow';
     font-style: normal;
-    font-weight: 400 900;
+    font-weight: 500;
     font-display: block;
-    src: url('fonts/nunito-latin-ext.woff2') format('woff2');
+    src: url('fonts/barlow-latin-ext-500.woff2') format('woff2');
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Barlow';
+    font-style: normal;
+    font-weight: 600;
+    font-display: block;
+    src: url('fonts/barlow-latin-600.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow';
+    font-style: normal;
+    font-weight: 600;
+    font-display: block;
+    src: url('fonts/barlow-latin-ext-600.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Barlow';
+    font-style: normal;
+    font-weight: 700;
+    font-display: block;
+    src: url('fonts/barlow-latin-700.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow';
+    font-style: normal;
+    font-weight: 700;
+    font-display: block;
+    src: url('fonts/barlow-latin-ext-700.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 600;
+    font-display: block;
+    src: url('fonts/barlow-condensed-latin-600.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 600;
+    font-display: block;
+    src: url('fonts/barlow-condensed-latin-ext-600.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 700;
+    font-display: block;
+    src: url('fonts/barlow-condensed-latin-700.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 700;
+    font-display: block;
+    src: url('fonts/barlow-condensed-latin-ext-700.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Ultra (Astigmatic, Apache 2.0): os grandes momentos — SALOON, nomes, manchetes. */
+@font-face {
+    font-family: 'Ultra';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('fonts/ultra-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Direção B do redesign (ver docs/superpowers/specs/2026-10-18-redesign-ui-direcao-b-design.md):
+   papel creme com filete de latão sobre a arte do trailer, texto cor de silhueta. */
 :root {
-    --vinho:        #881337;
-    --vinho-escuro: #5e0d26;
-    --vinho-fraco:  #c9a3b1;
-    --bg-card:      #ffffff;
-    --ink:          #3d1c04;
-    --ink-soft:     #7c4420;
-    --law:          #2563eb;
-    --law-light:    #60a5fa;
-    --outlaw:       #dc2626;
-    --outlaw-light: #f87171;
-    --accent:       #ffde59;
-    --border-color: #512503;
+    --creme:       #FFF1D8;   /* papel, cartas, botão secundário; texto sobre o cenário */
+    --silhueta:    #2A0B06;   /* texto, botão principal, contorno dos títulos */
+    --tinta:       #6B3A1A;   /* texto secundário sobre o papel */
+    --rotulo:      #8A4A1C;   /* rótulos em caixa alta sobre o papel */
+    --latao:       #C99A52;   /* filetes do papel e aro do botão principal */
+    --latao-claro: #E8B86A;   /* ícones e rótulos sobre fundo escuro */
+    --sol:         #EA7A1C;   /* seleção e "agora" (nunca em texto pequeno sobre o creme) */
+    --lei:         #3F78B5;   /* Lei: sempre com estrela */
+    --lei-tinta:   #2F5F93;
+    --fora:        #C4321F;   /* Fora da Lei: sempre com caveira */
+    --fora-tinta:  #A3281A;
 
-    /* aliases legados (HTML inline) */
-    --wine:       #881337;
-    --gold:       #ffde59;
-    --gold-light: #ffe88a;
-    --gold-dark:  #b8860b;
-    --cream:      #ffffff;
-    --cream-dark: #f7ecd9;
-
-    --font-display: 'Bebas Neue', sans-serif;
-    --font-serif:   'Bebas Neue', sans-serif;
-    --font-body:    'Nunito', sans-serif;
+    --font-display: 'Barlow Condensed', sans-serif;
+    --font-serif:   'Barlow Condensed', sans-serif;
+    --font-body:    'Barlow', sans-serif;
+    --font-titulo:  'Ultra', serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body { overflow: hidden; }
 
-/* O fundo do jogo é o céu da arte do deserto da tela inicial: quando o
-   cenário sai, o céu fica e os símbolos de faroeste aparecem por cima.
-   O degradê vai do laranja ao dourado pela tela inteira, com as pontas
-   suaves (curva em S), para não marcar nenhuma linha. A splash nativa
-   (ios/.../Splash.imageset) é o mesmo degradê.
-   --terra-h é a altura das montanhas na tela inicial. */
-:root {
-    --terra-h: max(30dvh, calc(100vw * 466 / 1024));
-    --ceu: linear-gradient(to bottom, #e3862b 0%, #e68e2e 25%, #ec9f36 50%, #f1b03d 75%, #f4b840 100%);
-}
-
-/* A cor do topo do céu segura o fundo enquanto a arte carrega (e atrás do teclado). */
-html { background-color: #e3862b; }
+/* A cor de silhueta segura o fundo enquanto a arte carrega (e atrás do teclado). */
+html { background-color: var(--silhueta); }
 
 body {
-    /* Símbolos de faroeste (images/fundo-simbolos.png, recortados do padrão
-       original, ver scripts/recorta-simbolos.py) sobre o céu. O ladrilho é
-       um ciclo exato, então repete na vertical sem costura. Largura = a da
-       coluna do app, para os desenhos terem o mesmo tamanho aqui e na mesa. */
-    background: url('images/fundo-simbolos.png') 50% 0 / min(100vw, calc(100dvh * 9 / 16)) auto repeat, var(--ceu);
-    background-color: #e3862b;
-    color: var(--vinho-escuro);
+    /* O fundo é o #cenario (abaixo); o body só segura a cor enquanto a arte carrega. */
+    background-color: var(--silhueta);
+    color: var(--silhueta);
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.6;
@@ -101,14 +154,68 @@ body {
     justify-content: center;
     align-items: center;
     -webkit-tap-highlight-color: transparent;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 
-/* Overlay de vitória/derrota — brilho nas BORDAS, atrás do conteúdo
-   (z-index 0; o conteúdo fica em z-index 2 e nunca é coberto) */
+/* ── Cenário ──
+   A arte do trailer atrás de cada tela. A cena vem de ajustaCenario (fx.js)
+   em body[data-cena]; o degradê do ::after escurece o topo (títulos) e o pé
+   (botões) para o texto creme ser lido sobre o céu. */
+#cenario {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--silhueta) center / cover no-repeat;
+}
+#cenario::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(42, 11, 6, 0.45) 0%, rgba(42, 11, 6, 0) 24%, rgba(42, 11, 6, 0) 55%, rgba(42, 11, 6, 0.78) 100%);
+}
+body[data-cena="cidade"] #cenario,
+body[data-cena="hora"] #cenario,
+body[data-cena="noite"] #cenario,
+body[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade.jpg'); }
+/* Nos momentos secretos (carta, fichas, duelo) a cidade de sempre fica mais
+   escura de ponta a ponta: o foco vai para a carta e para as fichas. */
+body[data-cena="noite"] #cenario::after {
+    background: linear-gradient(180deg, rgba(42, 11, 6, 0.62) 0%, rgba(42, 11, 6, 0.4) 30%, rgba(42, 11, 6, 0.48) 60%, rgba(30, 7, 5, 0.86) 100%);
+}
+/* Vitória da Fora da Lei: a mesma cidade sob um véu vermelho escuro. */
+body.bg-winner-outlaw[data-cena="fim"] #cenario::after {
+    background: linear-gradient(180deg, rgba(92, 14, 8, 0.58) 0%, rgba(70, 10, 6, 0.36) 40%, rgba(42, 11, 6, 0.82) 100%);
+}
+body[data-cena="salao"] #cenario { background-image: url('images/cenarios/salao.jpg'); }
+body[data-cena="salao"] #cenario::after {
+    background: linear-gradient(180deg, rgba(30, 7, 5, 0.65) 0%, rgba(30, 7, 5, 0.55) 45%, rgba(22, 5, 3, 0.9) 100%);
+}
+body[data-cena="fila"] #cenario { background-image: url('images/cenarios/fila.jpg'); }
+/* Janela larga (site no computador): a arte vertical fica inteira no meio,
+   e as bordas dela se apagam na cor de silhueta. */
+@media (min-aspect-ratio: 3/4) {
+    #cenario { background-size: auto 100%; }
+    body[data-cena="noite"] #cenario::after,
+    body[data-cena="salao"] #cenario::after {
+        background:
+            linear-gradient(90deg, var(--silhueta) calc(50% - 50dvh * 9 / 16), rgba(42, 11, 6, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(42, 11, 6, 0) calc(50% + 50dvh * 9 / 16 - 12vh), var(--silhueta) calc(50% + 50dvh * 9 / 16)),
+            linear-gradient(180deg, rgba(20, 6, 10, 0.55) 0%, rgba(20, 6, 10, 0.45) 45%, rgba(14, 4, 6, 0.85) 100%);
+    }
+    #cenario::after {
+        background:
+            linear-gradient(90deg, var(--silhueta) calc(50% - 50dvh * 9 / 16), rgba(42, 11, 6, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(42, 11, 6, 0) calc(50% + 50dvh * 9 / 16 - 12vh), var(--silhueta) calc(50% + 50dvh * 9 / 16)),
+            linear-gradient(180deg, rgba(42, 11, 6, 0.45) 0%, rgba(42, 11, 6, 0) 24%, rgba(42, 11, 6, 0) 55%, rgba(42, 11, 6, 0.78) 100%);
+    }
+}
+
+/* Overlay de vitória/derrota — brilho nas BORDAS, por cima do cenário e atrás
+   do conteúdo (z-index 1; o conteúdo fica em z-index 2 e nunca é coberto) */
 body::before {
     content: '';
     position: fixed; inset: 0;
-    z-index: 0; pointer-events: none;
+    z-index: 1; pointer-events: none;
     opacity: 0;
     transition: opacity 1s ease;
 }
@@ -187,7 +294,8 @@ body.bg-winner-outlaw::before {
 .screen.active .cascata > *:nth-child(9)  { animation-delay: 0.32s; }
 .screen.active .cascata > *:nth-child(n+10) { animation-delay: 0.36s; }
 @keyframes itemSobe {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(18px) scale(0.94); }
+    60%  { opacity: 1; transform: translateY(-2px) scale(1.01); }
     to   { opacity: 1; transform: none; }
 }
 
@@ -213,30 +321,38 @@ body.bg-winner-outlaw::before {
 h1, h2, h3 {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: 1px;
     margin-bottom: 16px;
+    color: var(--creme);
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+/* Dentro do papel, os títulos voltam ao escuro. */
+:is(.papel, .card, .setup-extras, .board-status, .confirma-caixa, .sabotage-board, .nota) :is(h1, h2, h3) {
+    color: var(--silhueta);
+    text-shadow: none;
 }
 
-.display { font-family: var(--font-display); letter-spacing: 2px; }
+.display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* O contorno é traçado ATRÁS do preenchimento (paint-order) e medido em em.
    Com text-shadow em px ele era desenhado por cima e, em texto pequeno,
    comia as letras — era o que deixava nomes e números embolados. */
+/* Manchetes e destaques em Ultra: preenchimento creme (ou da cor do time)
+   com contorno de silhueta, legíveis sobre o cenário e sobre o papel. */
 .neon-text {
-    color: #ffffff;
-    -webkit-text-stroke: 0.1em var(--vinho);
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    color: var(--creme);
+    -webkit-text-stroke: 0.08em var(--silhueta);
     paint-order: stroke fill;
-    text-shadow: 0 0.06em 0 var(--vinho);
+    text-shadow: 0 0.06em 0 var(--silhueta);
 }
-.neon-text.yellow { color: var(--accent); }
-.neon-text.blue {
-    -webkit-text-stroke-color: var(--law);
-    text-shadow: 0 0.06em 0 var(--law);
-}
-.neon-text.red {
-    -webkit-text-stroke-color: var(--outlaw);
-    text-shadow: 0 0.06em 0 var(--outlaw);
-}
+.neon-text.yellow { color: var(--sol); }
+.neon-text.blue { color: var(--lei); }
+.neon-text.red { color: var(--fora); }
 
 /* O botão de menu é fixo no canto superior direito. Títulos centralizados
    ganham folga dos dois lados para continuarem centrados sem passar por baixo dele. */
@@ -247,51 +363,74 @@ h1, h2, h3 {
     padding-right: 54px;
 }
 
+/* Título de tela, solto sobre o cenário: Ultra em caixa natural, creme com
+   contorno de silhueta (como o SALOON da abertura). */
 .titulo-tela {
-    color: #ffffff;
-    font-family: var(--font-display);
-    -webkit-text-stroke: 0.07em var(--vinho);
+    color: var(--creme);
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    -webkit-text-stroke: 0.08em var(--silhueta);
     paint-order: stroke fill;
-    text-shadow: 0 0.06em 0 var(--vinho);
+    text-shadow: 0 0.06em 0 var(--silhueta);
     text-align: center;
-    font-size: 1.7rem;
-    letter-spacing: 1.5px;
-    line-height: 1.25;
+    font-size: 1.6rem;
+    line-height: 1.2;
     margin-bottom: 12px;
+    text-transform: none;
+    letter-spacing: 0.01em;
 }
 
+/* Rótulo acima de um título ou de uma cena. */
 .eyebrow {
     font-family: var(--font-display);
-    font-size: 1.25rem;
-    letter-spacing: 3px;
-    color: #fff;
-    -webkit-text-stroke: 0.07em var(--vinho);
-    paint-order: stroke fill;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--creme);
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
     text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
 }
 
-/* Títulos soltos sobre a areia: brancos com contorno vinho, como os botões
-   e as fichas. Os que já têm cor de time (.neon-text) ficam de fora. */
+/* Títulos soltos sobre o cenário: como o .titulo-tela. Os que já têm cor de
+   time (.neon-text) ficam de fora. */
 .screen > h1.display:not(.neon-text),
 .screen > h2.display:not(.neon-text) {
-    color: #ffffff;
-    -webkit-text-stroke: 0.07em var(--vinho);
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    color: var(--creme);
+    -webkit-text-stroke: 0.08em var(--silhueta);
     paint-order: stroke fill;
-    text-shadow: 0 0.06em 0 var(--vinho);
+    text-shadow: 0 0.06em 0 var(--silhueta);
 }
 
-p { font-family: var(--font-body); font-weight: 700; }
+/* Texto solto sobre o cenário: creme com uma sombra curta. O que está dentro
+   do papel e das pílulas herda o escuro do body. Os parágrafos dentro de um
+   bloco sem classe (revelação do duelo) e das áreas do duelo e do Chefe no
+   online também ficam soltos sobre a cena. */
+.screen > p, .board-info, .scene-note, .lore-text,
+.screen > div:not([class]) > p,
+#online-duel-owner-area > p, #online-duel-action-area > p, #online-boss-action-area > p {
+    color: var(--creme);
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+}
+
+p { font-family: var(--font-body); font-weight: 500; text-transform: none; letter-spacing: normal; }
 .small { font-size: 0.85rem; }
-.text-muted { color: var(--ink-soft); }
+.text-muted { color: var(--tinta); }
 .lore-text {
     font-family: var(--font-body);
     font-style: italic;
     font-weight: 800;
     text-align: center;
+    text-transform: none;
+    letter-spacing: normal;
 }
 .error-msg {
-    color: #fff;
-    background: var(--outlaw);
+    color: var(--creme);
+    background: var(--fora);
     border-radius: 14px;
     padding: 2px 12px;
     font-family: var(--font-body);
@@ -301,6 +440,8 @@ p { font-family: var(--font-body); font-weight: 700; }
     font-weight: 800;
     text-align: center;
     display: none;
+    text-transform: none;
+    letter-spacing: normal;
 }
 .error-msg:not(:empty) { display: block; }
 
@@ -308,11 +449,23 @@ p { font-family: var(--font-body); font-weight: 700; }
    UTILITÁRIOS
    ════════════════════════════════════════════ */
 .hidden { display: none !important; }
+/* Some da tela, mas o leitor de tela continua lendo. */
+.sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
 .mt-4 { margin-top: 20px; }
 .mt-2 { margin-top: 10px; }
 .text-center { text-align: center; }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--sol); outline-offset: 2px; }
 
 /* ════════════════════════════════════════════
    FORMULÁRIOS
@@ -320,117 +473,119 @@ p { font-family: var(--font-body); font-weight: 700; }
 input[type="text"] {
     width: 100%;
     padding: 15px 25px;
-    background: rgba(255, 255, 255, 0.72);
-    border: 4px dashed var(--vinho);
-    border-radius: 40px;
-    color: var(--vinho);
+    background: var(--creme);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 8px 20px rgba(42, 11, 6, 0.3);
+    color: var(--silhueta);
     font-size: 1.8rem;
     font-weight: 700;
     font-family: var(--font-display);
     outline: none;
     text-align: center;
-    transition: background 0.15s, border-color 0.15s;
+    transition: box-shadow 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
-input[type="text"]::placeholder { color: rgba(136, 19, 55, 0.5); }
+input[type="text"]::placeholder { color: rgba(42, 11, 6, 0.45); }
+/* Foco: anel de 2 px em sol. */
 input[type="text"]:focus {
-    background: #ffffff;
-    border-style: solid;
-    box-shadow: 0 6px 0 rgba(136, 19, 55, 0.2);
+    box-shadow: inset 0 0 0 2px var(--sol), 0 8px 20px rgba(42, 11, 6, 0.3);
 }
 
 /* ════════════════════════════════════════════
-   BOTÕES — pílula branca simples (estilo original)
+   BOTÕES — um principal por tela (silhueta com aro de latão); o resto é
+   papel creme. Sem o degrau 3D antigo: ao tocar, desce 2 px.
    ════════════════════════════════════════════ */
 .btn {
-    padding: 15px 30px;
-    border: 6px solid var(--vinho);
-    border-radius: 40px;
+    min-height: 52px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 16px;
     font-family: var(--font-display);
-    font-size: 1.8rem;
+    font-size: 1.1rem;
     font-weight: 700;
-    letter-spacing: 1px;
+    line-height: 1.1;
     cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s, background-color 0.25s, color 0.25s, opacity 0.25s;
+    transition: transform 0.1s, box-shadow 0.1s, opacity 0.25s;
     text-align: center;
-    color: var(--vinho);
-    background: #ffffff;
-    box-shadow: 0 8px 0 var(--vinho);
+    color: var(--silhueta);
+    background: var(--creme);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 8px 20px rgba(42, 11, 6, 0.3);
     display: flex;
     justify-content: center;
     align-items: center;
     user-select: none;
     -webkit-user-select: none;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
 }
 .btn:active {
-    transform: translateY(6px);
-    box-shadow: 0 2px 0 var(--vinho) !important;
+    transform: translateY(2px);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 4px 10px rgba(42, 11, 6, 0.3);
 }
 
-/* Desabilitado: vira contorno esmaecido em vez de preenchido.
-   grayscale() virava um contorno oliva que parecia defeito, e
-   preenchido claro deixava o texto branco ilegível. */
+/* Desabilitado: o mesmo botão esmaecido, mas opaco — no rodapé fixo a lista
+   rola por baixo dele e apareceria através de um botão translúcido. */
 .btn:disabled {
-    /* Cor sólida (não translúcida): no rodapé fixo, a lista rola por baixo
-       do botão e aparecia através dele. */
-    background: #fcebd3;
-    color: var(--vinho-fraco);
-    border-color: var(--vinho-fraco);
-    box-shadow: 0 6px 0 rgba(136, 19, 55, 0.16) !important;
+    background: #D9C7A8;
+    color: rgba(42, 11, 6, 0.45);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.5) !important;
     pointer-events: none;
 }
-.btn.lg { width: 100%; padding: 20px; font-size: 1.8rem; }
-
-/* Ação principal da tela: preenchida, para não competir com as secundárias */
-.btn-primary {
-    background: var(--vinho);
-    color: #ffffff;
-    border-color: var(--vinho-escuro);
-    box-shadow: 0 8px 0 var(--vinho-escuro);
+.btn-primary:disabled {
+    background: #3A1F17;
+    color: rgba(255, 241, 216, 0.42);
+    box-shadow: 0 0 0 1.5px rgba(201, 154, 82, 0.35) !important;
 }
-.btn-primary:active { box-shadow: 0 2px 0 var(--vinho-escuro) !important; }
+.btn.lg { width: 100%; min-height: 60px; font-size: 1.3rem; }
+
+/* Ação principal da tela: silhueta com aro de latão. */
+.btn-primary {
+    min-height: 60px;
+    font-size: 1.3rem;
+    background: linear-gradient(180deg, #4A1A0E, var(--silhueta));
+    color: var(--creme);
+    box-shadow: inset 0 1px 0 rgba(255, 241, 216, 0.2), 0 0 0 1.5px var(--latao), 0 12px 28px rgba(42, 11, 6, 0.45);
+}
+.btn-primary:active { box-shadow: inset 0 1px 0 rgba(255, 241, 216, 0.2), 0 0 0 1.5px var(--latao), 0 6px 14px rgba(42, 11, 6, 0.45); }
 
 /* Escolhas binárias (votar, duelar): as cores dos dois times.
    O jogador já associa azul = Lei e vermelho = Fora-da-Lei pelas fichas e cartas. */
 .btn-law, .btn-outlaw {
-    color: #ffffff;
-    border-width: 6px;
+    color: var(--creme);
 }
 .btn-law {
-    background: var(--law);
-    border-color: #1d4ed8;
-    box-shadow: 0 8px 0 #1d4ed8;
+    background: var(--lei);
+    box-shadow: inset 0 0 0 1px rgba(255, 241, 216, 0.35), 0 0 0 1.5px var(--silhueta), 0 10px 24px rgba(42, 11, 6, 0.35);
 }
-.btn-law:active { box-shadow: 0 2px 0 #1d4ed8 !important; }
 .btn-outlaw {
-    background: var(--outlaw);
-    border-color: #991b1b;
-    box-shadow: 0 8px 0 #991b1b;
+    background: var(--fora);
+    box-shadow: inset 0 0 0 1px rgba(255, 241, 216, 0.35), 0 0 0 1.5px var(--silhueta), 0 10px 24px rgba(42, 11, 6, 0.35);
 }
-.btn-outlaw:active { box-shadow: 0 2px 0 #991b1b !important; }
+.btn-law:active, .btn-outlaw:active { box-shadow: inset 0 0 0 1px rgba(255, 241, 216, 0.35), 0 0 0 1.5px var(--silhueta), 0 4px 10px rgba(42, 11, 6, 0.35); }
 
+/* Secundários: o visual do .btn. */
 .btn-ghost, .btn-secondary {
-    border-width: 4px;
-    font-size: 1.4rem;
-    padding: 12px 24px;
-    box-shadow: 0 5px 0 var(--vinho);
+    min-height: 52px;
+    font-size: 1.1rem;
+    padding: 0 24px;
 }
-.btn-ghost:active, .btn-secondary:active { box-shadow: 0 2px 0 var(--vinho) !important; }
-.btn-ghost:disabled, .btn-secondary:disabled { box-shadow: 0 4px 0 var(--vinho-fraco) !important; }
 
 /* ════════════════════════════════════════════
-   PAINÉIS
+   PAPEL — tudo que se lê fica em papel creme, com filete duplo de latão
+   por dentro (como carta de baralho). Liso, sem textura.
    ════════════════════════════════════════════ */
-.card, .setup-extras, .board-status {
-    background: #ffffff;
-    border: 6px solid var(--vinho);
-    border-radius: 30px;
-    padding: 20px;
-    box-shadow: 0 10px 0 rgba(136, 19, 55, 0.1);
-    color: var(--vinho);
-    margin-bottom: 20px;
+.papel, .card, .setup-extras, .board-status, .confirma-caixa, .sabotage-board, .nota {
+    background: var(--creme);
+    color: var(--silhueta);
+    border: 0;
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 0 0 0 5px var(--creme), inset 0 0 0 6px rgba(201, 154, 82, 0.45), 0 14px 34px rgba(42, 11, 6, 0.38);
 }
-.card h3, .card p { color: var(--vinho); }
-.card .text-muted, .board-status .text-muted { color: var(--ink-soft); }
+.card, .setup-extras, .board-status { padding: 20px; margin-bottom: 20px; }
+.card h3, .card p { color: var(--silhueta); }
+.papel .text-muted, .card .text-muted, .board-status .text-muted { color: var(--tinta); }
 
 /* ════════════════════════════════════════════
    LISTAS
@@ -450,15 +605,19 @@ input[type="text"]:focus {
     font-size: 1.9rem;
     font-family: var(--font-display);
     font-weight: 700;
-    color: var(--vinho);
-    background: #ffffff;
-    border-radius: 40px;
-    border: 6px solid var(--vinho);
-    box-shadow: 0 6px 0 rgba(136, 19, 55, 0.1);
+    color: var(--silhueta);
+    background: var(--creme);
+    border: 0;
+    border-radius: 16px;
+    /* Pílula de papel: o anel interno é fino e de latão; estados e listas de
+       time trocam só --anel (cor) e --anel-w (espessura). */
+    box-shadow: inset 0 0 0 var(--anel-w, 1px) var(--anel, rgba(201, 154, 82, 0.7)), 0 8px 18px rgba(42, 11, 6, 0.28);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .list-group li button {
     background: none; border: none;
-    color: var(--outlaw);
+    color: var(--fora);
     cursor: pointer;
     display: flex; align-items: center;
     padding: 4px;
@@ -466,7 +625,6 @@ input[type="text"]:focus {
 }
 .list-group li button:hover { transform: scale(1.15); }
 
-/* Lista selecionável — com estrela ao escolher */
 /* Escolher jogadores (equipe, alvo do duelo, alvo do Chefe): grade de
    duas colunas, para até 10 nomes caberem sem rolar até o botão. */
 .selectable-list {
@@ -475,34 +633,55 @@ input[type="text"]:focus {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
 }
+/* Pílula de papel com o nome à esquerda e a marca à direita (prancha, quadro
+   Equipe). O recuo da direita é o da marca, para o nome cortar antes dela;
+   no iPhone SE, com 10 nomes longos, sobram ~10 letras por pílula. */
 .selectable-item {
-    padding: 12px 8px;
-    font-size: 1.4rem;
-    line-height: 1.1;
+    position: relative;
+    min-height: 52px;
+    padding: 0 42px 0 16px;
+    font-size: 1.2rem;
+    line-height: 52px;
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     font-family: var(--font-display);
-    text-align: center;
-    background: #ffffff;
-    border: 4px solid var(--vinho);
-    border-radius: 20px;
-    color: var(--vinho);
+    font-weight: 700;
+    text-align: left;
+    background: var(--creme);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 var(--anel-w, 1px) var(--anel, rgba(201, 154, 82, 0.7)), 0 8px 18px rgba(42, 11, 6, 0.28);
+    color: var(--silhueta);
     cursor: pointer;
     transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
     user-select: none;
     -webkit-user-select: none;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
 .selectable-item:active { transform: scale(0.97); }
-/* Sem anel branco externo (virava borda dupla) nem scale (desalinhava a lista):
-   o destaque é o fundo dourado + a sombra dura, na linguagem dos botões. */
-.selectable-item.selected {
-    background: var(--accent);
-    border-color: var(--vinho-escuro);
-    box-shadow: 0 4px 0 var(--vinho-escuro);
+/* A marca: um círculo vazio; escolhida, o ✓ creme num círculo escuro. */
+.selectable-item::after {
+    content: '';
+    position: absolute;
+    right: 12px; top: 50%;
+    width: 24px; height: 24px;
+    margin-top: -12px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1.5px solid rgba(42, 11, 6, 0.3);
 }
-.selectable-item.selected::before { content: '★ '; }
+.selectable-item.selected {
+    background: #FFD79A;
+    --anel: var(--sol);
+    --anel-w: 2px;
+}
+.selectable-item.selected::after {
+    border: 0;
+    background: var(--silhueta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF1D8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
 
 /* ════════════════════════════════════════════
    HUD — FICHAS DE POKER
@@ -523,32 +702,34 @@ input[type="text"]:focus {
 /* ════════════════════════════════════════════
    FICHAS DE PÔQUER
    ════════════════════════════════════════════
-   A arte é PNG recortado em círculo. A "lateral" da ficha — o relevo que
-   ela tinha quando era SVG — é uma sombra sólida deslocada; cada tela
-   escolhe a espessura em --chip-depth, e cada cor traz a sua lateral. */
+   A arte é SVG desenhado no art.js. A "lateral" da ficha é uma sombra
+   sólida deslocada; cada tela escolhe a espessura em --chip-depth, e cada
+   cor traz a sua lateral. */
 .chip-art {
     display: block;
     width: 100%; height: 100%;
     border-radius: 50%;
-    box-shadow: 0 var(--chip-depth, 3px) 0 var(--chip-side, #4a0a1e);
+    box-shadow: 0 var(--chip-depth, 3px) 0 var(--chip-side, var(--silhueta));
     -webkit-user-drag: none;
     user-select: none;
     pointer-events: none;
 }
-.chip-art.lei  { --chip-side: #14368a; }
-.chip-art.fora { --chip-side: #8f1313; }
-/* a vinho (verso e numerada) fica na lateral padrão */
+.chip-art.lei  { --chip-side: var(--lei-tinta); }
+.chip-art.fora { --chip-side: var(--fora-tinta); }
+/* o couro (verso e numerada) fica na lateral padrão */
 
+/* O número da missão, em Ultra, por cima da ficha de couro. */
 .chip-num {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: var(--font-display);
-    font-size: 1.55rem;
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    font-size: 1.25rem;
     line-height: 1;
-    color: #fdf3df;
+    color: var(--creme);
     pointer-events: none;
 }
 
@@ -572,10 +753,9 @@ input[type="text"]:focus {
     -webkit-backface-visibility: hidden;
 }
 .mission-bubble .mb-front { transform: rotateY(180deg); }
-.mission-bubble.current {
-    transform: scale(1.18) translateY(-3px);
-    filter: drop-shadow(0 0 5px var(--accent));
-}
+/* A missão da vez: a ficha sobe um pouco e ganha o anel de sol da prancha. */
+.mission-bubble.current { transform: translateY(-3px); }
+.mission-bubble.current .chip-art { box-shadow: 0 0 0 3px var(--creme), 0 0 0 5px var(--sol), 0 0 18px rgba(234, 122, 28, 0.6); }
 .miss-sub {
     position: absolute;
     bottom: -17px; left: 50%;
@@ -584,41 +764,56 @@ input[type="text"]:focus {
     font-size: 0.6rem;
     font-weight: 800;
     white-space: nowrap;
-    color: var(--vinho);
+    color: var(--silhueta);
     z-index: 2;
+    text-transform: none;
+    letter-spacing: normal;
 }
 
 /* Sem rejeições o placar some (ver updateBoardUI); o vão que o separava
    das fichas encolhe, deixando só o espaço do "2 sabotagens". */
 .board-status:has(.reject-track.hidden) .mission-track { margin-bottom: 14px; }
-.reject-track { animation: itemSobe 0.42s cubic-bezier(0.2, 0.8, 0.25, 1) backwards; }
-.reject-track p { color: var(--vinho); font-size: 1rem; text-align: center; font-family: var(--font-body); font-weight: 800; }
-.reject-track .neon-text.red { color: var(--outlaw); -webkit-text-stroke: 0; text-shadow: none; }
+/* Rejeições numa linha sob a trilha, como na prancha: o placar à esquerda,
+   as cinco mini-fichas à direita, separados das fichas por um filete. */
+.reject-track {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid rgba(201, 154, 82, 0.5);
+    padding-top: 12px;
+    animation: itemSobe 0.42s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+}
+.reject-track p { color: var(--tinta); font-size: 0.85rem; text-align: left; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+.reject-track .neon-text.red { color: var(--fora-tinta); font: inherit; -webkit-text-stroke: 0; text-shadow: none; }
 
 .reject-dots {
     display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 8px;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
 }
 .reject-dot {
     --chip-depth: 2px;
-    width: 22px; height: 22px;
+    width: 20px; height: 20px;
     flex-shrink: 0;
     transition: transform 0.25s;
 }
 
 .board-info { text-align: center; }
+/* O nome do xerife numa pílula de papel. Escuro, não azul: o xerife da
+   rodada pode ser de qualquer time, e o azul é a cor da Lei. */
 .sheriff-plaque {
     display: inline-block;
     font-family: var(--font-display);
-    color: var(--law);
-    background: #ffffff;
-    border: 3px solid var(--law);
+    color: var(--silhueta);
+    background: var(--creme);
     border-radius: 999px;
-    padding: 0 12px;
-    line-height: 1.35;
-    box-shadow: 0 3px 0 #1d4ed8;
+    padding: 0 14px;
+    line-height: 1.5;
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 6px 16px rgba(42, 11, 6, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 
 /* ════════════════════════════════════════════
@@ -654,16 +849,15 @@ input[type="text"]:focus {
 .scene-screen.active .act-pass > *,
 .scene-screen.active .scene-hud > * { animation: sceneIn 0.45s ease; }
 @keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
-body.scene-mode { background: var(--ceu); background-color: #e3862b; }
 
 .scene-cam {
     position: absolute;
     top: 0; left: 0;
     width: 100%;
     height: 200dvh;
-    /* Só os símbolos descem com a câmera; o céu fica parado no body
-       (que tira os dele enquanto a mesa está na tela). */
-    background: url('images/fundo-simbolos.png') 0 0 / 100% auto repeat-y;
+    /* O cenário fica parado no #cenario; a câmera só leva os textos e a mesa.
+       A fila (passe o celular) vira noite ao descer (ajustaCenario em fx.js). */
+    background: none;
     transform: translateY(0);
     transition: transform 0.85s cubic-bezier(0.62, 0.02, 0.24, 1);
     will-change: transform;
@@ -686,34 +880,44 @@ body.scene-mode { background: var(--ceu); background-color: #e3862b; }
 .act-table { top: 100dvh; height: 100dvh; }
 
 .scene-eyebrow {
-    font-family: var(--font-body);
-    font-weight: 900;
-    font-size: 0.95rem;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: var(--vinho);
-}
-.scene-name {
     font-family: var(--font-display);
-    font-size: clamp(2.6rem, 13vw, 4rem);
-    letter-spacing: 2px;
-    line-height: 1.02;
-    color: #ffffff;
-    -webkit-text-stroke: 0.07em var(--vinho);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--creme);
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+}
+/* O nome da vez, em Ultra, como o SALOON da abertura. --letras (marcaLetras,
+   em fx.js) é a palavra mais longa: cada letra ocupa ~0,92 da altura da
+   Ultra em caixa alta, então a letra encolhe para essa palavra caber na
+   largura da coluna (menos o recuo da cena) sem quebrar no meio. */
+.scene-name {
+    --letras: 6;
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    font-size: min(clamp(2.4rem, 12vw, 3.6rem), calc((min(100vw, 100dvh * 9 / 16) - 56px) / (var(--letras) * 0.92 + 0.2)));
+    word-break: keep-all;
+    line-height: 1.05;
+    color: var(--creme);
+    -webkit-text-stroke: 0.08em var(--silhueta);
     paint-order: stroke fill;
-    text-shadow: 0 0.06em 0 var(--vinho);
+    text-shadow: 0 0.06em 0 var(--silhueta);
     max-width: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
 }
 /* Frases de manchete (resultado do duelo) são mais longas que um nome. */
-.scene-name.menor { font-size: clamp(2.1rem, 10vw, 3rem); letter-spacing: 1px; text-wrap: balance; }
+.scene-name.menor { font-size: clamp(1.8rem, 8.5vw, 2.5rem); text-transform: none; text-wrap: balance; }
 .scene-note {
     margin-top: 10px;
     max-width: 24ch;
     font-family: var(--font-body);
-    font-weight: 700;
+    font-weight: 500;
     font-size: 0.95rem;
-    color: var(--vinho-escuro);
+    text-transform: none;
+    letter-spacing: normal;
 }
 /* Botões da cena: sempre no rodapé, trocando de papel a cada ato. */
 .scene-hud {
@@ -799,7 +1003,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     overflow: hidden;
-    box-shadow: 0 10px 22px rgba(94, 13, 38, 0.35), 0 2px 5px rgba(94, 13, 38, 0.3);
+    box-shadow: 0 10px 22px rgba(42, 11, 6, 0.35), 0 2px 5px rgba(42, 11, 6, 0.3);
 }
 
 /* Verso: o mesmo para todo mundo — verso por time entregaria a identidade. */
@@ -812,7 +1016,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     background: #f7f2e6;
     display: flex;
     flex-direction: column;
-    color: var(--ink);
+    color: var(--silhueta);
 }
 .face-frame {
     position: absolute; inset: 0;
@@ -821,8 +1025,8 @@ body.scene-mode #btn-hamburger { display: none !important; }
 }
 .team-law    .face-frame { background-image: url('images/card-front-law.jpg'); }
 .team-outlaw .face-frame { background-image: url('images/card-front-outlaw.jpg'); }
-.team-law    { --suit-color: var(--law); }
-.team-outlaw { --suit-color: var(--outlaw); }
+.team-law    { --suit-color: var(--lei); }
+.team-outlaw { --suit-color: var(--fora); }
 
 .face-content {
     position: relative;
@@ -851,17 +1055,21 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .face-role-name {
     font-family: var(--font-display);
     font-size: 2.1em;
-    letter-spacing: 1.5px;
     margin-bottom: 6px;
     line-height: 1.1;
     color: var(--suit-color);
+    text-shadow: none;   /* o h1 solto na cena tem sombra; na carta clara ela borrava o nome */
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .face-desc {
     font-family: var(--font-body);
     font-size: 0.92em;
     font-weight: 700;
-    color: var(--ink-soft);
+    color: var(--tinta);
     line-height: 1.35;
+    text-transform: none;
+    letter-spacing: normal;
 }
 
 /* Bloco extra dentro da carta (delegado / fora-da-lei / revólver)
@@ -871,42 +1079,48 @@ body.scene-mode #btn-hamburger { display: none !important; }
     margin-top: 10px;
     padding: 8px 10px;
     background: #fdf3df;
-    border: 2px dashed var(--vinho);
+    border: 2px dashed var(--latao);
     border-radius: 12px;
     font-family: var(--font-body);
     font-size: 0.88em;
     font-weight: 800;
-    color: var(--ink);
+    color: var(--silhueta);
+    text-transform: none;
+    letter-spacing: normal;
 }
 .face-extra h3 {
     font-family: var(--font-display);
     font-size: 1.19em;
-    color: var(--vinho);
+    color: var(--silhueta);
+    text-shadow: none;
     margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .face-extra ul { list-style: none; }
-.face-extra li { color: var(--outlaw); font-family: var(--font-display); font-size: 1.31em; }
-.face-extra .delegate-target { color: var(--outlaw); font-weight: 900; }
+.face-extra li { color: var(--fora); font-family: var(--font-display); font-size: 1.31em; text-transform: uppercase; letter-spacing: 0.06em; }
+.face-extra .delegate-target { color: var(--fora); font-weight: 900; }
 .face-extra .escrivao-nomes {
-    color: var(--law);
+    color: var(--lei);
     font-family: var(--font-display);
     font-size: 1.42em;
-    letter-spacing: 0.5px;
     text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .face-extra.falsificador-notice p {
     font-size: 0.82em;
     line-height: 1.25;
 }
-.face-extra.falsificador-notice b { color: var(--vinho); }
+.face-extra.falsificador-notice b { color: var(--silhueta); }
 .face-extra.revolver-line {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: var(--vinho);
+    color: var(--silhueta);
 }
-.face-extra.revolver-line img { width: 2em; height: 2em; object-fit: contain; }
+.face-extra.revolver-line svg { width: 2em; height: 2em; flex-shrink: 0; }
 
 /* ════════════════════════════════════════════
    TELA "PASSE O CELULAR" (duelo)
@@ -929,31 +1143,32 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .btn.surgindo { visibility: hidden; opacity: 0; }
 
 /* ════════════════════════════════════════════
-   MENU LATERAL — gaveta cartoon
+   MENU LATERAL — gaveta de papel
    ════════════════════════════════════════════ */
 #btn-hamburger {
     position: fixed;
     top: calc(14px + env(safe-area-inset-top));
     right: calc(14px + env(safe-area-inset-right));
     z-index: 1300;
-    width: 54px; height: 54px;
+    width: 44px; height: 44px;
     border-radius: 50%;
-    padding: 9px;
+    padding: 5px;
     display: none;
     align-items: center;
     justify-content: center;
-    background: #ffffff;
-    border: 4px solid var(--vinho);
-    box-shadow: 0 5px 0 var(--vinho);
+    background: var(--creme);
+    color: var(--silhueta);
+    border: 0;
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 6px 16px rgba(42, 11, 6, 0.3);
     cursor: pointer;
-    transition: transform 0.12s, box-shadow 0.12s;
+    transition: transform 0.12s;
 }
-#btn-hamburger:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--vinho); }
+#btn-hamburger:active { transform: translateY(2px); }
 #btn-hamburger svg { width: 100%; height: 100%; }
 
 #side-menu-overlay {
     position: fixed; inset: 0;
-    background: rgba(61, 28, 4, 0.55);
+    background: rgba(20, 6, 4, 0.6);
     z-index: 1150;
 }
 
@@ -964,76 +1179,147 @@ body.scene-mode #btn-hamburger { display: none !important; }
        página); animar o "right" pesava no celular. */
     transform: translateX(330px);
     width: 290px; height: 100%;
-    background: #ffffff;
-    border-left: 6px solid var(--vinho);
+    background: var(--creme);
+    color: var(--silhueta);
+    border-radius: 20px 0 0 20px;
     z-index: 1200;
     display: flex;
     flex-direction: column;
     padding: calc(76px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
     gap: 12px;
     transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.05);
-    box-shadow: -10px 0 0 rgba(136, 19, 55, 0.15);
+    /* o filete do papel, só do lado de dentro da tela */
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 5px 0 0 0 var(--creme), inset 6px 0 0 0 rgba(201, 154, 82, 0.45), -14px 0 34px rgba(42, 11, 6, 0.38);
 }
 #side-menu-panel.open { transform: none; }
 
 #side-menu-panel h2 {
-    color: var(--vinho);
-    font-family: var(--font-display);
-    font-size: 2rem;
+    color: var(--silhueta);
+    text-shadow: none;
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    font-size: 1.7rem;
     text-align: center;
-    border-bottom: 4px dashed var(--vinho);
+    border-bottom: 1px solid rgba(201, 154, 82, 0.55);
     padding-bottom: 10px;
     margin-bottom: 6px;
+    text-transform: uppercase;   /* a marca é sempre SALOON */
+    letter-spacing: 0.01em;
 }
 
+/* Linhas do menu: sem fundo próprio, separadas por um filete de latão. */
 .menu-btn {
-    justify-content: center;
-    padding: 15px;
-    border: 4px solid var(--vinho);
-    border-radius: 20px;
+    justify-content: flex-start;
+    min-height: 52px;
+    padding: 8px 6px;
+    border: 0;
+    border-bottom: 1px solid rgba(201, 154, 82, 0.55);
+    border-radius: 0;
     font-family: var(--font-display);
-    font-size: 1.5rem;
-    background: #fff;
-    color: var(--vinho);
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1;
+    background: none;
+    color: var(--silhueta);
     cursor: pointer;
     text-align: left;
     display: flex;
     align-items: center;
-    gap: 10px;
-    box-shadow: 0 4px 0 var(--vinho);
-    transition: transform 0.1s, box-shadow 0.1s;
+    gap: 12px;
+    transition: opacity 0.1s;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
 }
-.menu-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--vinho); }
-/* Vibração some onde o aparelho não vibra (iPhone no navegador). */
-.menu-btn[hidden] { display: none; }
+.menu-btn:active { opacity: 0.6; }
+/* Ícone à esquerda, sempre do mesmo tamanho; o texto ocupa o resto. */
+.menu-ico {
+    flex: 0 0 32px;
+    width: 32px; height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.menu-ico svg { width: 30px; height: 30px; }
+.menu-txt { flex: 1; min-width: 0; padding-top: 2px; }
+/* Som: alto-falante com ondas; desligado, sem ondas e riscado. */
+.menu-btn .ico-risco { display: none; }
+.menu-btn.mudo .ico-risco { display: inline; }
+.menu-btn.mudo .ico-ondas { display: none; }
 
-.menu-lang {
-    border: 4px solid var(--vinho);
-    border-radius: 20px;
-    padding: 12px 15px;
-    background: #fff;
+/* Bandeiras (SVG 3:2) com cantos arredondados e o contorno de silhueta. */
+.bandeira {
+    display: block;
+    width: 30px; height: 20px;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1.5px var(--silhueta);
 }
-.menu-lang .lang-label {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    color: var(--vinho);
-    margin-bottom: 8px;
+.bandeira svg { display: block; width: 100%; height: 100%; }
+
+/* Janelas do menu (idioma, feedback): por cima da gaveta e do botão. */
+.confirma.janela-menu { z-index: 1400; }
+.lista-idiomas {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0 16px;
 }
-.lang-row { display: flex; gap: 8px; }
 .lang-opt {
-    flex: 1;
-    padding: 8px;
-    border: 3px solid var(--vinho);
-    border-radius: 14px;
-    background: #fff;
-    color: var(--vinho);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--creme);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9);
+    color: var(--silhueta);
     font-family: var(--font-body);
-    font-weight: 800;
-    font-size: 0.95rem;
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-align: left;
     cursor: pointer;
     transition: background 0.15s;
+    text-transform: none;
+    letter-spacing: normal;
 }
-.lang-opt.active { background: var(--accent); }
+.lang-opt.active { background: rgba(234, 122, 28, 0.15); box-shadow: inset 0 0 0 2px var(--sol); }
+.lang-bandeira { flex: 0 0 30px; }
+
+/* Feedback: sobe junto com o teclado (--teclado vem do app.js). */
+#janela-feedback { padding-bottom: calc(24px + var(--teclado, 0px)); }
+#janela-feedback .confirma-caixa p { margin-bottom: 12px; }
+#feedback-texto {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    max-height: 30dvh;
+    resize: none;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--creme);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9);
+    color: var(--silhueta);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 1rem;   /* 16px: menos que isso o iPhone dá zoom no campo */
+    line-height: 1.35;
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+    text-transform: none;
+    letter-spacing: normal;
+}
+#feedback-texto::placeholder { color: rgba(42, 11, 6, 0.35); }
+#janela-feedback .feedback-aviso {
+    margin: -4px 0 14px;
+    color: var(--fora);
+    -webkit-user-select: text;
+    user-select: text;
+}
 
 .menu-home { margin-top: auto; }
 
@@ -1102,9 +1388,10 @@ body.scene-mode #btn-hamburger { display: none !important; }
     font-size: 1.6rem;
     font-size: min(1.95rem, max(1.2rem, calc((100cqh - 60px) / 10 * 0.52)));
     padding: 0;
-    border-width: 4px;
+    /* sombra curta: a lista rola e cortaria uma sombra longa nas bordas */
+    box-shadow: inset 0 0 0 var(--anel-w, 1px) var(--anel, rgba(201, 154, 82, 0.7)), 0 3px 8px rgba(42, 11, 6, 0.25);
     cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    transition: box-shadow 0.15s, background-color 0.15s;
 }
 /* O recuo é igual dos dois lados (o tamanho da lixeira), senão o nome
    não fica no centro de verdade. */
@@ -1124,25 +1411,29 @@ body.scene-mode #btn-hamburger { display: none !important; }
     top: 0;
     bottom: 0;
     padding: 0 6px;
-    color: var(--vinho);
+    color: var(--silhueta);
 }
 .linha-jogador .lixeira:hover  { transform: none; }
 .linha-jogador .lixeira:active { transform: scale(0.88); }
-/* A linha vazia do fim: tracejada e translúcida, com o "Nome do jogador". */
+/* A linha vazia do fim: tracejada e translúcida, com o "Nome do jogador"
+   (o "lugar livre" da prancha). */
 #player-setup-list li.vazia {
-    background: rgba(255, 255, 255, 0.72);
-    border-style: dashed;
-    color: rgba(136, 19, 55, 0.5);
+    background: rgba(255, 241, 216, 0.72);
+    border: 1.5px dashed rgba(42, 11, 6, 0.25);
+    box-shadow: none;
+    color: rgba(42, 11, 6, 0.5);
 }
 .linha-jogador.vazia .lixeira { visibility: hidden; }
 /* A linha que está recebendo o que se digita na barra: anel amarelo e
    um cursor piscando depois do texto. O anel é por DENTRO da borda —
    por fora, a lista (que rola) cortava ele nas laterais. */
 #player-setup-list li.editando {
-    background: #ffffff;
-    border-style: solid;
-    color: var(--vinho);
-    box-shadow: inset 0 0 0 4px var(--accent), 0 6px 0 rgba(136, 19, 55, 0.1);
+    background: var(--creme);
+    border: 0;
+    color: var(--silhueta);
+    --anel: var(--sol);
+    --anel-w: 3px;
+    box-shadow: inset 0 0 0 var(--anel-w) var(--anel), 0 3px 8px rgba(42, 11, 6, 0.25);
 }
 .linha-jogador.editando .nome::after {
     content: '';
@@ -1151,12 +1442,12 @@ body.scene-mode #btn-hamburger { display: none !important; }
     height: 0.8em;
     margin-left: 3px;
     vertical-align: -0.06em;
-    background: var(--vinho);
+    background: var(--silhueta);
     animation: cursorPisca 1s steps(1) infinite;
 }
 @keyframes cursorPisca { 50% { opacity: 0; } }
-/* Nome repetido: borda vermelha nas duas linhas até alguém corrigir. */
-#player-setup-list li.repetido { border-color: var(--outlaw); }
+/* Nome repetido: anel vermelho nas duas linhas até alguém corrigir. */
+#player-setup-list li.repetido { --anel: var(--fora); --anel-w: 2px; }
 /* A linha nova desce de trás da anterior e empurra o resto com suavidade;
    a que sai encolhe de volta. A margem negativa é a altura da linha + vão. */
 #player-setup-list li.nasce { animation: linhaNasce 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
@@ -1174,8 +1465,8 @@ body.scene-mode #btn-hamburger { display: none !important; }
 #screen-setup-players .setup-actions { padding-top: 12px; gap: 8px; }
 #screen-setup-players .setup-actions .error-msg { margin-top: 0; }
 #screen-setup-players .action-row .btn {
-    font-size: 1.5rem;
-    padding: 13px 10px;
+    font-size: 1.1rem;
+    padding: 0 10px;
 }
 #btn-go-to-advanced { flex: 1.4; }
 
@@ -1193,8 +1484,8 @@ body.scene-mode #btn-hamburger { display: none !important; }
     gap: 10px;
     padding: 8px 12px;
     background: #fff7ec;
-    border-top: 3px solid var(--vinho);
-    box-shadow: 0 -6px 16px rgba(94, 13, 38, 0.18);
+    border-top: 3px solid var(--latao);
+    box-shadow: 0 -6px 16px rgba(42, 11, 6, 0.18);
     transform: translate(-50%, var(--barra-y, 100dvh));
     transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1214,15 +1505,14 @@ body.scene-mode #btn-hamburger { display: none !important; }
     min-width: 0;
     height: 46px;
     padding: 0 14px;
-    border: 3px solid var(--vinho);
-    border-radius: 14px;
-    background: #ffffff;
-    box-shadow: none;
+    border: 0;
+    border-radius: 16px;
+    background: var(--creme);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9);
     font-size: 1.5rem;
-    letter-spacing: 1px;
     text-align: left;
 }
-.barra-nome input[type="text"]:focus { border-style: solid; box-shadow: none; }
+.barra-nome input[type="text"]:focus { box-shadow: inset 0 0 0 2px var(--sol); }
 .barra-nome input:focus-visible { outline: none; }
 .barra-nome button {
     background: none;
@@ -1230,68 +1520,81 @@ body.scene-mode #btn-hamburger { display: none !important; }
     padding: 8px 6px;
     font-family: var(--font-display);
     font-size: 1.5rem;
-    letter-spacing: 1px;
-    color: var(--vinho);
+    color: var(--silhueta);
     cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 
+/* Extras (prancha, quadro Extras): cartão de papel com a medalha, o texto,
+   o "i" e o interruptor. Ligado, o papel ganha o anel de sol. */
 .mode-card {
     position: relative;
-    background: #ffffff;
-    border: 4px solid var(--vinho);
+    background: var(--creme);
+    border: 0;
     border-radius: 20px;
-    padding: 14px 14px 14px 16px;
+    padding: 14px 16px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.12s;
-    box-shadow: 0 6px 0 rgba(136, 19, 55, 0.18);
+    transition: transform 0.1s, box-shadow 0.15s;
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 0 0 0 5px var(--creme), inset 0 0 0 6px rgba(201, 154, 82, 0.45), 0 14px 34px rgba(42, 11, 6, 0.38);
 }
-.mode-card:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(136, 19, 55, 0.18); }
+.mode-card:active { transform: scale(0.98); }
 .mode-card.selected {
-    border-color: var(--vinho-escuro);
-    box-shadow: 0 6px 0 rgba(136, 19, 55, 0.35);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 0 0 0 5px var(--creme), inset 0 0 0 6px rgba(201, 154, 82, 0.45), 0 0 0 2px var(--sol), 0 14px 34px rgba(42, 11, 6, 0.38);
 }
 
 .card-icon-container {
-    width: 60px; height: 60px;
+    width: 62px; height: 62px;
     display: flex;
     justify-content: center;
     align-items: center;
     flex-shrink: 0;
 }
-.rule-icon { max-width: 100%; max-height: 100%; object-fit: contain; }
+/* Medalhas ilustradas dos extras: redondas, com um filete escuro e sombra curta. */
+.rule-icon { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(42, 11, 6, 0.6), 0 4px 10px rgba(42, 11, 6, 0.35); }
 .card-content { flex: 1; min-width: 0; }
 .rule-title {
     font-family: var(--font-display);
     font-size: 1.35rem;
     line-height: 1.15;
-    color: var(--vinho);
+    color: var(--silhueta);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
-.card-check-container { margin-right: 4px; }
+/* O interruptor vai por último, à direita, como na prancha. */
+.card-check-container { order: 3; }
 
-/* Checkbox com estrela (mantido do redesign) */
+/* Interruptor: trilho escuro translúcido com a bolinha creme; ligado, o
+   trilho fica --sol e a bolinha corre para a direita. */
 .custom-checkbox {
-    width: 32px; height: 32px;
-    border: 4px solid var(--vinho);
-    border-radius: 10px;
+    width: 52px; height: 32px;
+    border: 0;
+    border-radius: 999px;
     display: block;
-    background: #fff;
+    background: rgba(42, 11, 6, 0.16);
     position: relative;
     transition: background 0.15s;
 }
-.hidden-check { display: none; }
-.hidden-check:checked + .custom-checkbox {
-    background: var(--vinho);
-}
-.hidden-check:checked + .custom-checkbox::after {
-    content: '★';
-    color: var(--accent);
+.custom-checkbox::after {
+    content: '';
     position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 1.25rem;
+    top: 4px; left: 4px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--creme);
+    box-shadow: 0 1px 3px rgba(42, 11, 6, 0.35);
+    transition: transform 0.15s;
+}
+.hidden-check { display: none; }
+.hidden-check:checked + .custom-checkbox, .custom-checkbox.checked-visual {
+    background: var(--sol);
+}
+.hidden-check:checked + .custom-checkbox::after, .custom-checkbox.checked-visual::after {
+    transform: translateX(20px);
+    box-shadow: 0 1px 3px rgba(42, 11, 6, 0.4);
 }
 
 /* No fluxo, à direita do texto: encostado no canto arredondado
@@ -1299,8 +1602,8 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .info-btn {
     width: 28px; height: 28px;
     flex-shrink: 0;
-    background: var(--vinho);
-    color: #fff;
+    background: var(--silhueta);
+    color: var(--creme);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1310,6 +1613,8 @@ body.scene-mode #btn-hamburger { display: none !important; }
     font-style: italic;
     font-weight: 800;
     cursor: pointer;
+    text-transform: none;
+    letter-spacing: normal;
 }
 .info-btn:active { transform: scale(0.9); }
 
@@ -1325,18 +1630,19 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .roles-reveal-final h3 {
     font-family: var(--font-display);
     font-size: 1.3rem;
-    letter-spacing: 2px;
-    color: #ffffff;
+    color: var(--creme);
     paint-order: stroke fill;
     margin: 0 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
-.roles-reveal-final h3.time-lei  { -webkit-text-stroke: 0.07em #1d4ed8; }
-.roles-reveal-final h3.time-fora { -webkit-text-stroke: 0.07em #991b1b; margin-top: 20px; }
+.roles-reveal-final h3.time-lei  { -webkit-text-stroke: 0.07em var(--lei-tinta); }
+.roles-reveal-final h3.time-fora { -webkit-text-stroke: 0.07em var(--fora-tinta); margin-top: 20px; }
 .roles-reveal-final .list-group { margin: 0; }
 
 /* Cada lista carrega a cor do seu time, como as fichas e as cartas. */
-#final-law-list li     { border-color: var(--law);    color: var(--law); }
-#final-outlaw-list li  { border-color: var(--outlaw); color: var(--outlaw); }
+#final-law-list li, #online-final-law-list li { --anel: var(--lei); --anel-w: 2px; color: var(--lei-tinta); }
+#final-outlaw-list li, #online-final-outlaw-list li { --anel: var(--fora); --anel-w: 2px; color: var(--fora-tinta); }
 
 /* Lista compacta: ícone do papel (o mesmo da carta), nome e cargo. */
 #final-law-list, #final-outlaw-list { gap: 6px; }
@@ -1345,7 +1651,6 @@ body.scene-mode #btn-hamburger { display: none !important; }
     gap: 10px;
     padding: 5px 16px 5px 8px;
     font-size: 1.35rem;
-    border-width: 4px;
 }
 .final-li .final-icone { width: 30px; height: 30px; flex-shrink: 0; }
 .final-li .final-icone svg { display: block; width: 100%; height: 100%; }
@@ -1368,7 +1673,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     .roles-reveal-final h3 { font-size: 1.1rem; margin-bottom: 4px; }
     .roles-reveal-final h3.time-fora { margin-top: 10px; }
     #final-law-list, #final-outlaw-list { gap: 4px; }
-    .roles-reveal-final .final-li { padding: 2px 14px 2px 6px; font-size: 1.15rem; border-width: 3px; }
+    .roles-reveal-final .final-li { padding: 2px 14px 2px 6px; font-size: 1.15rem; }
     .final-li .final-icone { width: 24px; height: 24px; }
 }
 
@@ -1377,13 +1682,14 @@ body.scene-mode #btn-hamburger { display: none !important; }
    ════════════════════════════════════════════ */
 
 .suspense-mark {
-    font-family: var(--font-display);
+    font-family: var(--font-titulo);
+    font-weight: 400;
     font-size: 5rem;
-    color: var(--accent);
-    text-shadow:
-        -2px -2px 0 var(--border-color), 2px -2px 0 var(--border-color),
-        -2px  2px 0 var(--border-color), 2px  2px 0 var(--border-color),
-         0 4px 0 var(--border-color);
+    color: var(--sol);
+    -webkit-text-stroke: 0.06em var(--silhueta);
+    paint-order: stroke fill;
+    text-shadow: 0 0.06em 0 var(--silhueta);
+    text-transform: none;
 }
 
 
@@ -1392,124 +1698,133 @@ body.scene-mode #btn-hamburger { display: none !important; }
     padding: 0;
     justify-content: center;
     align-items: center;
-    /* Quem anima a entrada é a abertura (logo e deserto), não a tela. */
+    /* Quem anima a entrada é a abertura (as nuvens chegando), não a tela. */
     animation: none;
 }
-#screen-splash img {
-    width: 46%;
-    max-width: 34vh;
-    /* Sobe o logo para o meio do céu, acima das montanhas. */
-    margin-bottom: calc(var(--terra-h) * 0.8);
-    filter: drop-shadow(0 8px 0 rgba(81, 37, 3, 0.3));
-    animation: splashBreath 3s ease-in-out infinite;
-    transition: opacity 0.5s ease 0.35s, scale 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25) 0.35s;
-}
-.splash-cta { transition: opacity 0.5s ease 0.8s; }
-/* Estado antes da entrada, sem transição: no iPhone a página ganha um
-   estilo provisório antes do style.css, e daí sairia uma transição falsa
-   que deixa o logo aparecendo antes da hora. */
-body.ab-inicio #screen-splash img { opacity: 0; scale: 0.85; transition: none; }
-body.ab-inicio .splash-cta { opacity: 0; transition: none; }
-body.ab-saindo #screen-splash img { opacity: 0; scale: 0.8; transition: opacity 0.3s ease-in, scale 0.3s ease-in; }
-body.ab-saindo .splash-cta { opacity: 0; transition: opacity 0.2s; }
-
-/* ── Abertura ──
-   A tela inicial é o deserto, em camadas recortadas da arte do usuário
-   (images/abertura/, ver scripts/recorta-deserto.py): o céu (o mesmo --ceu
-   do jogo), nuvens soltas e a terra (montanhas, chão e cactos). No toque, a
-   terra desce, as nuvens sobem e os símbolos do fundo carimbam no céu a
-   partir do dedo (montados em app.js). No fim a camada é idêntica ao fundo
-   do jogo e sai sem emenda. */
-#abertura {
-    --px: calc(var(--terra-h) / 466);   /* 1px da arte na tela */
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-    background: var(--ceu);
+/* SALOON em letra de madeira (Ultra), no meio do céu, entre o topo e o sol.
+   O id vence a regra dos títulos de tela, que recuam dos lados por causa do
+   botão de menu (que não existe nesta tela). */
+#screen-splash .splash-titulo {
+    position: absolute;
+    top: 26vh;
+    top: 26dvh;
+    left: 0; right: 0;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    font-family: 'Ultra', serif;
+    font-weight: 400;
+    font-size: min(14.2vw, 6.6dvh);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--creme);
+    -webkit-text-stroke: 0.06em var(--silhueta);
+    paint-order: stroke fill;
+    text-shadow: 0 0.06em 0 var(--silhueta);
     pointer-events: none;
+    transition: opacity 0.9s ease 0.2s;
 }
-#abertura.some { opacity: 0; transition: opacity 0.2s ease; }
-.ab-terra {
+/* "Quem é o Fora da Lei?" logo abaixo de SALOON. */
+#screen-splash .splash-sub {
     position: absolute;
-    bottom: 0;
-    left: 50%;
-    height: var(--terra-h);
-    width: auto;
-    max-width: none;
-    translate: -50% 0;
-    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.25, 1) 0.1s;
+    top: calc(26dvh + min(14.2vw, 6.6dvh) + 14px);
+    left: 0; right: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease 0.35s;
 }
-.ab-nuvem {
+.splash-cta {
     position: absolute;
-    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) 0.2s;
-}
-.ab-nuvem img {
-    display: block;
-    height: auto;
-    animation: nuvemVaga 10s ease-in-out infinite alternate;
-}
-/* A 1 e a 4 são cortadas na borda da arte: ficam coladas na borda da
-   tela e só vagam para fora, para o corte nunca aparecer. */
-.n1 { top: 10%; left: 0; }
-.n1 img { width: calc(165 * var(--px)); --vaga: -16px; animation-duration: 11s; }
-.n2 { top: 56%; left: -6%; transition-delay: 0.3s; }
-.n2 img { width: calc(289 * var(--px)); --vaga: 20px; animation-duration: 13s; }
-.n3 { top: 18%; right: 12%; transition-delay: 0.25s; }
-.n3 img { width: calc(181 * var(--px)); --vaga: -18px; animation-duration: 9s; }
-.n4 { top: 47%; right: 0; transition-delay: 0.35s; }
-.n4 img { width: calc(150 * var(--px)); --vaga: 14px; animation-duration: 10s; }
-@keyframes nuvemVaga {
-    from { translate: 0 0; }
-    to   { translate: var(--vaga) 0; }
-}
-body.ab-inicio .ab-terra { transform: translateY(100%); }
-body.ab-inicio .ab-nuvem { transform: translateY(-75dvh); }
-body.ab-inicio #abertura * { transition: none; }
-
-body.ab-saindo .ab-terra {
-    transform: translateY(105%);
-    transition: transform 0.65s cubic-bezier(0.55, 0, 0.8, 0.35);
-}
-body.ab-saindo .ab-nuvem {
-    transform: translateY(-75dvh);
-    transition: transform 0.7s cubic-bezier(0.55, 0, 0.8, 0.35);
-}
-body.ab-saindo .n2 { transition-delay: 0.04s; }
-body.ab-saindo .n3 { transition-delay: 0.08s; }
-body.ab-saindo .n4 { transition-delay: 0.02s; }
-
-/* Os símbolos carimbam: nascem pequenos e girados e assentam no lugar.
-   Ficam atrás da terra e das nuvens, que saem da frente. */
-.ab-simbolos { position: absolute; inset: 0; }
-/* Os símbolos carimbam: nascem pequenos e girados e assentam no lugar. */
-.ab-simbolo {
-    position: absolute;
-    background: url('images/abertura/simbolos.png') no-repeat;
-    opacity: 0;
-    animation: simboloCarimba 0.46s cubic-bezier(0.3, 1.45, 0.5, 1) var(--atraso, 0s) both;
-}
-@keyframes simboloCarimba {
-    0%   { opacity: 0; transform: scale(0.25) rotate(var(--giro, 0deg)); }
-    45%  { opacity: 1; }
-    100% { opacity: 1; transform: none; }
-}
-    100% { opacity: 1; transform: none; }
+    bottom: calc(env(safe-area-inset-bottom) + 34px);
+    left: 0; right: 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    color: var(--creme);
+    text-shadow: -1.5px -1.5px 0 var(--silhueta), 1.5px -1.5px 0 var(--silhueta), -1.5px 1.5px 0 var(--silhueta), 1.5px 1.5px 0 var(--silhueta), 0 3px 0 var(--silhueta);
+    animation: splashBreath 2s ease-in-out infinite;
+    transition: opacity 0.6s ease 1.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 @keyframes splashBreath {
     0%, 100% { transform: scale(1); }
     50%      { transform: scale(1.03); }
 }
-.splash-cta {
+/* Estado antes da entrada, sem transição: no iPhone a página ganha um
+   estilo provisório antes do style.css, e daí sairia uma transição falsa. */
+body.ab-inicio #screen-splash .splash-titulo,
+body.ab-inicio #screen-splash .splash-sub,
+body.ab-inicio .splash-cta { opacity: 0; transition: none; }
+body.ab-saindo .splash-cta { opacity: 0; transition: opacity 0.2s; }
+
+/* ── Abertura ──
+   A tela inicial é a cidade ao pôr do sol, montada em camadas recortadas da
+   arte (images/abertura/, ver scripts/camadas.swift). Só as nuvens se mexem:
+   o resto (céu, sol, montanhas, rua, prédios) fica parado.
+   Começa igual à splash nativa (ios/.../Splash.imageset): a cidade sem as
+   nuvens, cobrindo a tela, centralizada. Aí as nuvens chegam pelos lados e
+   ficam vagando. No toque, elas vão embora e a cidade em camadas se apaga.
+   Atrás dela está a mesma cidade, inteira, no #cenario (cidade.jpg tem a
+   mesma proporção, 1260 × 2241): a troca não aparece e a cidade fica. */
+#abertura {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+#abertura.some { opacity: 0; transition: opacity 0.2s ease; }
+/* A arte cobre a tela (como object-fit: cover), centralizada. */
+.ab-cena {
     position: absolute;
-    bottom: 44px; left: 0; right: 0;
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    letter-spacing: 2px;
-    color: #ffffff;
-    text-shadow: -1.5px -1.5px 0 var(--vinho), 1.5px -1.5px 0 var(--vinho), -1.5px 1.5px 0 var(--vinho), 1.5px 1.5px 0 var(--vinho), 0 3px 0 var(--vinho);
-    animation: splashBreath 2s ease-in-out infinite;
+    left: 50%;
+    top: 50%;
+    width: max(100vw, calc(100vh * 1260 / 2241));
+    width: max(100vw, calc(100dvh * 1260 / 2241));
+    aspect-ratio: 1260 / 2241;
+    translate: -50% -50%;
+}
+.ab-peca {
+    position: absolute;
+    display: block;
+    max-width: none;
+    height: auto;
+}
+.ab-ceu { left: 0; top: 0; width: 100%; height: 100%; }
+
+/* Cada nuvem vaga no seu ritmo (--vaga, --dur e --atraso no index.html).
+   Na entrada, chega pelo seu lado (o mesmo por onde vai embora), uma
+   depois da outra. */
+.ab-nuvem {
+    --entra: calc(var(--sai, -75vw) * 0.16);
+    will-change: transform;
+    animation: nuvemVaga var(--dur, 16s) ease-in-out var(--atraso, 0s) infinite alternate;
+    transition: opacity 1.4s ease calc(0.2s + var(--sai-atraso, 0.1s) * 4),
+                transform 2.4s cubic-bezier(0.2, 0.75, 0.3, 1) calc(0.2s + var(--sai-atraso, 0.1s) * 4);
+}
+@keyframes nuvemVaga {
+    from { translate: 0 0; }
+    to   { translate: var(--vaga, 2vw) 0; }
+}
+body.ab-inicio .ab-nuvem { opacity: 0; transform: translateX(var(--entra)); transition: none; }
+
+/* ── A saída ──
+   As nuvens vão embora pelos lados (continuam vagando enquanto voam, sem
+   pulo no toque) e a cidade se apaga. "transition: none" corta a entrada
+   se o toque vier antes dela acabar. */
+body.ab-saindo .ab-nuvem {
+    transition: none;
+    animation: nuvemVaga var(--dur, 16s) ease-in-out var(--atraso, 0s) infinite alternate,
+               saiNuvem 0.7s cubic-bezier(0.5, 0, 0.8, 0.4) var(--sai-atraso, 0.1s) both;
+}
+body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
+
+@keyframes saiNuvem {
+    0%   { transform: none; opacity: 1; }
+    100% { transform: translateX(var(--sai, -75vw)); opacity: 0; }
+}
+@keyframes apagaCena {
+    to { opacity: 0; }
 }
 
 .role-card { }
@@ -1541,20 +1856,21 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 7px 16px 7px 18px;
-    border: 3px solid var(--vinho);
+    padding: 9px 16px 9px 18px;
+    border: 0;
     border-radius: 999px;
-    background: #fff;
-    color: var(--vinho);
+    background: var(--creme);
+    color: var(--silhueta);
     font-family: var(--font-display);
     font-size: 1.1rem;
-    letter-spacing: 1px;
     white-space: nowrap;
-    box-shadow: 0 4px 0 var(--vinho), 0 8px 18px rgba(94, 13, 38, 0.25);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 8px 18px rgba(42, 11, 6, 0.3);
     cursor: pointer;
     transform: translateX(-50%);
     animation: rolarPula 1.6s ease-in-out infinite;
     transition: opacity 0.35s ease, visibility 0.35s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .tut-rolar .seta {
     width: 9px; height: 9px;
@@ -1573,24 +1889,29 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
 .tut-scroll .card h2 {
     font-family: var(--font-display);
     font-size: 1.6rem;
-    letter-spacing: 1.5px;
-    color: var(--vinho);
+    color: var(--silhueta);
     line-height: 1;
     margin-bottom: 10px;
     display: flex;
     align-items: center;
     gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
-.tut-scroll .card p { font-size: 0.92rem; color: var(--ink-soft); line-height: 1.45; font-family: var(--font-body); }
-.tut-scroll .card p strong { color: var(--vinho); }
+.tut-scroll .card p { font-size: 0.92rem; color: var(--tinta); line-height: 1.45; font-family: var(--font-body); text-transform: none; letter-spacing: normal; }
+.tut-scroll .card p strong { color: var(--silhueta); }
 .tut-scroll .card p + p { margin-top: 8px; }
+/* Frase de abertura do "Como jogar", solta sobre o cenário. */
 .tut-sub {
     text-align: center;
-    color: var(--vinho-escuro);
+    color: var(--creme);
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
     font-family: var(--font-body);
-    font-weight: 800;
+    font-weight: 600;
     font-size: 0.95rem;
     margin: 0 0 12px;
+    text-transform: none;
+    letter-spacing: normal;
 }
 
 /* Mini-cartas dos times: a mesma moldura e o mesmo ícone das cartas da
@@ -1620,7 +1941,7 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     border-radius: 5% / 3.6%;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    box-shadow: 0 6px 14px rgba(94, 13, 38, 0.28), 0 1px 3px rgba(94, 13, 38, 0.25);
+    box-shadow: 0 6px 14px rgba(42, 11, 6, 0.28), 0 1px 3px rgba(42, 11, 6, 0.25);
 }
 .mini-frente {
     transform: rotateY(180deg);
@@ -1639,19 +1960,22 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
 .mini-card .nome {
     font-family: var(--font-display);
     font-size: 1.05rem;
-    letter-spacing: 0.5px;
     line-height: 1;
     text-wrap: balance;
     color: var(--suit-color);
     margin-top: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .mini-card .meta {
     font-family: var(--font-body);
     font-size: 0.64rem;
     font-weight: 800;
-    color: var(--ink-soft);
+    color: var(--tinta);
     line-height: 1.25;
     margin-top: 4px;
+    text-transform: none;
+    letter-spacing: normal;
 }
 
 /* Fichas ilustrativas: as mesmas PNG do tabuleiro. As de missões já
@@ -1664,7 +1988,7 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     flex-shrink: 0;
     perspective: 400px;
 }
-.tut-ficha .chip-num { font-size: 1.35rem; }
+.tut-ficha .chip-num { font-size: 1.05rem; }
 .tf-inner { position: absolute; inset: 0; transform-style: preserve-3d; }
 .tf-lado {
     position: absolute; inset: 0;
@@ -1672,8 +1996,8 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     -webkit-backface-visibility: hidden;
 }
 .tf-frente { transform: rotateY(180deg); }
-.tut-h2-img { width: 30px; height: 30px; object-fit: contain; }
-.chip-legenda { display: flex; justify-content: center; gap: 18px; font-family: var(--font-body); font-size: 0.74rem; font-weight: 800; color: var(--ink-soft); }
+.tut-h2-img { display: inline-block; width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+.chip-legenda { display: flex; justify-content: center; gap: 18px; font-family: var(--font-body); font-size: 0.74rem; font-weight: 800; color: var(--tinta); text-transform: none; letter-spacing: normal; }
 .chip-legenda i { font-style: normal; }
 .chip-legenda .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
 
@@ -1683,7 +2007,7 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     content: '';
     position: absolute;
     left: 22px; top: 20px; bottom: 20px;
-    border-left: 4px dashed var(--vinho);
+    border-left: 4px dashed var(--latao);
     opacity: 0.45;
 }
 .passo { position: relative; padding: 2px 0 18px; }
@@ -1693,63 +2017,67 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     left: -56px; top: 0;
     width: 46px; height: 46px;
     border-radius: 50%;
-    border: 2px solid var(--vinho);
+    border: 2px solid var(--latao);
     background:
-        radial-gradient(circle, #fff 0 61%, transparent 61.5%),
-        repeating-conic-gradient(var(--accent) 0deg 18deg, #fff 18deg 45deg);
-    box-shadow: 0 4px 0 rgba(136, 19, 55, 0.25);
+        radial-gradient(circle, var(--creme) 0 61%, transparent 61.5%),
+        repeating-conic-gradient(from -7.5deg, var(--sol) 0deg 15deg, var(--creme) 15deg 45deg);
+    box-shadow: 0 0 0 1px rgba(42, 11, 6, 0.25), 0 4px 10px rgba(42, 11, 6, 0.25);
 }
 .passo .num span {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
     font-family: var(--font-display);
     font-size: 1.4rem;
-    color: var(--vinho);
+    color: var(--silhueta);
     padding-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .passo h3 {
     font-family: var(--font-display);
     font-size: 1.3rem;
-    letter-spacing: 1px;
-    color: var(--vinho);
+    color: var(--silhueta);
     line-height: 1.1;
     display: flex;
     align-items: center;
     gap: 7px;
     margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .passo h3 svg { flex-shrink: 0; }
 .passo p { font-size: 0.86rem !important; }
 
 /* Alertas e notas */
 .alerta {
-    background: #fff3f3;
-    border: 3px dashed var(--outlaw);
-    border-radius: 14px;
+    background: rgba(196, 50, 31, 0.07);
+    border: 1.5px dashed var(--fora);
+    border-radius: 12px;
     padding: 10px 12px;
     font-family: var(--font-body);
     font-size: 0.85rem;
     font-weight: 800;
-    color: var(--ink);
+    color: var(--silhueta);
     margin-top: 14px;
     display: flex;
     gap: 8px;
     align-items: flex-start;
+    text-transform: none;
+    letter-spacing: normal;
 }
-.alerta .bang { font-family: var(--font-display); font-size: 1.5rem; color: var(--outlaw); line-height: 1; }
-.alerta strong { color: var(--outlaw); }
+.alerta .bang { font-family: var(--font-display); font-size: 1.5rem; color: var(--fora); line-height: 1; text-transform: uppercase; letter-spacing: 0.06em; }
+.alerta strong { color: var(--fora); }
 .nota {
-    background: #fdf3df;
-    border: 2px dashed var(--vinho);
     border-radius: 12px;
     padding: 8px 12px;
     font-family: var(--font-body);
     font-size: 0.82rem;
     font-weight: 800;
-    color: var(--ink);
     margin-top: 10px;
+    text-transform: none;
+    letter-spacing: normal;
 }
-.nota strong { color: var(--vinho); }
+.nota strong { color: var(--silhueta); }
 
 /* ── Como jogar: animações ao rolar ──
    _revelaAoRolar (app.js) marca com .revela tudo o que anima e acrescenta
@@ -1797,7 +2125,7 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
 .chips-row.visivel .tut-ficha.atual { animation: fichaAtual 1.8s ease-in-out 2s infinite; }
 @keyframes fichaAtual {
     0%, 100% { transform: none; filter: none; }
-    50%      { transform: translateY(-3px) scale(1.1); filter: drop-shadow(0 0 6px var(--accent)); }
+    50%      { transform: translateY(-3px) scale(1.1); filter: drop-shadow(0 0 6px var(--sol)); }
 }
 .tut-scroll .chip-legenda.revela { transition-delay: calc(var(--atraso, 0s) + 1.4s); }
 .tut-scroll .chip-legenda.revela:not(.visivel) { opacity: 0; }
@@ -1839,8 +2167,11 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     font-family: var(--font-body);
     font-weight: 800;
     font-size: 0.9rem;
-    color: var(--vinho-escuro);
+    color: var(--creme);
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
     margin-top: 8px;
+    text-transform: none;
+    letter-spacing: normal;
 }
 .chip-row { display: flex; gap: 24px; align-items: flex-start; justify-content: center; }
 .chip-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -1882,11 +2213,12 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
 .chip-rotulo {
     font-family: var(--font-display);
     font-size: 1.5rem;
-    letter-spacing: 2px;
-    color: #fff;
+    color: var(--creme);
     line-height: 1;
-    text-shadow: -1.5px -1.5px 0 var(--vinho), 1.5px -1.5px 0 var(--vinho), -1.5px 1.5px 0 var(--vinho), 1.5px 1.5px 0 var(--vinho), 0 3px 0 var(--vinho);
+    text-shadow: -1.5px -1.5px 0 var(--silhueta), 1.5px -1.5px 0 var(--silhueta), -1.5px 1.5px 0 var(--silhueta), 1.5px 1.5px 0 var(--silhueta), 0 3px 0 var(--silhueta);
     transition: opacity 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .chip-col.some .chip-rotulo { opacity: 0; }
 
@@ -1907,12 +2239,14 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     font-family: var(--font-body);
     font-weight: 900;
     font-size: 0.9rem;
-    color: #fff;
-    background: var(--outlaw);
+    color: var(--creme);
+    background: var(--fora);
     border-radius: 14px;
     padding: 6px 14px;
     opacity: 0;
     transition: opacity 0.25s;
+    text-transform: none;
+    letter-spacing: normal;
 }
 .aviso-lei.on { opacity: 1; animation: aLei 0.7s ease; }
 @keyframes aLei { 0%,100% { transform: scale(1); } 30% { transform: scale(1.1); } }
@@ -1921,12 +2255,13 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     text-align: center;
     font-family: var(--font-display);
     font-size: 1.7rem;
-    letter-spacing: 1.5px;
-    color: #fff;
-    text-shadow: -1.5px -1.5px 0 var(--vinho), 1.5px -1.5px 0 var(--vinho), -1.5px 1.5px 0 var(--vinho), 1.5px 1.5px 0 var(--vinho), 0 3px 0 var(--vinho);
+    color: var(--creme);
+    text-shadow: -1.5px -1.5px 0 var(--silhueta), 1.5px -1.5px 0 var(--silhueta), -1.5px 1.5px 0 var(--silhueta), 1.5px 1.5px 0 var(--silhueta), 0 3px 0 var(--silhueta);
     opacity: 0;
     transform: scale(0.7);
     transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2,1.4,0.4,1);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 .chip-confirm.on { opacity: 1; transform: scale(1); }
 
@@ -1944,6 +2279,8 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     font-weight: 800;
     font-size: 0.88rem;
     margin: 4px 0 6px;
+    text-transform: none;
+    letter-spacing: normal;
 }
 .result-table {
     flex: 1;
@@ -1994,46 +2331,40 @@ body.ab-saindo .n4 { transition-delay: 0.02s; }
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #fff;
-    border: 5px solid var(--vinho);
     border-radius: 999px;
     padding: 8px 22px;
     width: fit-content;
-    box-shadow: 0 6px 0 rgba(136, 19, 55, 0.2);
     opacity: 0;
     transform: scale(0.7);
     transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2,1.4,0.4,1);
 }
 .sabotage-board.on { opacity: 1; transform: scale(1); }
-.sabotage-board .sb-label { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 1px; color: var(--vinho); padding-top: 2px; }
+.sabotage-board .sb-label { font-family: var(--font-display); font-size: 1.3rem; color: var(--silhueta); padding-top: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+/* O número numa ficha de pôquer como as do art.js: 8 listras creme e o
+   miolo com aro; vermelha com sabotagem, azul sem nenhuma. */
 .sabotage-board .sb-num {
-    min-width: 44px; height: 44px;
+    --cor-ficha: var(--fora);
+    --lado-ficha: var(--fora-tinta);
+    min-width: 46px; height: 46px;
     border-radius: 50%;
-    border: 2px solid var(--outlaw-dark, #b91c1c);
     background:
-        radial-gradient(circle, var(--outlaw) 0 61%, transparent 61.5%),
-        repeating-conic-gradient(#fff 0deg 18deg, var(--outlaw) 18deg 45deg);
+        radial-gradient(circle, var(--cor-ficha) 0 56%, rgba(255, 241, 216, 0.7) 56.5% 60%, var(--cor-ficha) 60.5% 67%, transparent 67.5%),
+        repeating-conic-gradient(from -7.5deg, var(--creme) 0deg 15deg, var(--cor-ficha) 15deg 45deg);
     display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-display); font-size: 1.45rem; color: #fff; padding-top: 2px;
-    box-shadow: 0 3px 0 rgba(136, 19, 55, 0.3);
+    font-family: var(--font-titulo); font-weight: 400; font-size: 1.15rem; color: var(--creme);
+    box-shadow: 0 0 0 1.5px rgba(42, 11, 6, 0.35), 0 3px 0 var(--lado-ficha);
 }
-.sabotage-board.zero .sb-num {
-    border-color: #1d4ed8;
-    background:
-        radial-gradient(circle, var(--law) 0 61%, transparent 61.5%),
-        repeating-conic-gradient(#fff 0deg 18deg, var(--law) 18deg 45deg);
-}
+.sabotage-board.zero .sb-num { --cor-ficha: var(--lei); --lado-ficha: var(--lei-tinta); }
 
+/* Vazio fica invisível; com texto entra carimbado (ver .carimbo). */
 #mission-outcome {
     margin-top: 16px;
     font-size: 2.3rem;
     letter-spacing: 2px;
     line-height: 1;
     opacity: 0;
-    transform: scale(0.6);
-    transition: opacity 0.25s, transform 0.45s cubic-bezier(0.2,1.5,0.4,1);
 }
-#mission-outcome:not(:empty) { opacity: 1; transform: scale(1); }
+#mission-outcome:not(:empty) { opacity: 1; }
 #mission-outcome-lore { opacity: 0; transition: opacity 0.5s ease 0.15s; }
 #mission-outcome-lore.on { opacity: 1; }
 
@@ -2059,7 +2390,7 @@ body.suspense-dim::after {
 
 @media (prefers-reduced-motion: reduce) {
     .result-chip.thrown, .result-chip.slam, .result-chip.slam-blue { animation: none; opacity: 1; }
-    .sabotage-board, #mission-outcome, #mission-outcome-lore { transition: none !important; }
+    .sabotage-board, #mission-outcome-lore { transition: none !important; }
     #app-container.result-shake { animation: none; }
     body.suspense-dim::after { display: none; }
 }
@@ -2070,9 +2401,11 @@ body.suspense-dim::after {
     font-family: var(--font-body);
     font-size: 0.7rem;
     font-weight: 800;
-    color: var(--vinho);
+    color: var(--silhueta);
     opacity: 0.75;
     margin-top: 2px;
+    text-transform: none;
+    letter-spacing: normal;
 }
 .mode-card.shake-req { animation: shakeReq 0.5s ease; }
 @keyframes shakeReq {
@@ -2086,7 +2419,7 @@ body.suspense-dim::after {
 /* Requisito não atendido: card apagado e o aviso em destaque.
    Atendido, o aviso some — já não diz nada ao jogador. */
 .mode-card.disabled-card { filter: opacity(0.5); }   /* filter, não opacity: a entrada anima a opacidade */
-.mode-card.disabled-card .rule-req { color: var(--outlaw); opacity: 1; }
+.mode-card.disabled-card .rule-req { color: var(--fora); opacity: 1; }
 .mode-card:not(.disabled-card) .rule-req { display: none; }
 
 /* Subtítulo do nome da expansão (os personagens) */
@@ -2095,9 +2428,11 @@ body.suspense-dim::after {
     font-family: var(--font-body);
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--ink-soft);
+    color: var(--tinta);
     margin-top: 2px;
     line-height: 1.2;
+    text-transform: none;
+    letter-spacing: normal;
 }
 
 
@@ -2135,14 +2470,14 @@ body.suspense-dim::after {
 #voting-team-preview li {
     padding: 6px 18px;
     font-size: 1.5rem;
-    border-width: 4px;
 }
 /* Número em destaque dentro de cartão branco (o amarelo sumia no branco). */
 .destaque {
-    color: var(--vinho);
+    color: var(--silhueta);
     font-family: var(--font-display);
     font-size: 1.25em;
-    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 
 /* ── Janela de confirmação ── */
@@ -2154,33 +2489,35 @@ body.suspense-dim::after {
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(40, 8, 20, 0.55);
+    background: rgba(20, 6, 4, 0.6);
     animation: confirmaEntra 0.2s ease;
 }
 .confirma.hidden { display: none !important; }
 .confirma-caixa {
     width: min(100%, 340px);
-    background: #fff;
-    border: 5px solid var(--vinho);
     border-radius: 24px;
     padding: 22px 20px 20px;
     text-align: center;
-    box-shadow: 0 8px 0 var(--vinho);
     animation: confirmaCaixa 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 .confirma-caixa h3 {
-    font-family: var(--font-display);
-    font-size: 1.8rem;
-    letter-spacing: 1px;
-    color: var(--vinho);
-    margin-bottom: 6px;
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--silhueta);
+    margin-bottom: 8px;
+    text-transform: none;
+    letter-spacing: 0.01em;
 }
 .confirma-caixa p {
     font-family: var(--font-body);
     font-weight: 700;
     font-size: 0.95rem;
-    color: var(--ink-soft);
+    color: var(--tinta);
     margin-bottom: 18px;
+    text-transform: none;
+    letter-spacing: normal;
 }
 .confirma-botoes { display: flex; gap: 10px; }
 .confirma-botoes .btn { flex: 1; font-size: 1.3rem; padding: 11px 8px; }
@@ -2190,5 +2527,599 @@ body.suspense-dim::after {
 /* Nome de time dentro de cartão branco: letra colorida (o branco com
    contorno do título sumia no fundo branco). */
 .card .neon-text.blue, .card .neon-text.red { -webkit-text-stroke: 0; text-shadow: none; }
-.card .neon-text.blue { color: var(--law); }
-.card .neon-text.red  { color: var(--outlaw); }
+.card .neon-text.blue { color: var(--lei); }
+.card .neon-text.red  { color: var(--fora); }
+
+/* ════════════════════════════════════════════
+   VIDA NOS MOMENTOS IMPORTANTES (out/2026)
+   ────────────────────────────────────────────
+   Trazido do vídeo de anúncio: manchetes carimbadas, a carta que
+   respira e brilha ao virar, fichas balançando, clarão nas bordas
+   e raios no fim. (A luz colorida atrás da carta e a batida ao virar
+   foram testadas e o usuário não gostou.) Tudo curto, só em opacidade/posição/escala/giro (o
+   celular faz sem redesenhar), e desligado em "Reduzir movimento".
+   ════════════════════════════════════════════ */
+
+/* Manchete carimbada: chega grande e assenta com um quique (carimba() em
+   fx.js põe a classe e o atraso). Na mesa ela vence o fade dos textos. */
+.carimbo,
+.scene-screen.active .act-pass > .carimbo {
+    animation: carimbo 0.5s cubic-bezier(0.25, 0.9, 0.35, 1) both;
+}
+@keyframes carimbo {
+    0%   { opacity: 0; scale: 1.8; }
+    45%  { opacity: 1; scale: 0.94; }
+    70%  { scale: 1.03; }
+    100% { opacity: 1; scale: 1; }
+}
+/* "Missão sabotada!" entra torta e dá um tremidinho ao assentar. */
+.torto { rotate: -3deg; }
+.carimbo.torto {
+    animation: carimbo 0.5s cubic-bezier(0.25, 0.9, 0.35, 1) both,
+               tremeTitulo 0.4s ease 0.45s;
+}
+@keyframes tremeTitulo {
+    20% { translate: -6px 0; }
+    40% { translate: 5px 0; }
+    60% { translate: -3px 0; }
+    80% { translate: 2px 0; }
+}
+
+/* A carta de costas respira sobre o feltro até alguém tocar em "Revelar".
+   (translate/rotate somam ao transform da carta, que segue livre para crescer.) */
+.card3d:not(.big) { animation: cartaFlutua 3.4s ease-in-out infinite; }
+@keyframes cartaFlutua {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    50%      { translate: 0 -6px; rotate: 1.5deg; }
+}
+/* Ao virar, um brilho passa uma vez pela frente, como reflexo numa carta
+   nova. Fica parado fora da carta (à esquerda) até a virada; a carta corta
+   o que passa da borda. */
+.card-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0) 70%);
+    translate: -120% 0;
+}
+.card-inner.flipped .card-face::after { animation: brilhoCarta 0.9s ease-in-out 0.55s; }
+@keyframes brilhoCarta {
+    from { translate: -120% 0; }
+    to   { translate: 120% 0; }
+}
+
+/* Cumprir/Sabotar: depois de arremessadas, balançam até o toque — cada
+   uma num tempo, para não parecerem coladas. */
+.decision-chip.thrown:not(.virada):not(.nega) .dc-inner {
+    animation: fichaBalanca 2.6s ease-in-out 0.7s infinite;
+}
+.chip-col + .chip-col .decision-chip.thrown:not(.virada):not(.nega) .dc-inner { animation-delay: 2s; }
+@keyframes fichaBalanca {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    50%      { translate: 0 -5px; rotate: -3deg; }
+}
+
+/* Nome escolhido para a equipe (ou alvo) pula ao ficar dourado. A entrada
+   em cascata continua na lista: só se soma uma segunda animação. */
+.screen.active .cascata > .selectable-item.selected {
+    animation: itemSobe 0.42s cubic-bezier(0.2, 0.8, 0.25, 1) backwards,
+               escolhido 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes escolhido {
+    0%   { scale: 0.9; }
+    60%  { scale: 1.07; }
+    100% { scale: 1; }
+}
+
+/* Tabuleiro: a ficha da missão que acabou de acontecer pula enquanto vira. */
+.mission-bubble.virando { animation: bolhaPula 0.65s cubic-bezier(0.3, 0.7, 0.4, 1) 0.25s; }
+@keyframes bolhaPula {
+    0%, 100% { translate: 0 0; }
+    45%      { translate: 0 -12px; }
+}
+
+/* Clarão nas bordas: vermelho quando a sabotagem cai, azul na missão cumprida. */
+#clarao {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+}
+#clarao.vermelho {
+    background: radial-gradient(ellipse 120% 95% at 50% 50%, rgba(220, 38, 38, 0) 45%, rgba(220, 38, 38, 0.7) 100%);
+    animation: claraoPisca 0.9s ease-out;
+}
+#clarao.azul {
+    background: radial-gradient(ellipse 120% 95% at 50% 50%, rgba(96, 165, 250, 0) 45%, rgba(96, 165, 250, 0.6) 100%);
+    animation: claraoPisca 1.2s ease-out;
+}
+@keyframes claraoPisca {
+    0%   { opacity: 0; }
+    18%  { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* Fim de jogo: raios de luz girando devagar atrás do título do vencedor. */
+#screen-game-over { isolation: isolate; }
+.raios {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 34px;
+    width: 160%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: repeating-conic-gradient(rgba(255, 247, 225, 0.75) 0deg 7deg, rgba(255, 247, 225, 0) 7deg 22.5deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, #000 12%, transparent 48%);
+    mask-image: radial-gradient(circle, #000 0%, #000 12%, transparent 48%);
+    opacity: 0;
+    transition: opacity 0.8s ease 0.3s;
+    animation: raiosGiram 40s linear infinite;
+}
+body.bg-winner-law .raios,
+body.bg-winner-outlaw .raios { opacity: 0.6; }
+@keyframes raiosGiram { to { rotate: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .carimbo, .scene-screen.active .act-pass > .carimbo, .carimbo.torto,
+    .card3d:not(.big), .card-inner.flipped .card-face::after,
+    .decision-chip.thrown:not(.virada):not(.nega) .dc-inner,
+    .screen.active .cascata > *, .screen.active .cascata > .selectable-item.selected,
+    .mission-bubble.virando, .raios, #clarao.vermelho, #clarao.azul { animation: none !important; }
+    .raios { transition: none !important; }
+}
+
+/* ════════════════════════════════════════════
+   MODO ONLINE — escolha de modo, perfil, sala e a partida em cada
+   celular (app e site; o telão fica no web/web.css)
+   ════════════════════════════════════════════ */
+/* ── Início (escolha de modo) ──
+   SALOON e "Quem é o Fora da Lei?" no céu, no mesmo lugar em que a abertura
+   os deixou; os dois modos no pé, perto do polegar. Entra só com opacidade,
+   porque a marca já está no lugar. */
+#screen-mode-select { justify-content: flex-start; }
+#screen-mode-select.active { animation: none; }
+#screen-mode-select.active .modos,
+#screen-mode-select.active .setup-actions { animation: sceneIn 0.38s ease; }
+.inicio-marca {
+    margin-top: 26dvh;   /* o mesmo top do .splash-titulo, medido do topo da tela */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+.marca {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    font-size: min(14.2vw, 6.6dvh);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--creme);
+    -webkit-text-stroke: 0.06em var(--silhueta);
+    paint-order: stroke fill;
+    text-shadow: 0 0.06em 0 var(--silhueta);
+}
+/* O subtítulo da marca, com um filete de cada lado (abertura e início). */
+.marca-sub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--creme);
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.6);
+}
+.marca-sub::before, .marca-sub::after {
+    content: '';
+    flex: none;
+    width: 28px;
+    height: 1px;
+    background: rgba(255, 241, 216, 0.7);
+}
+.modos { display: flex; flex-direction: column; gap: 12px; margin: auto 0 4px; }
+/* "Um celular só" é o secundário (papel); "Online" é o principal (silhueta). */
+.modo-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 66px;
+    padding: 10px 18px;
+    background: var(--creme);
+    color: var(--silhueta);
+    border: 0;
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 0 0 0 5px var(--creme), inset 0 0 0 6px rgba(201, 154, 82, 0.45), 0 10px 24px rgba(42, 11, 6, 0.35);
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.1s;
+}
+#btn-mode-online.modo-card {
+    min-height: 72px;
+    background: linear-gradient(180deg, #4A1A0E, var(--silhueta));
+    color: var(--creme);
+    box-shadow: inset 0 1px 0 rgba(255, 241, 216, 0.2), 0 0 0 1.5px var(--latao), 0 14px 30px rgba(42, 11, 6, 0.5);
+}
+.modo-card:active { transform: translateY(2px); }
+.modo-titulo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.4rem;
+    line-height: 1.1;
+    color: inherit;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+.modo-sub {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.82rem;
+    line-height: 1.2;
+    color: inherit;
+    opacity: 0.75;
+    text-transform: none;
+    letter-spacing: normal;
+}
+/* "Como jogar" vira link, com o livro em latão. */
+#screen-mode-select .setup-actions { margin-top: 2px; justify-content: center; }
+#screen-mode-select .setup-actions .btn {
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: var(--creme);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+}
+#screen-mode-select .setup-actions .btn::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    flex: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8B86A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z'/%3E%3Cpath d='M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ── Perfil ── */
+#screen-online-profile { justify-content: center; gap: 18px; }
+.avatar-carousel { display: flex; align-items: center; justify-content: center; gap: 18px; }
+/* O avatar escolhido: contorno escuro de 2 px e uma moldura de papel. */
+.avatar-display {
+    width: 136px; height: 136px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--silhueta), 0 0 0 6px var(--creme), 0 10px 24px rgba(42, 11, 6, 0.35);
+    overflow: hidden;
+    background: var(--silhueta);
+}
+.avatar-display img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Botão-ícone da spec (§6.4): círculo creme de 44 px com filete. */
+.arrow-btn {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    border: 0;
+    background: var(--creme);
+    color: var(--silhueta);
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 6px 16px rgba(42, 11, 6, 0.3);
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+.arrow-btn:active { transform: scale(0.92); }
+.arrow-btn i {
+    width: 10px; height: 10px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+}
+.arrow-btn .seta-esq { transform: translateX(2px) rotate(45deg); }
+.arrow-btn .seta-dir { transform: translateX(-2px) rotate(-135deg); }
+.perfil-form { display: flex; flex-direction: column; gap: 14px; }
+#screen-online-profile .setup-actions { margin-top: 0; }
+
+/* ── Lobby ── */
+#screen-online-lobby { justify-content: center; }
+.lobby-card { display: flex; flex-direction: column; gap: 12px; text-align: center; margin-bottom: 0; }
+.lobby-card h3 { margin-bottom: 0; color: var(--silhueta); }
+#room-code-input { text-transform: uppercase; letter-spacing: 4px; }
+.lobby-ou {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--creme);
+    -webkit-text-stroke: 0.07em var(--silhueta);
+    paint-order: stroke fill;
+    margin: 14px 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+#screen-online-lobby .setup-actions { margin-top: 18px; }
+
+/* ── Sala de espera ── */
+.sala-rotulo { text-align: center; margin-top: 4px; }
+.codigo-sala { font-size: 2.6rem; letter-spacing: 6px; margin-bottom: 8px; }
+#waiting-players-list { margin: 4px 0 12px; gap: 8px; }
+#waiting-players-list .jogador-sala {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 6px 18px 6px 8px;
+    font-size: 1.5rem;
+}
+.jogador-sala .av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--silhueta); flex-shrink: 0; }
+.jogador-sala .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jogador-sala .anfitriao { color: var(--rotulo); }
+.extras-sala { display: flex; flex-direction: column; gap: 10px; }
+.extras-sala .mode-card { cursor: pointer; }
+/* As expansões online não são inputs: o estado vem da sala, na classe
+   .checked-visual (o interruptor ligado está junto do .hidden-check:checked). */
+#screen-online-waiting .setup-actions { padding-top: 14px; }
+
+/* ── Textos de espera e contagens ── */
+/* Avisos de espera numa pílula clara: o pé do deserto é escuro (cactos),
+   e texto vinho direto sobre ele sumia. */
+.aviso-espera {
+    align-self: center;
+    text-align: center;
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--silhueta);
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 18px;
+    padding: 10px 18px;
+    margin: 16px 0;
+    text-transform: none;
+    letter-spacing: normal;
+}
+/* Vence o ".screen > p" do texto solto: a pílula é clara, o texto é escuro. */
+.screen > p.aviso-espera { color: var(--silhueta); text-shadow: none; }
+#online-vote-outcome.neon-text.blue, #online-vote-outcome.neon-text.red { letter-spacing: 1.5px; }
+.votos-lado .time-lei { color: var(--lei); }
+.votos-lado .time-fora { color: var(--fora); }
+/* Na equipe escolhida fica só a estrela do jogo (o ✓ no avatar era do site antigo). */
+.selectable-item.has-avatar .avatar-wrap .check-badge { display: none !important; }
+#online-voting-team li { justify-content: center; }
+.contagem-votos {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--silhueta);
+    margin: 8px 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.votos-lados { display: flex; gap: 12px; margin-top: 16px; }
+.votos-lado { flex: 1; text-align: center; margin-bottom: 0; }
+.votos-lado h3 { margin-bottom: 8px; }
+.votos-lado ul { list-style: none; font-family: var(--font-display); font-size: 1.25rem; color: var(--silhueta); text-transform: uppercase; letter-spacing: 0.06em; }
+.nota-tela, .nota-carta {
+    text-align: center;
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--silhueta);
+    margin-bottom: 12px;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.nota-carta { color: var(--tinta); margin: 0; }
+#screen-online-mission-result .aviso-espera { margin-top: auto; }
+/* "Esperando: Ana, Beto" — quem está segurando a mesa. */
+.faltam {
+    text-align: center;
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--creme);
+    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+    margin: 6px 0 0;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.faltam:empty { display: none; }
+/* Na sala de espera, quem não é o anfitrião só vê as expansões (o "i" continua valendo). */
+.extras-sala.so-ver .mode-card { pointer-events: none; cursor: default; }
+.extras-sala.so-ver .mode-card .info-btn { pointer-events: auto; cursor: pointer; }
+
+/* ── Avatares na seleção de equipe e no fim de jogo (do site antigo) ── */
+.selectable-item.has-avatar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+}
+.selectable-item.has-avatar .avatar-wrap {
+    position: relative;
+    width: 52px; height: 52px;
+    flex-shrink: 0;
+}
+.selectable-item.has-avatar .avatar-wrap img {
+    display: block;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--silhueta);
+}
+.selectable-item.has-avatar .avatar-wrap .check-badge {
+    position: absolute; bottom: -3px; right: -3px;
+    width: 22px; height: 22px;
+    background: var(--lei); color: var(--creme);
+    border: 2px solid #fff; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.selectable-item.has-avatar.selected .avatar-wrap .check-badge { display: flex; }
+.selectable-item.has-avatar .player-name {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--silhueta);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.selectable-item.has-avatar.selected .player-name { color: var(--silhueta); }   /* azul sobre o laranja não se lia */
+
+/* ═══ Avatares no resultado final (online) ═══ */
+.reveal-li {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+}
+.reveal-li .avatar-wrap { width: 44px; height: 44px; flex-shrink: 0; }
+/* O time já está no anel da pílula; o avatar fica com o contorno de sempre. */
+.reveal-li .avatar-wrap img {
+    display: block;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--silhueta);
+}
+.reveal-li .reveal-name {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--silhueta);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.reveal-li .reveal-tag {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    color: var(--silhueta);
+    margin-left: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.reveal-li .reveal-suit {
+    width: 30px; height: 30px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+.reveal-li .reveal-suit svg { width: 100%; height: 100%; display: block; }
+
+
+/* ── Ajustes da revisão ── */
+/* Grade de duas colunas: avatar menor e nome que corta com reticências. */
+.selectable-item.has-avatar { gap: 10px; padding: 7px 44px 7px 10px; line-height: 1.1; }
+.selectable-item.has-avatar .avatar-wrap { width: 38px; height: 38px; }
+.selectable-item.has-avatar .player-name {
+    font-size: 1.25rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--silhueta);
+}
+/* Votação online: a equipe em pílulas, como no jogo local. */
+#online-voting-team { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 14px; }
+#online-voting-team li { padding: 6px 18px; font-size: 1.5rem; }
+
+/* Espera do tiro do Chefe: a arte do revólver no lugar do emoji. */
+.mira-chefe { display: block; width: 120px; margin: 0 auto 8px; filter: drop-shadow(0 6px 10px rgba(42, 11, 6, 0.5)); }
+.mira-chefe svg { display: block; width: 100%; height: auto; }
+/* Fim de jogo online: linhas compactas, como no jogo local. */
+.reveal-li { padding: 5px 16px 5px 8px !important; }
+.reveal-li .avatar-wrap { width: 36px; height: 36px; }
+.reveal-li .reveal-name { font-size: 1.3rem; color: inherit; }
+.reveal-li .reveal-tag { font-size: 0.8rem; letter-spacing: 1px; opacity: 0.85; color: inherit; }
+.reveal-li .reveal-suit { width: 26px; height: 26px; }
+#online-final-law-list, #online-final-outlaw-list { gap: 6px; }
+#screen-online-game-over .roles-reveal-final { padding-bottom: 0; }
+
+/* Convidar amigos: pílula logo abaixo do código da sala. */
+.convidar {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 12px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--creme);
+    color: var(--silhueta);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 6px 16px rgba(42, 11, 6, 0.35);
+    cursor: pointer;
+    transition: transform 0.1s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.convidar:active { transform: scale(0.97); }
+.convidar svg { width: 18px; height: 18px; color: var(--rotulo); }
+
+/* Sem conexão: faixa no topo enquanto o Firebase tenta voltar. */
+.sem-conexao {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1500;
+    max-width: calc(100% - 140px);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--fora);
+    color: var(--creme);
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.9rem;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(42, 11, 6, 0.35);
+    pointer-events: none;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+/* Teclado aberto no perfil e no lobby: o conteúdo (centralizado) sobe junto,
+   para o campo e o botão não ficarem embaixo dele. --teclado vem do app.js. */
+#screen-online-profile, #screen-online-lobby {
+    padding-bottom: calc(10px + var(--teclado, 0px));
+    transition: padding-bottom 0.25s ease;
+}
+
+/* Expansões da sala online: um botão (com as ligadas embaixo do nome) que
+   abre a janela com os três cartões. */
+.botao-expansoes { flex-direction: column; gap: 3px; line-height: 1; }
+.expansoes-resumo {
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    color: var(--tinta);
+    text-transform: none;
+}
+.expansoes-resumo.ligadas { color: var(--silhueta); }
+#janela-expansoes .caixa-expansoes {
+    width: min(100%, 440px);
+    max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    text-align: left;
+}
+#janela-expansoes h3 { text-align: center; }
+#janela-expansoes #expansoes-nota { text-align: center; margin-bottom: 12px; }
+#janela-expansoes .extras-sala { margin: 8px 0 18px; }

@@ -136,7 +136,7 @@ function encerraTelao() {
     const code = currentRoom;
     paraDeEscutar();
     soltaTelaAcesa();
-    if (code) db.ref('rooms/' + code).remove();
+    if (code) banco().ref('rooms/' + code).remove();
     currentRoom = null;
     isScreenDevice = false;
     esqueceSessao();
@@ -417,7 +417,7 @@ function renderScreenBoard(code, sala, de) {
     let fim = sala.pickEndTime;
     if (!fim) {
         fim = Date.now() + TEMPOS.escolha;
-        db.ref('rooms/' + code + '/pickEndTime').set(fim);
+        banco().ref('rooms/' + code + '/pickEndTime').set(fim);
     }
     const fase = faseAtual;
     const pinta = () => {
@@ -490,7 +490,7 @@ function renderScreenVoting(code, sala) {
     let fim = sala.voteEndTime;
     if (!fim) {
         fim = Date.now() + TEMPOS.votacao;
-        db.ref('rooms/' + code + '/voteEndTime').set(fim);
+        banco().ref('rooms/' + code + '/voteEndTime').set(fim);
     }
     const pinta = () => {
         if (vivo.resolvida) return;

@@ -176,14 +176,16 @@ const AudioManager = {
         this.rotulo();
     },
 
-    // O rótulo do menu segue o estado e o idioma: com data-i18n, a troca de
-    // idioma atualiza o texto sozinha.
+    // O item do menu segue o estado e o idioma: alto-falante ou alto-falante
+    // riscado, e o texto com data-i18n, que a troca de idioma atualiza sozinha.
     rotulo() {
         const btn = document.getElementById('menu-sound-btn');
         if (!btn) return;
         const chave = this.isMuted ? 'sound_off' : 'sound_on';
-        btn.setAttribute('data-i18n', chave);
-        btn.innerText = t(chave);
+        btn.classList.toggle('mudo', this.isMuted);
+        const txt = btn.querySelector('.menu-txt');
+        txt.setAttribute('data-i18n', chave);
+        txt.innerText = t(chave);
     },
 
     startBGM() {
@@ -237,24 +239,18 @@ const AudioManager = {
 // ============================================
 // Usa o plugin nativo do Capacitor quando empacotado; cai para
 // navigator.vibrate no navegador. Vira no-op onde nada existe.
+// Sempre ligada e independente do som: dá para jogar em silêncio e ainda
+// sentir o jogo.
 
 const Haptics = {
     // Navegadores bloqueiam vibrate() enquanto não houver um toque real na página.
     userGestured: false,
-    // Independente do som: dá para jogar em silêncio e ainda sentir o jogo.
-    ligado: true,
 
     get plugin() {
         return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
     },
 
-    // O iPhone no navegador não vibra (Safari não tem vibrate()).
-    get disponivel() {
-        return !!(this.plugin || navigator.vibrate);
-    },
-
     fire(nativeCall, pattern) {
-        if (!this.ligado) return;
         const p = this.plugin;
         if (p) {
             nativeCall(p).catch(() => {});
@@ -283,21 +279,6 @@ const Haptics = {
     failure() {
         this.notify('ERROR', [80, 50, 80, 50, 200]);
         if (this.plugin) setTimeout(() => this.buzz(300), 350);
-    },
-
-    alterna() {
-        this.ligado = !this.ligado;
-        this.rotulo();
-        this.select();
-    },
-
-    rotulo() {
-        const btn = document.getElementById('menu-vibra-btn');
-        if (!btn) return;
-        btn.hidden = !this.disponivel;
-        const chave = this.ligado ? 'vibration_on' : 'vibration_off';
-        btn.setAttribute('data-i18n', chave);
-        btn.innerText = t(chave);
     }
 };
 
@@ -311,21 +292,23 @@ function initNative() {
     if (!plugins) return;
 
     if (plugins.StatusBar) {
-        // 'LIGHT' no Capacitor = feito para fundo claro, ou seja, texto ESCURO.
-        // O topo das telas é o degradê de areia.
-        plugins.StatusBar.setStyle({ style: 'LIGHT' }).catch(() => {});
+        // 'DARK' no Capacitor = feito para fundo escuro, ou seja, texto CLARO.
+        // O topo das telas é o céu vermelho do pôr do sol (e o laranja queimado do jogo).
+        plugins.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
         plugins.StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
     }
-    // A splash nativa é o mesmo degradê de areia. Só some depois do 'load'
-    // (fundo e fontes prontos), senão pisca a cor lisa entre as duas.
+    // A splash nativa é a mesma cidade da tela inicial, sem as nuvens.
+    // Só some depois do 'load' (camadas e fontes prontas), senão pisca a cor
+    // lisa entre as duas.
     // Teclado: sem redimensionar a página nem rolá-la (capacitor.config.json);
     // aqui só pegamos a altura para colar a barra de nomes em cima dele.
     if (plugins.Keyboard) {
         plugins.Keyboard.addListener('keyboardWillShow', (info) => {
             Teclado.altura = info.keyboardHeight;
             _posicionaBarra();
+            _marcaTeclado();
         });
-        plugins.Keyboard.addListener('keyboardWillHide', () => { Teclado.altura = 0; });
+        plugins.Keyboard.addListener('keyboardWillHide', () => { Teclado.altura = 0; _marcaTeclado(); });
     }
     if (plugins.SplashScreen) {
         const hide = () => plugins.SplashScreen.hide().catch(() => {});
@@ -356,6 +339,7 @@ function showScreen(screenId, direcao) {
     // A cena da mesa é imersiva: sem gaveta por cima dela.
     document.body.classList.toggle('scene-mode', screenId === 'screen-mesa');
     updateTension(screenId);
+    ajustaCenario(screenId);
     SideMenu.close();
 }
 
@@ -392,7 +376,10 @@ function fadeToBlack(callback) {
 function showParede(o) {
     showScreen('screen-pass-device');
     document.getElementById('pass-device-title').innerText = o.eyebrow;
-    document.getElementById('pass-device-target').innerText = o.titulo;
+    const titulo = document.getElementById('pass-device-target');
+    titulo.innerText = o.titulo;
+    marcaLetras(titulo);
+    carimba(titulo, 120);
     document.getElementById('pass-device-note').innerText = o.nota;
 
     const velho = document.getElementById('btn-reveal-action');
@@ -405,6 +392,14 @@ function showParede(o) {
     // mão, e evita que um toque duplo pule a tela sem ninguém ver.
     btn.classList.add('surgindo');
     setTimeout(() => btn.classList.remove('surgindo'), REDUCED_MOTION ? 0 : (o.espera || 2000));
+}
+
+// Tela inicial do jogo: a escolha de modo (um celular para todos ou cada um
+// no seu). Sem ela na página, vai direto aos jogadores.
+function irParaInicio(direcao) {
+    if (document.getElementById('screen-mode-select')) return showScreen('screen-mode-select', direcao);
+    updateSetupUI();
+    showScreen('screen-setup-players', direcao);
 }
 
 function showPassConfirm(targetName, titleKey, onYes) {
@@ -426,6 +421,8 @@ document.addEventListener('DOMContentLoaded', () => {
     applyLanguage();
     initNative();
     AudioManager.init();
+    // Quem jogou da última vez já aparece na lista (dá para apagar ou trocar).
+    if (!state.players.length) state.players = nomesGuardados().map(name => ({ name, role: null }));
 
     document.addEventListener('pointerdown', () => { Haptics.userGestured = true; }, { once: true });
 
@@ -449,8 +446,11 @@ document.addEventListener('DOMContentLoaded', () => {
         AudioManager.toggle();
     };
     AudioManager.rotulo();
-    document.getElementById('menu-vibra-btn').onclick = () => Haptics.alterna();
-    Haptics.rotulo();
+
+    document.getElementById('menu-lang-btn').onclick = () => abreJanela('janela-idioma');
+    document.getElementById('idioma-fechar').onclick = () => fechaJanela('janela-idioma');
+    document.getElementById('menu-feedback-btn').onclick = () => Feedback.abrir();
+    Feedback.init();
 
     document.getElementById('menu-tutorial-btn').onclick = () => {
         SideMenu.close();
@@ -464,8 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sim: t('leave_game_yes'), nao: t('leave_game_no')
         }))) return;
         resetGameState();
-        updateSetupUI();
-        showScreen('screen-setup-players', 'volta');
+        irParaInicio('volta');
     };
 
     // Música para quando o app sai da tela. visibilitychange cobre o WebView;
@@ -486,11 +485,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (aberta.id === 'screen-setup-players') _sincronizaSetup();
     });
 
-    // Troca de idioma (PT 🇧🇷 / EN 🇺🇸)
+    // Troca de idioma: a janela fecha e a gaveta, ainda aberta, já mostra
+    // a bandeira e os textos novos.
     document.querySelectorAll('.lang-opt').forEach(btn => {
         btn.onclick = () => {
             AudioManager.playSFX('chip');
             setLanguage(btn.dataset.lang);
+            fechaJanela('janela-idioma');
         };
     });
 
@@ -517,34 +518,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     showScreen('screen-splash');
 
-    // ---- Abertura: o logo entra quando as imagens já estão prontas ----
-    // Antes disso a tela é só a cor lisa, igual à splash nativa. Sem esperar
+    // ---- Abertura: as nuvens chegam quando as camadas e as fontes estão prontas ----
+    // Antes disso a tela é só a cidade sem nuvens, igual à splash nativa. Sem esperar
     // a decodificação, os primeiros quadros travam e a entrada passa sem
-    // ninguém ver. A folha de símbolos também já fica pronta para o toque.
+    // ninguém ver.
     let entrou = false;
     const entra = () => {
         if (entrou) return;
         entrou = true;
         const tira = () => document.body.classList.remove('ab-inicio');
-        // No site não há abertura: o logo aparece sem esperar quadro.
+        // No site não há abertura: o título e o convite aparecem sem esperar quadro.
         if (!document.getElementById('abertura')) return tira();
         requestAnimationFrame(() => requestAnimationFrame(tira));
     };
-    const imagens = [...document.querySelectorAll('#abertura img, #screen-splash img')];
-    if (document.getElementById('abertura')) {
-        const folha = new Image();
-        folha.src = 'images/abertura/simbolos.png';
-        imagens.push(folha);
-    }
-    Promise.all(imagens.map(i => i.decode ? i.decode().catch(() => {}) : null)).then(entra);
+    const imagens = [...document.querySelectorAll('#abertura img')];
+    const fontes = document.fonts ? document.fonts.ready.catch(() => {}) : null;
+    Promise.all([fontes, ...imagens.map(i => i.decode ? i.decode().catch(() => {}) : null)]).then(entra);
     setTimeout(entra, 2500);
 
-    // As imagens da mesa (cartas, fichas) são decodificadas enquanto a
-    // pessoa digita os nomes; decodificar na primeira vez que aparecem
-    // travava a descida da câmera e o primeiro arremesso de fichas.
+    // As imagens da mesa (cartas) são decodificadas enquanto a pessoa
+    // digita os nomes; decodificar na primeira vez que aparecem travava a
+    // descida da câmera. As fichas são SVG (art.js) e não precisam.
     setTimeout(() => {
-        ['card-back.jpg', 'card-front-law.jpg', 'card-front-outlaw.jpg', 'chip-lei.png', 'chip-fora.png',
-         'chip-estrela.png', 'chip-num.png', 'revolver.png', 'badge_hat.png', 'exp-farsante.png']
+        ['card-back.jpg', 'card-front-law.jpg', 'card-front-outlaw.jpg',
+         // os cenários que entram depois da cidade
+         'cenarios/fila.jpg', 'cenarios/salao.jpg']
             .forEach(nome => {
                 const img = new Image();
                 img.src = 'images/' + nome;
@@ -553,9 +551,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
 
     // ---- Splash: primeiro toque inicia BGM e abre direto o setup ----
-    // A terra desce, as nuvens sobem, os símbolos do fundo carimbam no céu a
-    // partir do dedo e a tela de jogadores entra por cima. No site não há
-    // abertura: vai direto.
+    // As nuvens vão embora e a cidade em camadas se apaga sobre a mesma cidade
+    // do #cenario, que fica no lugar; a escolha de modo entra por cima.
+    // No site não há abertura: vai direto.
     let saindo = false;
     document.getElementById('screen-splash').onclick = (e) => {
         if (saindo) return;
@@ -565,23 +563,30 @@ document.addEventListener('DOMContentLoaded', () => {
         const abertura = document.getElementById('abertura');
         const segue = () => {
             showHamburger();
-            updateSetupUI();
-            showScreen('screen-setup-players');
+            irParaInicio();
+            // O modo online espera este aviso para oferecer a volta a uma sala.
+            document.dispatchEvent(new Event('saloon:inicio'));
         };
         if (!abertura) return segue();
         document.body.classList.remove('ab-inicio');
         document.body.classList.add('ab-saindo');
-        const fim = carimbaSimbolos(abertura, e.clientX, e.clientY);
         setTimeout(segue, 650);
-        // A camada já é igual ao fundo de verdade: some sem ninguém notar.
-        setTimeout(() => abertura.classList.add('some'), fim);
+        // Aos 900 ms a cidade em camadas já se apagou e só sobra o #cenario,
+        // a mesma arte: a camada some sem ninguém notar.
+        setTimeout(() => abertura.classList.add('some'), 900);
         setTimeout(() => {
             abertura.remove();
             document.body.classList.remove('ab-saindo');
-        }, fim + 300);
+        }, 1200);
     };
 
     // ---- Navegação de telas ----
+    // "Um celular para todos": o jogo passado de mão em mão.
+    const offline = document.getElementById('btn-mode-offline');
+    if (offline) offline.onclick = () => {
+        updateSetupUI();
+        showScreen('screen-setup-players');
+    };
     document.getElementById('btn-go-to-advanced').onclick  = () => {
         refreshExtraCards();
         showScreen('screen-setup-advanced');
@@ -589,52 +594,109 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-back-to-players').onclick = () => showScreen('screen-setup-players', 'volta');
 });
 
-// Abertura: põe cada símbolo do fundo exatamente onde o body o
-// desenha (ladrilho de min(100vw, 100dvh·9/16), centralizado, repetido) e
-// agenda o carimbo de cada um pela distância até o dedo. Devolve em quantos
-// ms o último termina.
-const LADRILHO = { largura: 1171, altura: 2106 };   // images/fundo-simbolos.png
-const CARIMBO = { inicio: 150, onda: 480, duracao: 460 };
-function carimbaSimbolos(camada, dedoX, dedoY) {
-    const [folhaL, folhaA] = camada.dataset.folha.split(',').map(Number);
-    const simbolos = camada.dataset.simbolos.split(';').map(t => t.split(',').map(Number));
-    const caixa = document.body.getBoundingClientRect();
-    const largBody = caixa.width || window.innerWidth;
-    const ladL = Math.min(largBody, window.innerHeight * 9 / 16);
-    const esc = ladL / LADRILHO.largura, ladA = LADRILHO.altura * esc;
-    const x0 = caixa.left + (largBody - ladL) / 2, y0 = caixa.top;
-    const larg = window.innerWidth, alt = window.innerHeight;
-    // Toque sem posição (teclado, leitor de tela): a onda sai do meio.
-    if (!(dedoX > 0 || dedoY > 0)) { dedoX = larg / 2; dedoY = alt / 2; }
+// ============================================
+// JANELAS DO MENU (idioma e feedback)
+// ============================================
+// Abrem por cima da gaveta, que continua aberta embaixo. Um toque fora da
+// caixa fecha; aoFechar roda em qualquer jeito de fechar.
 
-    const itens = [];
-    for (let col = Math.floor(-x0 / ladL); x0 + col * ladL < larg; col++) {
-        for (let lin = Math.floor(-y0 / ladA) - 1; y0 + lin * ladA < alt; lin++) {
-            for (const [x, y, w, h, ax, ay] of simbolos) {
-                const l = x0 + col * ladL + x * esc, t = y0 + lin * ladA + y * esc;
-                const L = w * esc, A = h * esc;
-                if (l > larg || t > alt || l + L < 0 || t + A < 0) continue;
-                itens.push({ l, t, L, A, ax, ay, d: Math.hypot(l + L / 2 - dedoX, t + A / 2 - dedoY) });
-            }
-        }
-    }
-    const longe = Math.max(1, ...itens.map(i => i.d));
-    const frag = document.createDocumentFragment();
-    for (const i of itens) {
-        const el = document.createElement('div');
-        el.className = 'ab-simbolo';
-        Object.assign(el.style, {
-            left: i.l + 'px', top: i.t + 'px', width: i.L + 'px', height: i.A + 'px',
-            backgroundSize: folhaL * esc + 'px ' + folhaA * esc + 'px',
-            backgroundPosition: -i.ax * esc + 'px ' + -i.ay * esc + 'px'
-        });
-        el.style.setProperty('--atraso', Math.round(CARIMBO.inicio + i.d / longe * CARIMBO.onda) + 'ms');
-        el.style.setProperty('--giro', Math.round(Math.random() * 50 - 25) + 'deg');
-        frag.appendChild(el);
-    }
-    (camada.querySelector('.ab-simbolos') || camada).appendChild(frag);
-    return CARIMBO.inicio + CARIMBO.onda + CARIMBO.duracao;
+function abreJanela(id, aoFechar) {
+    const janela = document.getElementById(id);
+    janela._aoFechar = aoFechar || null;
+    janela.classList.remove('hidden');
+    janela.onclick = (e) => { if (e.target === janela) fechaJanela(id); };
 }
+
+function fechaJanela(id) {
+    const janela = document.getElementById(id);
+    if (janela.classList.contains('hidden')) return;
+    janela.classList.add('hidden');
+    janela.onclick = null;
+    const aoFechar = janela._aoFechar;
+    janela._aoFechar = null;
+    if (aoFechar) aoFechar();
+}
+
+// Feedback por e-mail: o texto vira um e-mail pronto no app Mail (o mailto:
+// o Capacitor entrega ao iOS, que abre o Mail fora do jogo). O rascunho fica
+// guardado enquanto se escreve e só é apagado quando o Mail de fato abre,
+// ou seja, quando o jogo vai para o fundo. Se nada abrir, o texto continua
+// ali e a janela mostra o endereço para escrever à mão.
+const Feedback = {
+    EMAIL: 'victorcostv@gmail.com',
+    CHAVE: 'saloon_feedback',
+    PRAZO: 3000,       // sem o Mail abrir até aqui, mostra o endereço
+    esperando: null,   // desliga a espera pelo Mail
+
+    get campo() { return document.getElementById('feedback-texto'); },
+
+    init() {
+        this.campo.addEventListener('input', () => {
+            try { localStorage.setItem(this.CHAVE, this.campo.value); } catch (e) { /* só não guarda */ }
+            this._botao();
+        });
+        document.getElementById('feedback-enviar').onclick = () => this.enviar();
+        document.getElementById('feedback-fechar').onclick = () => fechaJanela('janela-feedback');
+    },
+
+    abrir() {
+        let rascunho = '';
+        try { rascunho = localStorage.getItem(this.CHAVE) || ''; } catch (e) { /* começa vazio */ }
+        this.campo.value = rascunho;
+        this._aviso('');
+        this._botao();
+        abreJanela('janela-feedback', () => this._paraDeEsperar());
+    },
+
+    enviar() {
+        const texto = this.campo.value.trim();
+        if (!texto) return;
+        const rodape = '\n\n— Saloon (' + (window.Capacitor ? 'iOS' : 'web') + ', ' + LANG + ')';
+        const url = 'mailto:' + this.EMAIL
+            + '?subject=' + encodeURIComponent(t('feedback_subject'))
+            + '&body=' + encodeURIComponent(texto + rodape);
+
+        this._aviso('');
+        this._paraDeEsperar();
+        const abriu = () => {
+            this._paraDeEsperar();
+            try { localStorage.removeItem(this.CHAVE); } catch (e) { /* nada guardado */ }
+            this.campo.value = '';
+            this._botao();
+            fechaJanela('janela-feedback');
+        };
+        const sumiu = () => { if (document.hidden) abriu(); };
+        document.addEventListener('visibilitychange', sumiu);
+        document.addEventListener('pause', abriu);              // Capacitor: o app foi para o fundo
+        // No computador o Mail abre ao lado e a página só perde o foco. No
+        // app não: um alerta do sistema também tira o foco sem abrir nada.
+        if (!window.Capacitor) window.addEventListener('blur', abriu);
+        const prazo = setTimeout(() => this._aviso(t('feedback_failed', { email: this.EMAIL })), this.PRAZO);
+        this.esperando = () => {
+            document.removeEventListener('visibilitychange', sumiu);
+            document.removeEventListener('pause', abriu);
+            window.removeEventListener('blur', abriu);
+            clearTimeout(prazo);
+        };
+        this._abreMail(url);
+    },
+
+    _abreMail(url) { window.location.href = url; },
+
+    _paraDeEsperar() {
+        if (this.esperando) { this.esperando(); this.esperando = null; }
+    },
+
+    _botao() {
+        document.getElementById('feedback-enviar').disabled = !this.campo.value.trim();
+    },
+
+    _aviso(texto) {
+        const p = document.getElementById('feedback-aviso');
+        p.innerText = texto;
+        p.classList.toggle('hidden', !texto);
+    }
+};
 
 // Pergunta com a janela do jogo (em vez do confirm() do sistema).
 // Resolve true em "sim" e false em "não" ou num toque fora da caixa.
@@ -694,6 +756,21 @@ const TRASH_SVG = `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="
 // linha só espelha o que é digitado. Como a caixa em foco fica sempre acima
 // do teclado, o iOS nunca precisa empurrar a tela para mostrá-la.
 const MAX_JOGADORES = 10;
+
+// A última lista de jogadores fica guardada só no próprio celular, para a
+// próxima noite de jogo não começar digitando todo mundo de novo.
+const CHAVE_JOGADORES = 'saloon_jogadores';
+function guardaNomes(nomes) {
+    try { localStorage.setItem(CHAVE_JOGADORES, JSON.stringify(nomes)); } catch (e) { /* sem espaço ou bloqueado: só não lembra */ }
+}
+function nomesGuardados() {
+    try {
+        const lista = JSON.parse(localStorage.getItem(CHAVE_JOGADORES) || '[]');
+        if (!Array.isArray(lista)) return [];
+        return lista.filter(n => typeof n === 'string' && n.trim())
+            .map(n => n.trim().slice(0, 15)).slice(0, MAX_JOGADORES);
+    } catch (e) { return []; }
+}
 const setupLista = () => document.getElementById('player-setup-list');
 const barraNome  = () => document.getElementById('barra-nome');
 const campoNome  = () => document.getElementById('player-name-input');
@@ -752,6 +829,7 @@ function _sincronizaSetup() {
     });
 
     state.players = nomes.filter(Boolean).map(name => ({ name, role: null }));
+    guardaNomes(state.players.map(p => p.name));
     const n = state.players.length;
     document.getElementById('btn-go-to-advanced').disabled = repetido || n < 5 || n > MAX_JOGADORES;
     if (repetido)           showError(t('name_exists'));
@@ -782,6 +860,16 @@ function _posicionaBarra() {
     else if (window.visualViewport) base = visualViewport.offsetTop + visualViewport.height;
     else                            base = window.innerHeight;
     barra.style.setProperty('--barra-y', (base - barra.offsetHeight) + 'px');
+}
+
+// Altura do teclado em --teclado: a janela de feedback sobe para o campo
+// não ficar escondido embaixo dele.
+function _marcaTeclado() {
+    let altura = Teclado.altura;
+    if (!altura && window.visualViewport) {
+        altura = Math.max(0, window.innerHeight - (visualViewport.offsetTop + visualViewport.height));
+    }
+    document.documentElement.style.setProperty('--teclado', altura + 'px');
 }
 
 function editarLinha(li) {
@@ -886,7 +974,7 @@ campoNome().addEventListener('keydown', (e) => {
 
 campoNome().addEventListener('blur', () => fecharBarraNome());
 document.getElementById('barra-ok').addEventListener('click', () => { fecharBarraNome(); campoNome().blur(); });
-if (window.visualViewport) window.visualViewport.addEventListener('resize', _posicionaBarra);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { _posicionaBarra(); _marcaTeclado(); });
 
 // A tela de extras sai num fade curto antes da mesa entrar. Desenhar a mesa
 // pela primeira vez custa um quadro a mais no celular; num corte seco isso
@@ -1021,6 +1109,10 @@ function endInteractionLoop() {
 // REVELAÇÃO DE IDENTIDADE (A CARTA)
 // ============================================
 
+// Nomes são digitados livremente; onde entram em HTML (carta), vão como texto.
+const escapaHtml = (s) => String(s).replace(/[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 // Monta os dados que a carta vai exibir para um jogador offline
 function buildRoleData(playerIdx) {
     const p = state.players[playerIdx];
@@ -1043,7 +1135,7 @@ function buildRoleData(playerIdx) {
             data.name = t('role_delegado');
             // Delegado vê os fora-da-lei, MENOS o Falsificador (quando Farsante ativa).
             // Sem Farsante, não vê o Chefe. Aqui o alvo já é um comum != Chefe.
-            data.delegateHtml = t('delegate_notice', { name: state.players[state.delegadoTargetIndex].name });
+            data.delegateHtml = t('delegate_notice', { name: escapaHtml(state.players[state.delegadoTargetIndex].name) });
         } else if (p.isEscrivao) {
             data.name = t('role_escrivao');
             data.desc1 = t('escrivao_desc1');
@@ -1053,7 +1145,7 @@ function buildRoleData(playerIdx) {
                 state.players[state.delegadoIndex].name,
                 state.players[state.falsificadorIndex].name
             ]);
-            data.escrivaoNames = dois;
+            data.escrivaoNames = dois.map(escapaHtml);
         } else {
             data.name = t('role_law');
         }
@@ -1074,7 +1166,7 @@ function buildRoleData(playerIdx) {
         data.outlaws = [];
         state.players.forEach((op, opIdx) => {
             if (op.role === 'OUTLAW' && opIdx !== playerIdx) {
-                data.outlaws.push(op.name + (op.isBoss ? ' ' + t('boss_tagged') : ''));
+                data.outlaws.push(escapaHtml(op.name) + (op.isBoss ? ' ' + t('boss_tagged') : ''));
             }
         });
     }
@@ -1180,7 +1272,11 @@ function showGroupVotingPhase() {
     const previewList = document.getElementById('voting-team-preview');
     previewList.innerHTML = '';
     state.currentTeamProposal.forEach(tIdx => {
-        previewList.innerHTML += `<li><span>${state.players[tIdx].name}</span></li>`;
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = state.players[tIdx].name;
+        li.appendChild(span);
+        previewList.appendChild(li);
     });
 
     document.getElementById('btn-vote-trust-group').onclick    = () => processGroupVote(true);
@@ -1376,7 +1472,9 @@ function processDuelResult() {
     const chave = sShoot && tShoot ? 'duel_both_shot' : (!sShoot && !tShoot ? 'duel_both_down' : 'duel_mixed');
     const [frase1, frase2 = ''] = t(chave).split('<br>');
     const traicao = chave === 'duel_mixed';
-    document.getElementById('duel-result-head').textContent = traicao ? frase2 : frase1;
+    const manchete = document.getElementById('duel-result-head');
+    manchete.textContent = traicao ? frase2 : frase1;
+    carimba(manchete, 150);
     document.getElementById('duel-result-text').textContent = traicao ? frase1 : frase2;
     const hasIntimidation = !traicao;
 
@@ -1422,6 +1520,7 @@ function finishDuelEntirely() {
 
 function showBossAssassination() {
     showScreen('screen-boss-assassination');
+    carimba(document.querySelector('#screen-boss-assassination h2'), 120);
     const assassinateList = document.getElementById('assassination-list');
     assassinateList.innerHTML = '';
     let targetSelected = -1;
@@ -1462,8 +1561,25 @@ function showBossAssassination() {
 // FIM DE JOGO
 // ============================================
 
+// Pede avaliação na App Store em alguns fins de partida. Quem decide se o
+// aviso aparece é a Apple (no máximo 3 vezes por ano); no site não há plugin
+// e nada acontece. Espera a tela de fim assentar para não cobrir o resultado.
+const PEDE_AVALIACAO_NA_PARTIDA = [2, 5, 10, 20, 40];
+function contaPartidaEPedeAvaliacao() {
+    let n;
+    try {
+        n = (parseInt(localStorage.getItem('saloon_partidas'), 10) || 0) + 1;
+        localStorage.setItem('saloon_partidas', String(n));
+    } catch (e) { return; }
+    const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview;
+    if (!plugin || !PEDE_AVALIACAO_NA_PARTIDA.includes(n)) return;
+    setTimeout(() => { try { plugin.requestReview().catch(() => {}); } catch (e) { /* nada */ } }, REDUCED_MOTION ? 0 : 2500);
+}
+
 function endGame(reason, winner) {
     showScreen('screen-game-over');
+    carimba(document.getElementById('game-over-title'), 150);
+    contaPartidaEPedeAvaliacao();
     document.getElementById('game-over-reason').innerText = reason;
 
     document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
@@ -1555,8 +1671,9 @@ function showTutorial(type) {
         lastScreenId = activeScreen.id;
     }
     const contentDiv = document.getElementById('tutorial-content');
-    const dict = I18N[LANG].tutorials || I18N.pt.tutorials;
-    contentDiv.innerHTML = dict[type] || '';
+    // Tutorial que não existe neste idioma (o do Modo Party, do site): inglês.
+    const tut = (lang) => (I18N[lang].tutorials || {})[type];
+    contentDiv.innerHTML = tut(LANG) || tut('en') || tut('pt') || '';
     const titulos = { GENERAL: 'how_to_play', DELEGADO: 'extra_roles', FARSANTE: 'extra_farsante', REVOLVER: 'extra_revolver', PARTY: 'party_mode_title' };
     document.getElementById('tutorial-title').innerText = t(titulos[type] || 'how_to_play');
 

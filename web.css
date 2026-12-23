@@ -2,271 +2,25 @@
    SALOON — estilos que só o site usa
    ════════════════════════════════════════════
    Carregado depois do style.css do jogo (ver scripts/build-web.js).
-   Traz o fundo de deserto do site, as telas do modo online e o telão
-   (Modo Party). Cartas, fichas, botões e textos vêm do jogo. */
+   Traz o telão (Modo Party). As telas do
+   modo online, que o app também tem, ficam no style.css. */
 
 :root {
+    /* Só o Telão (Modo Party) usa; sai na fase 6 do redesign. */
+    --vinho:        #881337;
+    --vinho-escuro: #5e0d26;
+    --ink:          #3d1c04;
+    --ink-soft:     #7c4420;
+    --law:          #2563eb;
+    --outlaw:       #dc2626;
+    --accent:       #ffde59;
     --bc: var(--vinho-escuro);
     --vinho-d: var(--vinho-escuro);
 }
 
-/* ── Fundo de deserto (no app de iPhone é o padrão de areia) ── */
-html { background-color: #c87528; }
-body {
-    background: #c87528 url('images/bg-deserto.png') center / cover no-repeat;
-}
-/* A mesa não traz o padrão de areia: o deserto do body aparece por trás. */
-.scene-cam { background: none; }
-body.scene-mode { background: #c87528 url('images/bg-deserto.png') center / cover no-repeat; }
+/* O fundo é o mesmo #cenario do app (style.css), sem a abertura em camadas. */
 /* Sem a abertura em camadas do app: o logo fica no centro. */
 #screen-splash img { margin-bottom: 0; }
-
-/* ── Escolha de modo ── */
-#screen-mode-select { justify-content: center; }
-.modos { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 12px; }
-.modo-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    padding: 20px 18px 18px;
-    background: #fff;
-    border: 5px solid var(--vinho);
-    border-radius: 24px;
-    box-shadow: 0 8px 0 var(--vinho);
-    cursor: pointer;
-    text-align: center;
-    transition: transform 0.1s, box-shadow 0.1s;
-}
-.modo-card:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--vinho); }
-.modo-titulo {
-    font-family: var(--font-display);
-    font-size: 1.9rem;
-    letter-spacing: 1px;
-    line-height: 1;
-    color: var(--vinho);
-}
-.modo-sub {
-    font-family: var(--font-body);
-    font-weight: 800;
-    font-size: 0.9rem;
-    line-height: 1.35;
-    color: var(--ink-soft);
-}
-#screen-mode-select .setup-actions { margin-top: 0; }
-
-/* ── Perfil ── */
-#screen-online-profile { justify-content: center; gap: 18px; }
-.avatar-carousel { display: flex; align-items: center; justify-content: center; gap: 18px; }
-.avatar-display {
-    width: 136px; height: 136px;
-    border-radius: 50%;
-    border: 6px solid var(--vinho);
-    box-shadow: 0 6px 0 var(--vinho);
-    overflow: hidden;
-    background: #fff;
-}
-.avatar-display img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.arrow-btn {
-    width: 48px; height: 48px;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 50%;
-    border: 4px solid var(--vinho);
-    background: #fff;
-    color: var(--vinho);
-    box-shadow: 0 4px 0 var(--vinho);
-    cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s;
-}
-.arrow-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--vinho); }
-.arrow-btn i {
-    width: 12px; height: 12px;
-    border-left: 4px solid currentColor;
-    border-bottom: 4px solid currentColor;
-}
-.arrow-btn .seta-esq { transform: translateX(2px) rotate(45deg); }
-.arrow-btn .seta-dir { transform: translateX(-2px) rotate(-135deg); }
-.perfil-form { display: flex; flex-direction: column; gap: 14px; }
-#screen-online-profile .setup-actions { margin-top: 0; }
-
-/* ── Lobby ── */
-#screen-online-lobby { justify-content: center; }
-.lobby-card { display: flex; flex-direction: column; gap: 12px; text-align: center; margin-bottom: 0; }
-.lobby-card h3 { margin-bottom: 0; color: var(--vinho); }
-#room-code-input { text-transform: uppercase; letter-spacing: 4px; }
-.lobby-ou {
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    letter-spacing: 3px;
-    color: #fff;
-    -webkit-text-stroke: 0.07em var(--vinho);
-    paint-order: stroke fill;
-    margin: 14px 0 10px;
-}
-#screen-online-lobby .setup-actions { margin-top: 18px; }
-
-/* ── Sala de espera ── */
-.sala-rotulo { text-align: center; margin-top: 4px; }
-.codigo-sala { font-size: 2.6rem; letter-spacing: 6px; margin-bottom: 8px; }
-#waiting-players-list { margin: 4px 0 12px; gap: 8px; }
-#waiting-players-list .jogador-sala {
-    justify-content: flex-start;
-    gap: 12px;
-    padding: 6px 18px 6px 8px;
-    font-size: 1.5rem;
-    border-width: 4px;
-}
-.jogador-sala .av { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 3px solid var(--vinho); flex-shrink: 0; }
-.jogador-sala .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jogador-sala .anfitriao { color: var(--gold-dark, #b8860b); }
-.extras-sala { display: flex; flex-direction: column; gap: 10px; }
-.extras-sala .mode-card { cursor: pointer; }
-/* As caixinhas das expansões online não são inputs: o estado vem da sala. */
-.custom-checkbox.checked-visual { background: var(--vinho); }
-.custom-checkbox.checked-visual::after {
-    content: '★';
-    color: var(--accent);
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 1.25rem;
-}
-.icone-tv { font-size: 2rem; line-height: 1; }
-#screen-online-waiting .setup-actions { padding-top: 14px; }
-
-/* ── Textos de espera e contagens ── */
-/* Avisos de espera numa pílula clara: o pé do deserto é escuro (cactos),
-   e texto vinho direto sobre ele sumia. */
-.aviso-espera {
-    align-self: center;
-    text-align: center;
-    font-family: var(--font-body);
-    font-weight: 800;
-    font-size: 1rem;
-    line-height: 1.4;
-    color: var(--vinho-escuro);
-    background: rgba(255, 255, 255, 0.88);
-    border-radius: 18px;
-    padding: 10px 18px;
-    margin: 16px 0;
-}
-#online-vote-outcome.neon-text.blue, #online-vote-outcome.neon-text.red { letter-spacing: 1.5px; }
-.votos-lado .time-lei { color: var(--law); }
-.votos-lado .time-fora { color: var(--outlaw); }
-/* Na equipe escolhida fica só a estrela do jogo (o ✓ no avatar era do site antigo). */
-.selectable-item.has-avatar .avatar-wrap .check-badge { display: none !important; }
-#online-voting-team li { justify-content: center; }
-.contagem-votos {
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: 1.4rem;
-    letter-spacing: 1px;
-    color: var(--vinho);
-    margin: 8px 0 12px;
-}
-.votos-lados { display: flex; gap: 12px; margin-top: 16px; }
-.votos-lado { flex: 1; text-align: center; margin-bottom: 0; }
-.votos-lado h3 { margin-bottom: 8px; }
-.votos-lado ul { list-style: none; font-family: var(--font-display); font-size: 1.25rem; color: var(--vinho); }
-.nota-tela, .nota-carta {
-    text-align: center;
-    font-family: var(--font-body);
-    font-weight: 800;
-    font-size: 0.9rem;
-    color: var(--vinho-escuro);
-    margin-bottom: 12px;
-}
-.nota-carta { color: var(--ink-soft); margin: 0; }
-#screen-online-mission-result .aviso-espera { margin-top: auto; }
-/* "Esperando: Ana, Beto" — quem está segurando a mesa. */
-.faltam {
-    text-align: center;
-    font-family: var(--font-body);
-    font-weight: 800;
-    font-size: 0.9rem;
-    line-height: 1.35;
-    color: var(--vinho-escuro);
-    margin: 6px 0 0;
-}
-.faltam:empty { display: none; }
-/* Na sala de espera, quem não é o anfitrião só vê as expansões (o "i" continua valendo). */
-.extras-sala.so-ver .mode-card { pointer-events: none; cursor: default; }
-.extras-sala.so-ver .mode-card .info-btn { pointer-events: auto; cursor: pointer; }
-
-/* ── Avatares na seleção de equipe e no fim de jogo (do site antigo) ── */
-.selectable-item.has-avatar {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    text-align: left;
-}
-.selectable-item.has-avatar .avatar-wrap {
-    position: relative;
-    width: 52px; height: 52px;
-    flex-shrink: 0;
-}
-.selectable-item.has-avatar .avatar-wrap img {
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--vinho);
-}
-.selectable-item.has-avatar.selected .avatar-wrap img { border-color: var(--law); }
-.selectable-item.has-avatar .avatar-wrap .check-badge {
-    position: absolute; bottom: -3px; right: -3px;
-    width: 22px; height: 22px;
-    background: var(--law); color: #fff;
-    border: 2px solid #fff; border-radius: 50%;
-    display: none; align-items: center; justify-content: center;
-    font-family: var(--font-display); font-size: 0.85rem;
-}
-.selectable-item.has-avatar.selected .avatar-wrap .check-badge { display: flex; }
-.selectable-item.has-avatar .player-name {
-    font-family: var(--font-display);
-    font-size: 1.4rem;
-    letter-spacing: 0.5px;
-    color: var(--ink);
-}
-.selectable-item.has-avatar.selected .player-name { color: var(--law); }
-
-/* ═══ Avatares no resultado final (online) ═══ */
-.reveal-li {
-    display: flex !important;
-    align-items: center;
-    gap: 12px;
-    position: relative;
-}
-.reveal-li .avatar-wrap { width: 44px; height: 44px; flex-shrink: 0; }
-.reveal-li .avatar-wrap img {
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--vinho);
-}
-.reveal-li.law .avatar-wrap img { border-color: var(--law); }
-.reveal-li.outlaw .avatar-wrap img { border-color: var(--outlaw); }
-.reveal-li .reveal-name {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    letter-spacing: 0.5px;
-    color: var(--ink);
-}
-.reveal-li .reveal-tag {
-    font-family: var(--font-display);
-    font-size: 0.8rem;
-    letter-spacing: 0.5px;
-    color: var(--vinho);
-    margin-left: 2px;
-}
-.reveal-li .reveal-suit {
-    width: 30px; height: 30px;
-    flex-shrink: 0;
-    margin-left: auto;
-}
-.reveal-li .reveal-suit svg { width: 100%; height: 100%; display: block; }
-
 
 /* ════════════════════════════════════════════
    MODO PARTY — telão e celulares (do site antigo, com as cores do jogo)
@@ -281,11 +35,17 @@ body.is-screen #app-container {
 .screen-tela.active { display: flex; flex-direction: column; }
 .tela-top { display: flex; align-items: center; justify-content: space-between; padding: 2.5vh 4vw 0; }
 .tela-brand { font-family: var(--font-display); font-size: 2.8vw; letter-spacing: 3px; color: var(--accent);
-    text-shadow: -2px -2px 0 var(--bc), 2px -2px 0 var(--bc), -2px 2px 0 var(--bc), 2px 2px 0 var(--bc), 0 5px 0 var(--bc); }
+    text-shadow: -2px -2px 0 var(--bc), 2px -2px 0 var(--bc), -2px 2px 0 var(--bc), 2px 2px 0 var(--bc), 0 5px 0 var(--bc);
+    text-transform: uppercase;
+}
 .tela-code { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: 3px; color: #fff;
-    background: var(--vinho); padding: .8vh 2vw; border-radius: 999px; box-shadow: 0 5px 0 var(--vinho-d); }
+    background: var(--vinho); padding: .8vh 2vw; border-radius: 999px; box-shadow: 0 5px 0 var(--vinho-d);
+    text-transform: uppercase;
+}
 .tela-h1 { font-family: var(--font-display); font-size: 3.4vw; letter-spacing: 2px; color: var(--accent);
-    text-align: center; text-shadow: 0 4px 6px rgba(0,0,0,.5); margin: 2vh 0 .5vh; }
+    text-align: center; text-shadow: 0 4px 6px rgba(0,0,0,.5); margin: 2vh 0 .5vh;
+    text-transform: uppercase;
+}
 .tela-sub { text-align: center; font-weight: 800; font-size: 1.4vw; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); margin-bottom: 3vh; }
 .tela-hint { text-align: center; font-weight: 800; font-size: 1.3vw; color: #fff; opacity: .85; }
 /* Lobby do telão: jogadores entrando */
@@ -293,7 +53,7 @@ body.is-screen #app-container {
 .tela-lobby-player { display: flex; flex-direction: column; align-items: center; gap: .8vh; }
 .tlp-av { width: 7vw; height: 7vw; }
 .tlp-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: .4vw solid var(--accent); }
-.tela-lobby-player span { font-family: var(--font-display); font-size: 1.5vw; letter-spacing: .5px; color: #fff; }
+.tela-lobby-player span { font-family: var(--font-display); font-size: 1.5vw; letter-spacing: .5px; color: #fff; text-transform: uppercase; }
 /* Expansões no telão */
 .tela-expansions { display: flex; justify-content: center; gap: 2vw; padding: 0 4vw; margin-bottom: auto; }
 .tela-exp-card { display: flex; align-items: center; gap: 1.2vw; background: #fff; border: .35vw solid #e8d5c0;
@@ -302,10 +62,12 @@ body.is-screen #app-container {
 .tela-exp-card.disabled { opacity: .5; }
 .tela-exp-card.shake-req { animation: shakeReq .5s ease; }
 .tec-check { width: 2.2vw; height: 2.2vw; border-radius: .5vw; border: .3vw solid var(--vinho); display: flex;
-    align-items: center; justify-content: center; font-family: var(--font-display); font-size: 1.4vw; color: var(--law); flex-shrink: 0; }
+    align-items: center; justify-content: center; font-family: var(--font-display); font-size: 1.4vw; color: var(--law); flex-shrink: 0;
+    text-transform: uppercase;
+}
 .tec-icon { width: 3vw; height: 3vw; object-fit: contain; flex-shrink: 0; }
 .tec-text { display: flex; flex-direction: column; }
-.tec-title { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: .5px; color: var(--vinho); }
+.tec-title { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: .5px; color: var(--vinho); text-transform: uppercase; }
 .tec-sub { font-weight: 800; font-size: .95vw; color: var(--ink-soft); }
 .tec-req { font-weight: 800; font-size: .85vw; color: var(--outlaw); margin-top: .3vh; }
 .tela-bottom { padding: 2vh 4vw 3vh; display: flex; flex-direction: column; align-items: center; gap: 1vh; }
@@ -323,18 +85,22 @@ body.is-screen #app-container {
     border-radius: 16px; padding: 9px 12px; }
 .role-block.law { border-color: #bcd0f5; } .role-block.outlaw { border-color: #f5c4c4; }
 .rb-suit { width: 42px; height: 42px; flex-shrink: 0; } .rb-suit svg { width: 100%; height: 100%; display: block; }
-.rb-name { flex: 1; font-family: var(--font-display); font-size: 1.3rem; letter-spacing: .5px; }
+.rb-name { flex: 1; font-family: var(--font-display); font-size: 1.3rem; letter-spacing: .5px; text-transform: uppercase; }
 .role-block.law .rb-name { color: var(--law); } .role-block.outlaw .rb-name { color: var(--outlaw); }
 .rb-info { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--vinho);
-    background: #fff; color: var(--vinho); font-family: var(--font-display); font-size: 1.1rem; cursor: pointer; }
+    background: #fff; color: var(--vinho); font-family: var(--font-display); font-size: 1.1rem; cursor: pointer;
+    text-transform: uppercase;
+}
 .phone-modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center;
     justify-content: center; padding: 24px; z-index: 100; }
 .phone-modal.show { display: flex; }
 .phone-modal-box { background: #fff; border: 5px solid var(--vinho); border-radius: 20px; padding: 20px; max-width: 340px; }
-.phone-modal-box h3 { font-family: var(--font-display); font-size: 1.4rem; color: var(--vinho); margin-bottom: 8px; }
+.phone-modal-box h3 { font-family: var(--font-display); font-size: 1.4rem; color: var(--vinho); margin-bottom: 8px; text-transform: uppercase; }
 .phone-modal-box p { font-weight: 700; font-size: .9rem; color: var(--ink-soft); line-height: 1.4; }
 .phone-modal-close { margin-top: 14px; width: 100%; font-family: var(--font-display); font-size: 1.2rem;
-    padding: 10px; border-radius: 12px; border: 3px solid var(--vinho); background: #fff; color: var(--vinho); cursor: pointer; }
+    padding: 10px; border-radius: 12px; border: 3px solid var(--vinho); background: #fff; color: var(--vinho); cursor: pointer;
+    text-transform: uppercase;
+}
 
 /* ════════════════════════════════════════
    MODO TELA — TABULEIRO E FASES DO TELÃO
@@ -344,28 +110,30 @@ body.is-screen #app-container {
 .screen-big-suit { width: 16vw; height: 16vw; }
 .screen-big-suit svg { width: 100%; height: 100%; }
 .screen-mission-info { text-align: center; margin: 1vh 0 3vh; }
-.smi-label { font-family: var(--font-display); font-size: 2.6vw; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.4); }
+.smi-label { font-family: var(--font-display); font-size: 2.6vw; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.4); text-transform: uppercase; }
 .smi-lore { font-weight: 800; font-size: 1.7vw; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.65); margin-top: .8vh; }
 .smi-aviso { display: inline-block; margin-top: 1vh; font-family: var(--font-display); font-size: 1.5vw; letter-spacing: 1px;
-    color: #fff; background: var(--outlaw); padding: .6vh 2vw; border-radius: 999px; }
+    color: #fff; background: var(--outlaw); padding: .6vh 2vw; border-radius: 999px;
+    text-transform: uppercase;
+}
 .tela-faltam { text-align: center; font-weight: 800; font-size: 1.2vw; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.45); margin-top: 1vh; min-height: 1.6vw; }
 .screen-board-grid { flex: 1; display: flex; flex-direction: column; gap: 2.5vh; align-content: center; padding: 0 4vw 3vh; }
 .screen-card { background: #fff; border: .6vw solid var(--vinho); border-radius: 2vw; padding: 3vh 3vw; box-shadow: 0 1vh 0 rgba(136,19,55,.14); }
-.screen-card-title { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; color: var(--vinho); text-align: center; margin-bottom: 2.5vh; }
+.screen-card-title { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; color: var(--vinho); text-align: center; margin-bottom: 2.5vh; text-transform: uppercase; }
 .screen-track { display: flex; justify-content: center; gap: 3vw; }
 .screen-track .mission-bubble { width: 9vw !important; height: 9vw !important; }
 .screen-bottom-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2vw; align-items: stretch; }
 .screen-rejects { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5vh; }
-.screen-rejects-label { font-family: var(--font-display); font-size: 2.4vw; letter-spacing: 2px; color: var(--vinho); }
+.screen-rejects-label { font-family: var(--font-display); font-size: 2.4vw; letter-spacing: 2px; color: var(--vinho); text-transform: uppercase; }
 .screen-rejects .rdots { display: flex; gap: 1vw; }
 .screen-rejects .rdot { width: 2.2vw; height: 2.2vw; border-radius: 50%; border: .3vw solid var(--vinho); }
 .screen-sheriff { background: var(--accent); border-color: var(--bc); display: flex; align-items: center; justify-content: center; gap: 1.5vw; }
 .screen-star { font-size: 3vw; }
-.screen-sheriff-txt { font-family: var(--font-display); font-size: 2.6vw; letter-spacing: 1px; color: var(--bc); }
+.screen-sheriff-txt { font-family: var(--font-display); font-size: 2.6vw; letter-spacing: 1px; color: var(--bc); text-transform: uppercase; }
 .screen-sheriff-txt b { color: var(--vinho); }
 /* miniatura da trilha reusada */
 .mini-board { background: rgba(255,255,255,.92); border: .4vw solid var(--vinho); border-radius: 1.4vw; padding: 1.5vh 2vw; margin: 0 4vw 3vh; display: flex; align-items: center; justify-content: center; gap: 1.2vw; }
-.mini-board .mb-label { font-family: var(--font-display); font-size: 1.4vw; letter-spacing: 1px; color: var(--vinho); margin-right: 1vw; }
+.mini-board .mb-label { font-family: var(--font-display); font-size: 1.4vw; letter-spacing: 1px; color: var(--vinho); margin-right: 1vw; text-transform: uppercase; }
 .mini-track { display: flex; gap: 1.4vw; }
 .mini-track .mission-bubble { width: 4.5vw !important; height: 4.5vw !important; }
 
@@ -374,24 +142,26 @@ body.is-screen #app-container {
    ════════════════════════════════════════ */
 .screen-vote-center { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5vw; padding: 0 4vw 3vh; }
 .prop-card { padding: 2.5vh 3vw; }
-.prop-title { font-family: var(--font-display); font-size: 1.7vw; letter-spacing: 1px; color: var(--vinho); text-align: center; margin-bottom: 2vh; }
+.prop-title { font-family: var(--font-display); font-size: 1.7vw; letter-spacing: 1px; color: var(--vinho); text-align: center; margin-bottom: 2vh; text-transform: uppercase; }
 .prop-members { display: flex; gap: 2.5vw; }
 .prop-member { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
 .pm-av { width: 7vw; height: 7vw; }
 .pm-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: .4vw solid var(--law); }
-.pm-name { font-family: var(--font-display); font-size: 1.7vw; letter-spacing: .5px; color: var(--ink); }
+.pm-name { font-family: var(--font-display); font-size: 1.7vw; letter-spacing: .5px; color: var(--ink); text-transform: uppercase; }
 .timer-area { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; }
 .timer-ring { position: relative; width: 16vw; height: 16vw; }
 .timer-ring svg { width: 100%; height: 100%; }
-.timer-ring .time-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 4.5vw; color: var(--vinho); }
-.votes-label { font-family: var(--font-display); font-size: 1.9vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); }
+.timer-ring .time-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 4.5vw; color: var(--vinho); text-transform: uppercase; }
+.votes-label { font-family: var(--font-display); font-size: 1.9vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); text-transform: uppercase; }
 .vote-dots { display: flex; gap: 1.2vw; }
 .vote-dot { width: 2.3vw; height: 2.3vw; border-radius: 50%; background: #fff; border: .35vw solid var(--vinho); opacity: .5; transition: all .3s; }
 .vote-dot.done { background: var(--accent); opacity: 1; box-shadow: 0 0 1.5vw var(--accent); }
 
 /* Cronômetro pequeno no celular */
 .phone-mini-timer { align-self: center; width: fit-content; margin: 8px auto 14px; font-family: var(--font-display);
-    font-size: 1.3rem; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: 4px 18px; border-radius: 999px; }
+    font-size: 1.3rem; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: 4px 18px; border-radius: 999px;
+    text-transform: uppercase;
+}
 
 /* ════════════════════════════════════════
    MODO TELA — MISSÃO NO TELÃO (suspense)
@@ -403,12 +173,12 @@ body.is-screen #app-container {
 .screen-agent .ag-av { position: relative; width: 10vw; height: 10vw; }
 .screen-agent .ag-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: .5vw solid var(--accent); filter: brightness(.85); }
 .screen-agent.decided .ag-av img { border-color: #22c55e; filter: brightness(1); }
-.ag-badge { position: absolute; bottom: 0; right: 0; width: 3.2vw; height: 3.2vw; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 1.8vw; border: .3vw solid #fff; }
+.ag-badge { position: absolute; bottom: 0; right: 0; width: 3.2vw; height: 3.2vw; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 1.8vw; border: .3vw solid #fff; text-transform: uppercase; }
 .ag-check { background: #22c55e; color: #fff; }
 .ag-think { background: var(--vinho); color: #fff; animation: pulseThink 1.2s infinite; }
 @keyframes pulseThink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
-.screen-agent .ag-name { font-family: var(--font-display); font-size: 2vw; letter-spacing: .5px; color: #fff; }
-.screen-status-line { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: 1.2vh 3vw; border-radius: 999px; box-shadow: 0 .8vh 0 var(--vinho-d); }
+.screen-agent .ag-name { font-family: var(--font-display); font-size: 2vw; letter-spacing: .5px; color: #fff; text-transform: uppercase; }
+.screen-status-line { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: 1.2vh 3vw; border-radius: 999px; box-shadow: 0 .8vh 0 var(--vinho-d); text-transform: uppercase; }
 /* fundo mais escuro durante a missão */
 body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528, #8a4a14 60%, #5c3008) !important; }
 
@@ -416,21 +186,21 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
    MODO TELA — RESULTADO DA VOTAÇÃO E DA MISSÃO
    ════════════════════════════════════════ */
 .screen-vr-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 0 4vw; }
-.screen-vr-title { font-family: var(--font-display); font-size: 5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); }
+.screen-vr-title { font-family: var(--font-display); font-size: 5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); text-transform: uppercase; }
 .screen-vr-cols { display: flex; gap: 4vw; }
 .vr-col { min-width: 24vw; }
-.vr-head { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; text-align: center; margin-bottom: 2vh; }
+.vr-head { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; text-align: center; margin-bottom: 2vh; text-transform: uppercase; }
 .vr-names { display: flex; flex-wrap: wrap; gap: 1vw; justify-content: center; }
-.vr-chip { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: .5px; padding: .6vh 1.5vw; border-radius: 999px; color: #fff; }
+.vr-chip { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: .5px; padding: .6vh 1.5vw; border-radius: 999px; color: #fff; text-transform: uppercase; }
 .vr-chip.yes { background: var(--law); }
 .vr-chip.no { background: var(--outlaw); }
-.vr-none { font-family: var(--font-display); font-size: 1.6vw; color: var(--ink-soft); }
+.vr-none { font-family: var(--font-display); font-size: 1.6vw; color: var(--ink-soft); text-transform: uppercase; }
 /* Resultado da missão no telão */
 .screen-mr-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
-.screen-mr-title { font-family: var(--font-display); font-size: 5.5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); }
+.screen-mr-title { font-family: var(--font-display); font-size: 5.5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); text-transform: uppercase; }
 .screen-mr-sabotage { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
-.mr-sab-num { font-family: var(--font-display); font-size: 8vw; line-height: 1; }
-.mr-sab-label { font-family: var(--font-display); font-size: 2.2vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); }
+.mr-sab-num { font-family: var(--font-display); font-size: 8vw; line-height: 1; text-transform: uppercase; }
+.mr-sab-label { font-family: var(--font-display); font-size: 2.2vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); text-transform: uppercase; }
 
 /* ════════════════════════════════════════
    MODO TELA — FIM DE JOGO E ADIVINHAÇÃO DO CHEFE
@@ -440,18 +210,18 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 .screen-boss-icon svg { width: 100%; height: 100%; }
 @keyframes bossPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 .screen-gameover { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 2vh 4vw 3vh; overflow-y: auto; }
-.sgo-title { font-family: var(--font-display); font-size: 5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); }
+.sgo-title { font-family: var(--font-display); font-size: 5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); text-transform: uppercase; }
 .sgo-reason { font-weight: 800; font-size: 1.4vw; color: var(--ink-soft); text-align: center; }
 .sgo-cols { display: flex; gap: 3vw; width: 100%; justify-content: center; }
 .sgo-col { flex: 1; max-width: 38vw; display: flex; flex-direction: column; gap: 1.2vh; }
-.sgo-head { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: 1px; text-align: center; margin-bottom: 1vh; }
+.sgo-head { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: 1px; text-align: center; margin-bottom: 1vh; text-transform: uppercase; }
 .sgo-row { display: flex; align-items: center; gap: 1.2vw; background: #fff; border: .3vw solid #e8d5c0; border-radius: 1.2vw; padding: 1vh 1.5vw; }
 .sgo-row.law { border-color: #bcd0f5; } .sgo-row.outlaw { border-color: #f5c4c4; }
 .sgo-av { width: 4vw; height: 4vw; flex-shrink: 0; }
 .sgo-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: .25vw solid var(--vinho); }
 .sgo-row.law .sgo-av img { border-color: var(--law); } .sgo-row.outlaw .sgo-av img { border-color: var(--outlaw); }
-.sgo-name { flex: 1; font-family: var(--font-display); font-size: 1.5vw; letter-spacing: .5px; color: var(--ink); }
-.sgo-tag { font-family: var(--font-display); font-size: 1vw; letter-spacing: .5px; color: var(--vinho); }
+.sgo-name { flex: 1; font-family: var(--font-display); font-size: 1.5vw; letter-spacing: .5px; color: var(--ink); text-transform: uppercase; }
+.sgo-tag { font-family: var(--font-display); font-size: 1vw; letter-spacing: .5px; color: var(--vinho); text-transform: uppercase; }
 .sgo-suit { width: 2.5vw; height: 2.5vw; flex-shrink: 0; }
 .sgo-suit svg { width: 100%; height: 100%; }
 #btn-screen-newgame { font-size: 2vw; padding: 1.5vh 4vw; margin-top: 2vh; }
@@ -462,13 +232,13 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 /* ════════════════════════════════════════
    MODO TELA — DUELO E CRONÔMETRO DO XERIFE
    ════════════════════════════════════════ */
-.screen-board-timer { font-family: var(--font-display); font-size: 2.2vw; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: .6vh 2vw; border-radius: 999px; box-shadow: 0 4px 0 var(--vinho-d); }
+.screen-board-timer { font-family: var(--font-display); font-size: 2.2vw; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: .6vh 2vw; border-radius: 999px; box-shadow: 0 4px 0 var(--vinho-d); text-transform: uppercase; }
 .screen-duel-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; }
 .screen-duel-icon { width: 12vw; height: 12vw; display: flex; align-items: center; justify-content: center; font-size: 8vw; animation: duelShake 2s infinite; }
 .screen-duel-icon img { width: 100%; height: 100%; object-fit: contain; }
 @keyframes duelShake { 0%,90%,100% { transform: rotate(0); } 93% { transform: rotate(-8deg); } 96% { transform: rotate(8deg); } }
 .screen-duel-faceoff { display: flex; align-items: center; gap: 3vw; margin-bottom: 1vh; }
-.screen-duel-faceoff .duel-name { font-family: var(--font-display); font-size: 2.8vw; letter-spacing: 1px; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.4); }
+.screen-duel-faceoff .duel-name { font-family: var(--font-display); font-size: 2.8vw; letter-spacing: 1px; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.4); text-transform: uppercase; }
 
 /* ════════════════════════════════════════
    MODO PARTY — card de ativação nas configurações da sala
@@ -488,7 +258,7 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 .tela-qr-box { display: flex; flex-direction: column; align-items: center; gap: 1vh; background: #fff; border: .5vw solid var(--vinho); border-radius: 1.5vw; padding: 1.5vw; box-shadow: 0 1vh 0 rgba(136,19,55,.14); }
 #screen-qrcode { width: 16vw; height: 16vw; }
 #screen-qrcode img { image-rendering: pixelated; }
-.tela-qr-label { font-family: var(--font-display); font-size: 1.2vw; letter-spacing: 1px; color: var(--vinho); }
+.tela-qr-label { font-family: var(--font-display); font-size: 1.2vw; letter-spacing: 1px; color: var(--vinho); text-transform: uppercase; }
 .tela-join-row .tela-lobby-players { margin-bottom: 0; flex: 1; }
 /* Com a sala cheia (10), o lobby do telão ainda cabe numa TV ou num notebook. */
 #screen-screen-lobby .tlp-av { width: min(7vw, 10vh); height: min(7vw, 10vh); }
@@ -501,24 +271,24 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
    MODO PARTY — tela de distribuição (composição em 2 colunas)
    ════════════════════════════════════════ */
 .screen-dealing-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; }
-.dealing-eyebrow { font-family: var(--font-display); font-size: 1.8vw; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); letter-spacing: 1px; margin-bottom: 1vh; }
+.dealing-eyebrow { font-family: var(--font-display); font-size: 1.8vw; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); letter-spacing: 1px; margin-bottom: 1vh; text-transform: uppercase; }
 .dealing-cols { display: flex; gap: 3vw; align-items: stretch; }
 .dealing-col { background: rgba(255,255,255,.96); border-radius: 1.6vw; padding: 2.5vh 2.5vw; box-shadow: 0 1vh 0 rgba(0,0,0,.12); min-width: 26vw; }
 .dealing-col.law { border: .5vw solid var(--law); }
 .dealing-col.outlaw { border: .5vw solid var(--outlaw); }
-.dealing-col-head { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; text-align: center; margin-bottom: 2vh; padding-bottom: 1vh; border-bottom: .2vw solid #eee; }
+.dealing-col-head { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; text-align: center; margin-bottom: 2vh; padding-bottom: 1vh; border-bottom: .2vw solid #eee; text-transform: uppercase; }
 .dealing-col.law .dealing-col-head { color: var(--law); }
 .dealing-col.outlaw .dealing-col-head { color: var(--outlaw); }
-.dealing-vs { display: flex; align-items: center; font-family: var(--font-display); font-size: 2.8vw; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.5); }
+.dealing-vs { display: flex; align-items: center; font-family: var(--font-display); font-size: 2.8vw; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.5); text-transform: uppercase; }
 .comp-row { display: flex; align-items: center; gap: 1.2vw; margin-bottom: 1.5vh; }
 .comp-row:last-child { margin-bottom: 0; }
 .comp-suit { width: 3.5vw; height: 3.5vw; flex-shrink: 0; }
 .comp-suit svg { width: 100%; height: 100%; display: block; }
-.comp-qtd { font-family: var(--font-display); font-size: 2vw; color: var(--ink); min-width: 2.2vw; }
-.comp-name { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: .5px; }
+.comp-qtd { font-family: var(--font-display); font-size: 2vw; color: var(--ink); min-width: 2.2vw; text-transform: uppercase; }
+.comp-name { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: .5px; text-transform: uppercase; }
 
 /* contador de prontos na tela de distribuição */
-.dealing-ready-count { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); margin-top: 2vh; }
+.dealing-ready-count { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); margin-top: 2vh; text-transform: uppercase; }
 
 /* ════════════════════════════════════════
    MODO PARTY — resultado da missão no telão (fichas grandes + suspense)
@@ -529,10 +299,10 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 .screen-mr-result .result-chip svg { width: 100%; height: 100%; }
 .screen-mr-result .sabotage-board { opacity: 0; transform: scale(.8); transition: all .4s; display: flex; flex-direction: column; align-items: center; gap: .5vh; }
 .screen-mr-result .sabotage-board.on { opacity: 1; transform: scale(1); }
-.screen-mr-result .sb-label { font-family: var(--font-display); font-size: 1.4vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); }
-.screen-mr-result .sb-num { font-family: var(--font-display); font-size: 5vw; line-height: 1; color: var(--outlaw); }
+.screen-mr-result .sb-label { font-family: var(--font-display); font-size: 1.4vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); text-transform: uppercase; }
+.screen-mr-result .sb-num { font-family: var(--font-display); font-size: 5vw; line-height: 1; color: var(--outlaw); text-transform: uppercase; }
 .screen-mr-result .sabotage-board.zero .sb-num { color: var(--law); }
-.screen-mr-result #screen-mr-outcome { font-family: var(--font-display); font-size: 3.5vw; letter-spacing: 2px; margin: 0; }
+.screen-mr-result #screen-mr-outcome { font-family: var(--font-display); font-size: 3.5vw; letter-spacing: 2px; margin: 0; text-transform: uppercase; }
 .screen-mr-result #screen-mr-outcome-lore { font-weight: 800; font-size: 1.5vw; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.75); text-align: center; opacity: 0; transition: opacity .5s; }
 .screen-mr-result #screen-mr-outcome-lore.on { opacity: 1; }
 
@@ -543,43 +313,6 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 /* O botão de menu fica no canto: o selo da sala abre espaço para ele. */
 body.is-screen .tela-top { padding-right: calc(4vw + 64px); }
 
-
-/* ── Ajustes da revisão ── */
-/* Grade de duas colunas: avatar menor e nome que corta com reticências. */
-.selectable-item.has-avatar { gap: 8px; padding: 8px; }
-.selectable-item.has-avatar .avatar-wrap { width: 40px; height: 40px; }
-.selectable-item.has-avatar .player-name {
-    font-size: 1.25rem;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--vinho);
-}
-.selectable-item.has-avatar.selected::before { content: none; }
-.selectable-item.has-avatar.selected .player-name::before { content: '★ '; }
-/* Votação online: a equipe em pílulas, como no jogo local. */
-#online-voting-team { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 14px; }
-#online-voting-team li { padding: 6px 18px; font-size: 1.5rem; border-width: 4px; }
-
-/* Frases em vinho sobre o deserto: um halo claro para não sumirem quando
-   caem sobre as montanhas avermelhadas. */
-.scene-note, .lore-text, .result-sub, .sigilo-line,
-.board-info p, .screen > p.text-center, #online-duel-owner-area > p, #online-boss-action-area > p {
-    text-shadow: 0 0 10px rgba(255, 236, 205, 0.9), 0 0 3px rgba(255, 236, 205, 0.9);
-}
-/* Espera do tiro do Chefe: a arte do revólver no lugar do emoji. */
-.mira-chefe { display: block; width: 120px; margin: 0 auto 8px; filter: drop-shadow(0 6px 0 rgba(81, 37, 3, 0.3)); }
-/* Fim de jogo online: linhas compactas, como no jogo local. */
-.reveal-li { padding: 5px 16px 5px 8px !important; border-width: 4px !important; }
-.reveal-li .avatar-wrap { width: 36px; height: 36px; }
-.reveal-li .reveal-name { font-size: 1.3rem; color: inherit; }
-.reveal-li .reveal-tag { font-size: 0.8rem; letter-spacing: 1px; opacity: 0.85; color: inherit; }
-.reveal-li .reveal-suit { width: 26px; height: 26px; }
-#online-final-law-list, #online-final-outlaw-list { gap: 6px; }
-#online-final-law-list li { border-color: var(--law); color: var(--law); }
-#online-final-outlaw-list li { border-color: var(--outlaw); color: var(--outlaw); }
-#screen-online-game-over .roles-reveal-final { padding-bottom: 0; }
 
 /* ── Telão com a tipografia do jogo ── */
 /* Títulos brancos com contorno vinho (o amarelo sumia no céu claro); os de
@@ -607,6 +340,7 @@ body.is-screen .tela-top { padding-right: calc(4vw + 64px); }
     letter-spacing: 2px;
     -webkit-text-stroke: 0.08em #fff;
     paint-order: stroke fill;
+    text-transform: uppercase;
 }
 .sgo-reason { color: #fff; text-shadow: 0 2px 4px rgba(60, 20, 5, 0.6); }
 .sgo-row.law { border-color: var(--law); } .sgo-row.outlaw { border-color: var(--outlaw); }

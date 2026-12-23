@@ -1,10 +1,12 @@
 // ════════════════════════════════════════════
-// SALOON — modo online (só no site)
+// SALOON — modo online (app e site)
 // ════════════════════════════════════════════
-// O app de iPhone é 100% offline; o site acrescenta este arquivo, o
-// screen.js (telão) e as telas de web/online.html por cima do jogo
-// (ver scripts/build-web.js). Tudo o que é visual — carta, fichas,
-// tabuleiro, resultado — vem do jogo compartilhado (fx.js, art.js).
+// Cada jogador no próprio celular, numa sala com código. O app e o site usam
+// este mesmo arquivo e o mesmo banco: quem tem o app joga junto com quem
+// entrou pelo site. O telão (Modo Party) existe só no site: o screen.js e as
+// telas dele entram pelo scripts/build-web.js; sem eles, o app recusa salas
+// de telão. Tudo o que é visual (carta, fichas, tabuleiro, resultado) vem
+// do jogo compartilhado (fx.js, art.js).
 // Sincronização: Firebase Realtime Database, sala em rooms/<CÓDIGO>.
 //
 // Como a sala anda: cada aparelho escuta a sala inteira e desenha a tela a
@@ -13,6 +15,18 @@
 // mudança de fase passa por avancaSala(), que só grava se a sala ainda
 // estiver na fase esperada: toque duplo ou dois aparelhos avançando juntos
 // não pulam rodadas.
+
+// O banco só conecta quando alguém entra no modo online (firebase-init.js).
+// Nos testes, window.db é o banco simulado.
+function banco() {
+    if (!window.db) window.db = bancoOnline();
+    return window.db;
+}
+// O SDK só carrega na hora de ir para o online (firebase-init.js).
+const prontoParaOnline = () => (window.db ? Promise.resolve() : carregaFirebase());
+
+// O telão (Modo Party) só existe no site, onde o screen.js é carregado.
+const temTelao = () => typeof listenToRoomAsScreen === 'function';
 
 let onlineProfile = { name: '', avatar: '' };
 let currentRoom = null;
@@ -92,8 +106,12 @@ function comPrazo(promessa, ms = 12000) {
 
 // Tela sempre acesa enquanto se joga: o celular que apaga sozinho perde a
 // vez e o telão que apaga para a mesa inteira.
+// No app, quem cuida é o iOS (plugin TelaAcesa, ios/App/App/TelaAcesa.swift);
+// no site, o Wake Lock do navegador.
 let _telaAcesa = null;
+const telaAcesaNativa = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TelaAcesa) || null;
 async function mantemTelaAcesa() {
+    if (telaAcesaNativa) { telaAcesaNativa.liga().catch(() => {}); return; }
     try {
         if (_telaAcesa || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
         _telaAcesa = await navigator.wakeLock.request('screen');
@@ -101,6 +119,7 @@ async function mantemTelaAcesa() {
     } catch (e) { _telaAcesa = null; }
 }
 function soltaTelaAcesa() {
+    if (telaAcesaNativa) { telaAcesaNativa.desliga().catch(() => {}); return; }
     try { if (_telaAcesa) _telaAcesa.release(); } catch (e) {}
     _telaAcesa = null;
 }
@@ -138,7 +157,7 @@ function proximoXerife(sala) {
 // não devolver false). Tudo numa transação: dois aparelhos avançando juntos
 // ou um toque duplo não andam duas casas.
 function avancaSala(code, fase, muda) {
-    return db.ref('rooms/' + code).transaction(sala => {
+    return banco().ref('rooms/' + code).transaction(sala => {
         if (!sala) return sala;
         if (fase && chaveDaFase(sala) !== fase) return;
         if (muda(sala) === false) return;
@@ -356,12 +375,14 @@ function limpaRelogios() {
 
 function escutaSala(code, aoMudar) {
     paraDeEscutar();
-    salaRef = db.ref('rooms/' + code);
+    salaRef = banco().ref('rooms/' + code);
     salaCb = salaRef.on('value', snap => aoMudar(snap.val()), () => aoMudar(null));
+    vigiaConexao();
     mantemTelaAcesa();
 }
 
 function paraDeEscutar() {
+    paraDeVigiarConexao();
     if (salaRef && salaCb) salaRef.off('value', salaCb);
     salaRef = salaCb = null;
     salaAtual = faseAtual = null;
@@ -372,6 +393,7 @@ function paraDeEscutar() {
 // A sala sumiu ou este aparelho não está mais nela.
 function salaSumiu(msg) {
     const eraTelao = isScreenDevice;
+    fechaJanela('janela-expansoes');
     paraDeEscutar();
     soltaTelaAcesa();
     currentRoom = null;
@@ -394,6 +416,7 @@ async function criaSala() {
     ocupado = true;
     const nome = onlineProfile.name;
     try {
+        await prontoParaOnline();
         for (let tentativa = 0; tentativa < 6; tentativa++) {
             const code = novoCodigo();
             const sala = {
@@ -405,7 +428,7 @@ async function criaSala() {
                 extras: { roles: false, revolver: false, farsante: false },
                 players: { [nome]: { name: nome, avatar: onlineProfile.avatar, isHost: true, id: MEU_ID } }
             };
-            const r = await comPrazo(db.ref('rooms/' + code)
+            const r = await comPrazo(banco().ref('rooms/' + code)
                 .transaction(atual => atual === null ? sala : undefined, undefined, false));
             if (r && r.committed) return entraNaSala(code);
         }
@@ -425,8 +448,10 @@ async function joinRoomByCode(code) {
     ocupado = true;
     const nome = onlineProfile.name;
     try {
-        const sala = (await comPrazo(db.ref('rooms/' + code).once('value'))).val();
+        await prontoParaOnline();
+        const sala = (await comPrazo(banco().ref('rooms/' + code).once('value'))).val();
         if (!sala || !sala.status) return avisar(t('room_not_found'));
+        if (sala.screenMode && !temTelao()) return avisar(t('party_unsupported'));
         const eu = sala.players && sala.players[nome];
         if (eu) {
             // O nome já está na sala: é este aparelho voltando, ou alguém
@@ -438,14 +463,14 @@ async function joinRoomByCode(code) {
                     sim: t('rejoin_other_yes'), nao: t('rejoin_no')
                 });
                 if (!sim) return;
-                await comPrazo(db.ref('rooms/' + code + '/players/' + nome + '/id').set(MEU_ID));
+                await comPrazo(banco().ref('rooms/' + code + '/players/' + nome + '/id').set(MEU_ID));
             }
             onlineProfile.avatar = eu.avatar || onlineProfile.avatar;
             return entraNaSala(code);
         }
         if (sala.status !== 'waiting') return avisar(t('match_started'));
         if (nomesDe(sala).length >= MAX_ONLINE) return avisar(t('room_full'));
-        const r = await comPrazo(db.ref('rooms/' + code + '/players/' + nome).transaction(atual => atual === null
+        const r = await comPrazo(banco().ref('rooms/' + code + '/players/' + nome).transaction(atual => atual === null
             ? { name: nome, avatar: onlineProfile.avatar, isHost: false, id: MEU_ID } : undefined, undefined, false));
         if (!r || !r.committed) return avisar(t('name_taken', { name: nome }));
         entraNaSala(code);
@@ -471,6 +496,14 @@ function entraNaSala(code) {
         const eu = sala.players && sala.players[onlineProfile.name];
         if (!eu) return salaSumiu(t('removed_from_room'));
         if (eu.id && eu.id !== MEU_ID) return salaSumiu(t('replaced_device'));
+        // O anfitrião ligou o Modo Party pelo site (só dá na sala de espera):
+        // sem telão aqui, este celular sai da sala para não segurar a partida.
+        if (sala.screenMode && !temTelao()) {
+            salaAtual = sala;
+            saiDaSala();
+            showScreen('screen-online-lobby', 'volta');
+            return avisar(t('party_unsupported'));
+        }
         salaAtual = sala;
         const fase = chaveDaFase(sala);
         if (fase !== faseAtual) {
@@ -496,7 +529,7 @@ function saiDaSala() {
     esqueceSessao();
     document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
     if (!code || (sala && sala.status !== 'waiting' && !fimDeJogo(sala.status))) return;
-    db.ref('rooms/' + code).transaction(s => {
+    banco().ref('rooms/' + code).transaction(s => {
         if (!s) return s;
         if (!s.players || !s.players[eu] || (s.players[eu].id && s.players[eu].id !== MEU_ID)) return;
         const eraAnfitriao = s.players[eu].isHost;
@@ -515,8 +548,12 @@ function saiDaSala() {
 async function ofereceVoltar(pendente) {
     const s = sessaoGuardada();
     if (!s || (pendente && pendente !== s.code)) return false;
+    if (s.tela && !temTelao()) { esqueceSessao(); return false; }
     let sala;
-    try { sala = (await comPrazo(db.ref('rooms/' + s.code).once('value'), 8000)).val(); } catch (e) { return false; }
+    try {
+        await prontoParaOnline();
+        sala = (await comPrazo(banco().ref('rooms/' + s.code).once('value'), 8000)).val();
+    } catch (e) { return false; }
     const eu = sala && sala.players && sala.players[s.name];
     const valida = sala && sala.status && (s.tela ? sala.screenMode : (eu && eu.id === MEU_ID));
     if (!valida) { esqueceSessao(); return false; }
@@ -540,6 +577,7 @@ async function ofereceVoltar(pendente) {
 // ============================================
 
 function rota(code, sala, de) {
+    if (sala.status !== 'waiting') fechaJanela('janela-expansoes');
     document.querySelectorAll('.phone-mini-timer').forEach(p => { p.style.display = 'none'; });
     const st = sala.status;
     if (st !== 'waiting') garanteMinhaCarta(sala);
@@ -687,7 +725,7 @@ function renderSalaDeEspera(sala) {
     espera.innerText = texto;
     espera.classList.toggle('hidden', !texto);
 
-    document.getElementById('online-card-party-wrap').classList.toggle('hidden', !anfitriao || !!sala.screenMode);
+    document.getElementById('online-card-party-wrap').classList.toggle('hidden', !temTelao() || !anfitriao || !!sala.screenMode);
     document.getElementById('online-chk-party').classList.toggle('checked-visual', !!sala.screenMode);
 
     const ex = sala.extras || {};
@@ -696,7 +734,14 @@ function renderSalaDeEspera(sala) {
     document.getElementById('online-chk-farsante').classList.toggle('checked-visual', !!ex.farsante && !!ex.roles);
     document.getElementById('online-card-farsante').classList.toggle('disabled-card', !ex.roles);
     // Quem não é o anfitrião vê as expansões, mas não mexe.
-    document.querySelector('#screen-online-waiting .extras-sala').classList.toggle('so-ver', !anfitriao);
+    document.querySelector('#janela-expansoes .extras-sala').classList.toggle('so-ver', !anfitriao);
+    document.getElementById('expansoes-nota').classList.toggle('hidden', anfitriao);
+    // O botão da sala mostra as que estão ligadas.
+    const ligadas = [ex.roles && 'extra_roles', ex.roles && ex.farsante && 'extra_farsante', ex.revolver && 'extra_revolver']
+        .filter(Boolean).map(k => t(k));
+    const resumo = document.getElementById('expansoes-resumo');
+    resumo.innerText = ligadas.length ? ligadas.join(' · ') : t('expansions_none');
+    resumo.classList.toggle('ligadas', ligadas.length > 0);
 }
 
 // Só o anfitrião, só na espera.
@@ -709,9 +754,54 @@ function mudaExtras(muda) {
     });
 }
 
+// Convite: o código e o link do site, que abre direto na sala (quem não
+// tem o app joga pelo navegador). Usa a folha de compartilhar do aparelho;
+// sem ela, copia o texto.
+const LINK_DO_SITE = 'https://saloongame.com.br/';
+async function convidaAmigos() {
+    if (!currentRoom) return;
+    const link = LINK_DO_SITE + '#' + currentRoom;
+    const texto = t('invite_text', { code: currentRoom, link });
+    if (navigator.share) {
+        try { await navigator.share({ text: texto }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try {
+        await navigator.clipboard.writeText(texto);
+        avisar(t('invite_copied'));
+    } catch (e) {
+        perguntar({ titulo: t('invite_btn'), texto, sim: 'OK' });
+    }
+}
+
+// Aviso de conexão: o Firebase guarda o que foi tocado e manda quando a
+// rede volta, mas a mesa precisa saber por que nada anda. Só aparece se a
+// queda durar mais que um instante.
+let _conexaoRef = null, _conexaoCb = null, _conexaoTimer = null;
+function vigiaConexao() {
+    if (_conexaoRef) return;
+    const aviso = document.getElementById('online-sem-conexao');
+    try { _conexaoRef = banco().ref('.info/connected'); } catch (e) { return; }
+    _conexaoCb = _conexaoRef.on('value', snap => {
+        clearTimeout(_conexaoTimer);
+        if (snap.val() === false) {
+            _conexaoTimer = setTimeout(() => { if (currentRoom) aviso.classList.remove('hidden'); }, 2500);
+        } else {
+            aviso.classList.add('hidden');
+        }
+    });
+}
+function paraDeVigiarConexao() {
+    if (_conexaoRef && _conexaoCb) _conexaoRef.off('value', _conexaoCb);
+    _conexaoRef = _conexaoCb = null;
+    clearTimeout(_conexaoTimer);
+    const aviso = document.getElementById('online-sem-conexao');
+    if (aviso) aviso.classList.add('hidden');
+}
+
 // MODO PARTY: este aparelho vira o telão e sai da lista de jogadores.
 async function ligaModoParty() {
-    if (!currentRoom || !souAnfitriao() || salaAtual.status !== 'waiting' || salaAtual.screenMode) return;
+    if (!temTelao() || !currentRoom || !souAnfitriao() || salaAtual.status !== 'waiting' || salaAtual.screenMode) return;
     const sim = await perguntar({
         titulo: t('party_confirm_title'), texto: t('party_confirm_text'),
         sim: t('party_confirm_yes'), nao: t('party_confirm_no')
@@ -719,7 +809,7 @@ async function ligaModoParty() {
     if (!sim || !currentRoom) return;
     const code = currentRoom, eu = onlineProfile.name;
     paraDeEscutar();
-    const r = await db.ref('rooms/' + code).transaction(s => {
+    const r = await banco().ref('rooms/' + code).transaction(s => {
         if (!s) return s;
         if (s.status !== 'waiting' || !s.players || !s.players[eu] || !s.players[eu].isHost) return;
         delete s.players[eu];
@@ -810,7 +900,7 @@ function mostrarMinhaCarta(code, marcarPronto) {
     showScreen('screen-mesa');
     runRevealScene(myRoleData, onlineProfile.name, () => {
         if (currentRoom !== code) return;
-        if (marcarPronto) db.ref('rooms/' + code + '/ready/' + onlineProfile.name).set(true);
+        if (marcarPronto) banco().ref('rooms/' + code + '/ready/' + onlineProfile.name).set(true);
         if (faseAtual === fase && salaAtual && salaAtual.status === 'revealing') mostraEsperaDasCartas(code);
         else voltaParaFase();
     }, { direto: true, rotuloFim: t('hide_card_only') });
@@ -901,7 +991,7 @@ function mostraVotacao(code, sala) {
 
     const votos = sala.votes || {};
     // O xerife aprova a própria equipe.
-    if (sala.currentSheriffName === eu && !votos[eu]) db.ref('rooms/' + code + '/votes/' + eu).set('yes');
+    if (sala.currentSheriffName === eu && !votos[eu]) banco().ref('rooms/' + code + '/votes/' + eu).set('yes');
     const jaVotou = !!votos[eu] || sala.currentSheriffName === eu;
     const area = document.getElementById('online-vote-area');
     const msg = document.getElementById('online-voted-msg');
@@ -910,7 +1000,7 @@ function mostraVotacao(code, sala) {
 
     const vota = (voto) => {
         if (faseAtual !== fase) return;
-        db.ref('rooms/' + code + '/votes/' + eu).set(voto);
+        banco().ref('rooms/' + code + '/votes/' + eu).set(voto);
         area.classList.add('hidden');
         msg.classList.remove('hidden');
     };
@@ -983,7 +1073,7 @@ function mostraMissao(code, sala) {
         isLaw: ehLei,
         onChoice: (cumprir) => {
             if (faseAtual !== fase) return;
-            db.ref('rooms/' + code + '/missionChoices/' + eu).set(cumprir ? 'success' : 'sabotage');
+            banco().ref('rooms/' + code + '/missionChoices/' + eu).set(cumprir ? 'success' : 'sabotage');
             // Depois das fichas recolherem, vai para a espera — a não ser
             // que o resultado já tenha chegado.
             agenda(() => {
@@ -1061,7 +1151,7 @@ function listaDeAlvos(elId, nomes, aoEscolher) {
 function mostraDueloEscolha(code, sala) {
     const eu = onlineProfile.name, fase = faseAtual;
     const dono = sala.revolverOwnerName;
-    if (dono !== eu && sala.screenMode) return mostraOlheOTelao(t('phone_duel_title'), t('phone_duel_sub'), 'var(--accent)');
+    if (dono !== eu && sala.screenMode) return mostraOlheOTelao(t('phone_duel_title'), t('phone_duel_sub'), 'var(--sol)');
 
     showScreen('screen-online-duel-choose');
     document.getElementById('online-duel-owner-name').innerText = t('duel_owner_has_online', { name: dono });
@@ -1092,7 +1182,7 @@ function mostraDueloAcao(code, sala) {
     const d = sala.duel || {};
     const souAtirador = d.shooterName === eu, souAlvo = d.targetName === eu;
     if (!souAtirador && !souAlvo && sala.screenMode) {
-        return mostraOlheOTelao(t('phone_duel_title'), t('phone_duel_sub'), 'var(--accent)');
+        return mostraOlheOTelao(t('phone_duel_title'), t('phone_duel_sub'), 'var(--sol)');
     }
     showScreen('screen-online-duel-action');
     const jaEscolheu = (souAtirador && d.shooterAction) || (souAlvo && d.targetAction);
@@ -1106,7 +1196,7 @@ function mostraDueloAcao(code, sala) {
     // Sem som: a escolha é secreta — o tiro só toca na revelação pública.
     const escolhe = (acao) => {
         if (faseAtual !== fase) return;
-        db.ref('rooms/' + code + '/duel/' + (souAtirador ? 'shooterAction' : 'targetAction')).set(acao);
+        banco().ref('rooms/' + code + '/duel/' + (souAtirador ? 'shooterAction' : 'targetAction')).set(acao);
         area.classList.add('hidden');
         espera.classList.remove('hidden');
     };
@@ -1160,7 +1250,7 @@ function mostraChefe(code, sala) {
     const eu = onlineProfile.name, fase = faseAtual;
     const souChefe = !!sala.players[eu].isBoss;
     if (!souChefe && sala.screenMode) {
-        return mostraOlheOTelao(t('phone_boss_aiming_title'), t('phone_boss_aiming_sub'), 'var(--outlaw)');
+        return mostraOlheOTelao(t('phone_boss_aiming_title'), t('phone_boss_aiming_sub'), 'var(--fora)');
     }
     showScreen('screen-online-boss-assassination');
     document.getElementById('online-boss-action-area').classList.toggle('hidden', !souChefe);
@@ -1196,7 +1286,7 @@ function mostraFimDeJogo(code, sala) {
     // MODO PARTY: os papéis aparecem no telão; o celular aponta para ele.
     if (sala.screenMode) {
         return mostraOlheOTelao(lei ? t('law_wins') : t('outlaw_wins'), t('phone_watch_screen_result'),
-            lei ? 'var(--law)' : 'var(--outlaw)');
+            lei ? 'var(--lei)' : 'var(--fora)');
     }
 
     showScreen('screen-online-game-over');
@@ -1233,20 +1323,14 @@ function mostraFimDeJogo(code, sala) {
 }
 
 // ============================================
-// INÍCIO: TELAS DO SITE
+// INÍCIO: LIGA AS TELAS DO MODO ONLINE
 // ============================================
 
-// Registrado depois do app.js: roda depois da inicialização do jogo e troca
-// o que é diferente no site.
+// Registrado depois do app.js: roda depois da inicialização do jogo. A
+// escolha de modo e o "Um celular para todos" são do app.js; daqui sai o
+// caminho do online e o "Tela inicial" que sabe sair de uma sala.
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
-
-    // A tela inicial leva à escolha de modo (no app, vai direto aos jogadores).
-    $('screen-splash').onclick = () => {
-        AudioManager.startBGM();
-        showHamburger();
-        showScreen('screen-mode-select');
-    };
 
     $('menu-home-btn').onclick = async () => {
         SideMenu.close();
@@ -1270,11 +1354,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Escolha de modo
-    $('btn-mode-offline').onclick = () => {
-        updateSetupUI();
-        showScreen('screen-setup-players');
-    };
-    $('btn-mode-online').onclick       = () => showScreen('screen-online-profile');
+    // Já começa a carregar o SDK enquanto a pessoa escolhe nome e avatar.
+    $('btn-mode-online').onclick       = () => { prontoParaOnline().catch(() => {}); showScreen('screen-online-profile'); };
     $('btn-back-from-profile').onclick = () => showScreen('screen-mode-select', 'volta');
     $('btn-back-to-mode').onclick      = () => showScreen('screen-mode-select', 'volta');
 
@@ -1358,7 +1439,10 @@ document.addEventListener('DOMContentLoaded', () => {
             ex.farsante = !ex.farsante;
         });
     };
-    $('online-card-party').onclick = ligaModoParty;
+    // A confirmação do Modo Party é uma janela do jogo: a das expansões sai antes.
+    $('online-card-party').onclick = () => { fechaJanela('janela-expansoes'); ligaModoParty(); };
+    $('btn-expansoes').onclick = () => abreJanela('janela-expansoes');
+    $('expansoes-fechar').onclick = () => fechaJanela('janela-expansoes');
     $('btn-start-online-game').onclick = () => {
         if (!currentRoom || !souAnfitriao()) return;
         avancaSala(currentRoom, faseAtual, s => {
@@ -1368,10 +1452,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
     $('btn-leave-room').onclick = () => {
+        fechaJanela('janela-expansoes');
         saiDaSala();
         showScreen('screen-online-lobby', 'volta');
     };
+    $('btn-invite').onclick = convidaAmigos;
+    // Troca de idioma na sala de espera: refaz os textos montados aqui.
+    document.addEventListener('idioma', () => {
+        if (currentRoom && salaAtual && salaAtual.status === 'waiting') renderSalaDeEspera(salaAtual);
+    });
 
-    // Se a página recarregou no meio de uma sala, oferece voltar para ela.
-    ofereceVoltar(pendingRoomCode).then(voltou => { if (voltou) pendingRoomCode = null; });
+    // Se o app fechou ou a página recarregou no meio de uma sala, oferece
+    // voltar para ela. No app, depois da abertura (antes, a pergunta ficaria
+    // por baixo do deserto); no site, que não tem abertura, na hora.
+    const oferece = () => ofereceVoltar(pendingRoomCode).then(voltou => { if (voltou) pendingRoomCode = null; });
+    if ($('abertura') && !pendingRoomCode) document.addEventListener('saloon:inicio', oferece, { once: true });
+    else oferece();
 });

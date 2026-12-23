@@ -7,12 +7,12 @@
     "scope": ".",
     "display": "standalone",
     "orientation": "portrait",
-    "background_color": "#e3862b",
-    "theme_color": "#e3862b",
+    "background_color": "#cc4a1a",
+    "theme_color": "#cc4a1a",
     "icons": [
         {
             "src": "images/icon.png",
-            "sizes": "1024x1024",
+            "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         }

@@ -28,6 +28,34 @@ function cinematicTransition(swapFn) {
     }, 540);
 }
 
+// ── Carimbo ──────────────────────────────────
+// Manchetes entram grandes e assentam com um quique, como no vídeo de
+// anúncio. Se a classe já estava lá (o próximo nome no mesmo "passe o
+// celular"), tira e põe de novo para a animação recomeçar. O atraso deixa
+// a câmera ou a tela chegar antes; enquanto espera, o nome fica escondido.
+function carimba(el, atrasoMs = 0) {
+    if (!el) return;
+    if (el.classList.contains('carimbo')) {
+        el.classList.remove('carimbo');
+        void el.offsetWidth;
+    }
+    el.style.animationDelay = atrasoMs ? atrasoMs + 'ms' : '';
+    el.classList.add('carimbo');
+}
+
+// ── Clarão nas bordas da tela ────────────────
+// 'vermelho' quando cai a sabotagem, 'azul' na missão cumprida.
+function clarao(cor) {
+    const el = document.getElementById('clarao');
+    if (!el) return;
+    if (el.classList.contains(cor)) {
+        el.classList.remove(cor);
+        void el.offsetWidth;
+    }
+    el.classList.remove('vermelho', 'azul');
+    el.classList.add(cor);
+}
+
 // ── Telas de tensão (mantido para uso futuro; sem efeito visual) ──
 const TENSION_SCREENS = [
     'screen-mission-suspense', 'screen-duel-suspense',
@@ -36,6 +64,48 @@ const TENSION_SCREENS = [
 ];
 function updateTension(screenId) {
     document.body.classList.toggle('tension', TENSION_SCREENS.includes(screenId));
+}
+
+// ════════════════════════════════════════════
+// CENÁRIO — a arte do trailer atrás de cada tela
+// ════════════════════════════════════════════
+// A camada fixa #cenario (index.html) troca de arte conforme a tela; o CSS
+// lê body[data-cena]. A cena depende só da tela, nunca do papel de quem
+// segura o celular: a carta é vista no mesmo fundo pela Lei e pela Fora da Lei.
+//   cidade → a cidade ao pôr do sol (menus, salas)
+//   hora   → a cidade com o céu da missão (tabuleiro e votação)
+//   noite  → a cidade mais escura (tudo que é secreto: carta, fichas, duelo)
+//   salao  → o salão por dentro (resultados)
+//   fila   → as silhuetas contra o sol ("passe o celular")
+//   fim    → a cidade; com véu vermelho se a Fora da Lei vence (ver CSS)
+const CENARIOS = {
+    'screen-splash': 'cidade', 'screen-mode-select': 'cidade', 'screen-setup-players': 'cidade',
+    'screen-setup-advanced': 'cidade', 'screen-tutorial': 'cidade', 'screen-online-profile': 'cidade',
+    'screen-online-lobby': 'cidade', 'screen-online-waiting': 'cidade',
+    'screen-board': 'hora', 'screen-voting': 'hora', 'screen-duel-choose': 'hora',
+    'screen-online-board': 'hora', 'screen-online-voting': 'hora', 'screen-online-vote-result': 'hora',
+    'screen-online-duel-choose': 'hora',
+    'screen-duel-action': 'noite', 'screen-duel-suspense': 'noite', 'screen-boss-assassination': 'noite',
+    'screen-online-reveal-wait': 'noite', 'screen-online-mission': 'noite', 'screen-online-duel-action': 'noite',
+    'screen-online-boss-assassination': 'noite',
+    'screen-mission-result': 'salao', 'screen-duel-result': 'salao', 'screen-duel-reveal': 'salao',
+    'screen-online-mission-result': 'salao', 'screen-online-duel-result': 'salao',
+    'screen-pass-device': 'fila', 'screen-mesa': 'fila',
+    'screen-game-over': 'fim', 'screen-online-game-over': 'fim'
+};
+function cenaDaTela(screenId) { return CENARIOS[screenId] || 'cidade'; }
+
+// `cena` força uma cena dentro da mesma tela (a mesa tem dois atos).
+function ajustaCenario(screenId, cena) {
+    document.body.dataset.cena = cena || cenaDaTela(screenId);
+}
+
+// O nome da vez é Ultra em caixa alta, e nomes longos (GUILHERME, MAXIMILIANO)
+// quebravam no meio. Marca quantas letras tem a palavra mais longa; o CSS da
+// .scene-name encolhe a letra para essa palavra caber numa linha.
+function marcaLetras(el) {
+    const maior = Math.max(1, ...String(el.innerText || el.textContent || '').split(/\s+/).map(p => [...p].length));
+    el.style.setProperty('--letras', maior);
 }
 
 // ════════════════════════════════════════════
@@ -78,7 +148,7 @@ function buildCardFace(faceEl, roleData) {
         extraHtml += `<div class="face-extra falsificador-notice"><p>${t('falsificador_notice')}</p></div>`;
     }
     if (roleData.hasRevolver) {
-        extraHtml += `<div class="face-extra revolver-line">${t('has_revolver')} <img src="images/revolver.png" alt=""></div>`;
+        extraHtml += `<div class="face-extra revolver-line">${t('has_revolver')} ${revolverSVG('#2A0B06', '#FFF1D8')}</div>`;
     }
 
     faceEl.innerHTML = `
@@ -123,11 +193,17 @@ function mesaTrocaBotao(id) {
 // Ato 1 → 2. `grupoId` é o que fica esperando sobre o feltro.
 function abrirMesa(nome, grupoId, aoChegarNaMesa) {
     const cam = document.getElementById('scene-cam');
-    document.getElementById('scene-target').innerText = nome;
+    const nomeEl = document.getElementById('scene-target');
+    // Vindo da mesa, a câmera ainda está subindo: o nome carimba quando ela chega.
+    const vemDaMesa = cam.classList.contains('at-table');
+    nomeEl.innerText = nome;
+    marcaLetras(nomeEl);
     document.querySelectorAll('#screen-mesa .mesa-grupo')
         .forEach(g => g.classList.toggle('hidden', g.id !== grupoId));
 
+    ajustaCenario('screen-mesa', 'fila');
     cam.classList.remove('at-table');
+    carimba(nomeEl, vemDaMesa ? 650 : 150);
     const bIm = mesaTrocaBotao('btn-scene-im');
     bIm.innerText = t('im_name', { name: nome });
     mesaMostrar(null);
@@ -138,6 +214,7 @@ function abrirMesa(nome, grupoId, aoChegarNaMesa) {
     bIm.onclick = () => {
         Haptics.select();
         mesaMostrar(null);
+        ajustaCenario('screen-mesa', 'noite');
         cam.classList.add('at-table');
         setTimeout(aoChegarNaMesa, mesaEspera(820));
     };
@@ -149,6 +226,7 @@ function mesaDireto(grupoId, aoChegarNaMesa) {
     const cam = document.getElementById('scene-cam');
     document.querySelectorAll('#screen-mesa .mesa-grupo')
         .forEach(g => g.classList.toggle('hidden', g.id !== grupoId));
+    ajustaCenario('screen-mesa', 'noite');
     cam.style.transition = 'none';
     cam.classList.add('at-table');
     void cam.offsetHeight;
@@ -464,6 +542,7 @@ function playMissionResult(opts) {
                 el.style.opacity = '1';
                 el.classList.add('slam');
                 AudioManager.playSFX('thud');
+                clarao('vermelho');
                 const stage = document.getElementById('app-container');
                 stage.classList.add('result-shake');
                 setTimeout(() => stage.classList.remove('result-shake'), RM ? 0 : 500);
@@ -491,6 +570,8 @@ function playMissionResult(opts) {
             AudioManager.playSFX('success');
             outEl.innerText = t_('mission_success_t');
             outEl.classList.add('neon-text', 'blue');
+            carimba(outEl);
+            clarao('azul');
             // Sucesso com sabotagem só acontece na missão que precisa de 2:
             // sem explicar, a caveira na mesa parecia um erro do jogo.
             loreEl.innerText = opts.sabotages > 0 ? t_('needed_two_fails') : t_('mission_success_lore');
@@ -498,7 +579,8 @@ function playMissionResult(opts) {
         } else {
             AudioManager.playSFX('fail');
             outEl.innerText = t_('mission_fail_t');
-            outEl.classList.add('neon-text', 'red');
+            outEl.classList.add('neon-text', 'red', 'torto');
+            carimba(outEl);
             loreEl.innerText = t_('mission_fail_lore');
             document.body.classList.add('bg-winner-outlaw');
         }
@@ -554,6 +636,7 @@ function buildMissionTrack(container, missions, results, currentIndex, twoFailsI
 
         // Resolvidas já entram viradas; a recém-resolvida anima a virada.
         if (resolved && !willAnimate) bubble.classList.add('flipped');
+        if (willAnimate) bubble.classList.add('virando');
 
         if (twoFailsIdx === i) bubble.innerHTML += `<div class="miss-sub">${t('two_fails')}</div>`;
         container.appendChild(bubble);

@@ -127,22 +127,70 @@ const SUIT_LETTER = { LAW: 'L', DELEGADO: 'D', ESCRIVAO: 'E', OUTLAW: 'F', BOSS:
 // fixos colidiriam, quebrando os textos curvos e o naipe).
 // ════════════════════════════════════════════
 // ════════════════════════════════════════════
-// FICHAS DE PÔQUER — arte pronta, recortada em círculo
+// FICHAS DE PÔQUER — SVG (direção B)
 // ════════════════════════════════════════════
-// O relevo (a lateral da ficha) continua no CSS: uma sombra sólida
-// deslocada para baixo, com a espessura que cada tela define em
-// --chip-depth. A arte em si é PNG com o fora do círculo transparente.
+// Borda com 8 listras, miolo com aro e o ícone no centro. Sem ids: a mesma
+// ficha aparece várias vezes na tela. O relevo (a lateral da ficha) continua
+// no CSS: uma sombra sólida deslocada para baixo, com a espessura que cada
+// tela define em --chip-depth.
 
 const CHIP_ART = {
-    lei:     'images/chip-lei.png',      // estrela de xerife, azul
-    fora:    'images/chip-fora.png',     // caveira, vermelha
-    estrela: 'images/chip-estrela.png',  // verso neutro, vinho
-    vazia:   'images/chip-num.png'       // vinho sem miolo, para levar número
+    lei:     { miolo: '#3F78B5', listra: '#FFF1D8', icone: 'estrela' },  // estrela de xerife, azul
+    fora:    { miolo: '#C4321F', listra: '#FFF1D8', icone: 'caveira' },  // caveira, vermelha
+    estrela: { miolo: '#4A1A0E', listra: '#C99A52', icone: 'estrela' },  // verso neutro, couro
+    vazia:   { miolo: '#4A1A0E', listra: '#C99A52', icone: null }        // couro sem ícone, para levar número
 };
 
+// Ponto a r do centro (50,50), com o ângulo contado do topo, no sentido horário.
+const _fp = (r, graus) => {
+    const a = graus * Math.PI / 180;
+    return `${(50 + r * Math.sin(a)).toFixed(2)} ${(50 - r * Math.cos(a)).toFixed(2)}`;
+};
+
+// Estrela de xerife de 6 pontas num quadro de 24, com bolinhas nas pontas.
+function _fichaEstrela(cor, ponto) {
+    const pts = [], bolas = [];
+    for (let i = 0; i < 12; i++) {
+        const r = i % 2 ? 5.2 : 10, a = i * 30 * Math.PI / 180;
+        const x = (12 + r * Math.sin(a)).toFixed(2), y = (12 - r * Math.cos(a)).toFixed(2);
+        pts.push(`${x},${y}`);
+        if (!(i % 2)) bolas.push(`<circle cx="${x}" cy="${y}" r="1.3"/>`);
+    }
+    return `<g class="icone-estrela" transform="translate(50 50) scale(1.9) translate(-12 -12)">`
+        + `<g fill="${cor}"><polygon points="${pts.join(' ')}"/>${bolas.join('')}</g>`
+        + `<circle cx="12" cy="12" r="2.4" fill="${ponto}"/></g>`;
+}
+
+function _fichaCaveira(cor, furos) {
+    return `<g class="icone-caveira" transform="translate(50 51) scale(1.8) translate(-12 -11.5)">`
+        + `<path d="M12 3c-4.4 0-8 3.2-8 7.4 0 2.4 1.2 4.3 3 5.5V19c0 .6.4 1 1 1h1.5v-2h1.5v2h2v-2h1.5v2H16c.6 0 1-.4 1-1v-3.1c1.8-1.2 3-3.1 3-5.5C20 6.2 16.4 3 12 3z" fill="${cor}"/>`
+        + `<g fill="${furos}"><circle cx="9" cy="11" r="2"/><circle cx="15" cy="11" r="2"/><path d="M12 13.2l-1.1 2h2.2z"/></g></g>`;
+}
+
+const _fichaPronta = {};
+function _fichaSVG(tipo) {
+    if (_fichaPronta[tipo]) return _fichaPronta[tipo];
+    const { miolo, listra, icone } = CHIP_ART[tipo];
+    let listras = '';
+    for (let i = 0; i < 8; i++) {
+        const a = i * 45;
+        listras += `<path class="listra" d="M${_fp(50, a - 7.5)} A50 50 0 0 1 ${_fp(50, a + 7.5)}`
+            + ` L${_fp(34, a + 7.5)} A34 34 0 0 0 ${_fp(34, a - 7.5)} Z"/>`;
+    }
+    const meio = icone === 'estrela' ? _fichaEstrela(listra, miolo)
+               : icone === 'caveira' ? _fichaCaveira(listra, miolo) : '';
+    return (_fichaPronta[tipo] = `<svg class="chip-art ${tipo}" viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
+        + `<circle cx="50" cy="50" r="50" fill="${miolo}"/>`
+        + `<g fill="${listra}">${listras}</g>`
+        + `<circle cx="50" cy="50" r="34" fill="${miolo}"/>`
+        + `<circle cx="50" cy="50" r="31.5" fill="none" stroke="${listra}" stroke-width="2.4" opacity="0.7"/>`
+        + `<circle cx="50" cy="50" r="27" fill="none" stroke="${listra}" stroke-width="1" opacity="0.4"/>`
+        + `<circle cx="50" cy="50" r="49.25" fill="none" stroke="rgba(42,11,6,0.35)" stroke-width="1.5"/>`
+        + meio + `</svg>`);
+}
+
 function _chipArt(tipo, dentro) {
-    return `<img class="chip-art ${tipo}" src="${CHIP_ART[tipo]}" alt="" draggable="false">`
-         + (dentro || '');
+    return _fichaSVG(tipo) + (dentro || '');
 }
 
 // Ficha CHEIA (decisão e resultado): 'red' → caveira | 'blue' → estrela
@@ -159,6 +207,42 @@ function missionFrontSVG(status) { return chipFull(status === 'fail' ? 'red' : '
 
 // Mini-ficha de rejeição: vazia enquanto não aconteceu, caveira depois
 function rejectChipSVG(filled) { return _chipArt(filled ? 'fora' : 'vazia'); }
+
+// ════════════════════════════════════════════
+// REVÓLVER — na carta ("tem o revólver") e na mira do Chefe
+// ════════════════════════════════════════════
+// Os ícones dos extras são ilustrações (images/extras/). O revólver continua
+// SVG: o index.html marca o lugar com data-arte="revolver" e o preencheArte()
+// desenha.
+
+// O revólver de faroeste redesenhado (quadro de 42 × 40, a partir de 4,4):
+// corpo, cano e tambor em `corpo`; sulcos do tambor e o cabo em `detalhe`.
+function _revolverDesenho(corpo, detalhe) {
+    return `<g fill="${corpo}">`
+        + `<rect x="21" y="15" width="24" height="4.4" rx="1"/>`
+        + `<rect x="41.2" y="13.3" width="1.8" height="2.4" rx=".5"/>`
+        + `<rect x="22" y="19.4" width="14" height="2.6" rx="1.3"/>`
+        + `<path d="M23 13.5H12.5C11 15.5 10.4 18 10.2 20.5C9.5 26 6.8 31 5.4 36C4.9 38 6 39.6 8 39.6H11.8C13.2 39.6 14 38.7 14.1 37.4C14.4 32.6 14.8 28.2 16 24.5H23z"/>`
+        + `<path d="M12.8 14C11.6 12.2 10.4 10.4 9.2 9.2C8.6 8.6 8.9 7.8 9.8 7.9C11.6 8.1 13.4 10.6 14.6 13.2z"/>`
+        + `<rect x="13.6" y="12.3" width="9.6" height="11.4" rx="2.3"/></g>`
+        + `<path d="M16 14.6v6.8M18.4 14.6v6.8M20.8 14.6v6.8" stroke="${detalhe}" stroke-width="1.1" stroke-linecap="round"/>`
+        + `<path d="M11.2 26.2C10 30 8.6 33.2 7.8 36.4" fill="none" stroke="${detalhe}" stroke-width=".8" stroke-linecap="round" opacity=".7"/>`
+        + `<circle cx="11.6" cy="31.2" r=".85" fill="${detalhe}"/>`
+        + `<g fill="none" stroke="${corpo}" stroke-linecap="round">`
+        + `<path d="M16.4 24.5C16.6 28.9 22.2 29.4 22.6 24.5" stroke-width="1.7"/>`
+        + `<path d="M19.8 24.5C19.8 25.9 19.2 26.8 18.3 27.2" stroke-width="1.5"/></g>`;
+}
+
+function revolverSVG(corpo = '#E8B86A', detalhe = '#2A0B06') {
+    return `<svg class="revolver" viewBox="4 4 42 40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
+        + _revolverDesenho(corpo, detalhe) + `</svg>`;
+}
+
+// Desenha cada [data-arte="revolver"] da página (a mira do Chefe).
+function preencheArte(raiz = document) {
+    raiz.querySelectorAll('[data-arte="revolver"]').forEach(el => { el.innerHTML = revolverSVG(); });
+}
+if (typeof document !== 'undefined') preencheArte();
 
 // ════════════════════════════════════════════
 // VERSO DA CARTA — moldura dourada sobre vinho
@@ -267,7 +351,7 @@ function cardBackSVG() {
         + _cbEstrela(cx, cy, 84, 'url(#cbOuro)')
         + _cbEstrela(cx, cy, 29, CB.ouroClaro)
 
-        + `<g font-family="Bebas Neue, sans-serif" font-size="54" letter-spacing="8"`
+        + `<g font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="54" letter-spacing="8"`
         + ` fill="url(#cbOuro)" stroke="${CB.escuro}" stroke-width="2.5" paint-order="stroke">`
         + texto + giro180(texto)
         + `</g>`
