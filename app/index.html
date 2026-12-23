@@ -3,57 +3,188 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saloon — jogo de blefe e dedução</title>
-    <meta name="description" content="Saloon é um jogo de blefe e dedução para 5 a 10 pessoas, com um celular só passado de mão em mão ou online, cada um no seu.">
-    <meta name="theme-color" content="#bd7c38">
+    <title>Saloon: jogo de blefe e dedução para iPhone</title>
+    <meta name="description" content="Um jogo de blefe para 5 a 10 amigos. Alguém na mesa está mentindo. Online ou com um celular só, grátis e sem anúncios.">
+    <script>
+        try {
+            if (!/^pt/i.test(navigator.language || 'pt') && location.search !== '?pt' && !/bot|crawl|spider/i.test(navigator.userAgent)) location.replace('en/' + location.hash);
+        } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#25090D">
+    <meta name="apple-itunes-app" content="app-id=6816717098">
+    <link rel="canonical" href="https://saloongame.com.br/app/">
+    <link rel="alternate" hreflang="pt" href="https://saloongame.com.br/app/">
+    <link rel="alternate" hreflang="en" href="https://saloongame.com.br/app/en/">
+    <link rel="alternate" hreflang="x-default" href="https://saloongame.com.br/app/en/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Saloon: jogo de blefe e dedução para iPhone">
+    <meta property="og:description" content="Um jogo de blefe para 5 a 10 amigos. Alguém na mesa está mentindo. Online ou com um celular só, grátis e sem anúncios.">
+    <meta property="og:url" content="https://saloongame.com.br/app/">
+    <meta property="og:image" content="https://saloongame.com.br/app/images/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
-    <link rel="stylesheet" href="site.css">
+    <link rel="preload" href="fonts/ultra-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=2">
 </head>
 <body>
-<main class="pagina">
-    <img class="logo" src="images/logo.png" alt="Saloon">
-    <h1 class="titulo">Quem é da Lei?<br>Quem é Fora da Lei?</h1>
-    <p class="lead">Um jogo de blefe e dedução para 5 a 10 amigos, com um celular só, passado de mão em mão, ou online, cada um no seu.</p>
-    <a class="selo" href="https://apps.apple.com/app/id6816717098">Baixar na App Store</a>
+<header class="capa">
+    <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="images/mesa-alta.jpg">
+        <img src="images/mesa-larga.jpg" width="2400" height="1526" alt="Cinco pessoas de chapéu em volta de uma mesa de pôquer, com um revólver no meio." fetchpriority="high">
+    </picture>
+    <div class="idioma"><a href="en/" lang="en" hreflang="en">English</a></div>
+    <h1>Saloon</h1>
+    <p class="chamada">Um jogo de blefe para 5 a 10 amigos.<br>Alguém na mesa está mentindo.</p>
+    <div class="acoes">
+        <a class="botao" href="https://apps.apple.com/app/id6816717098">Baixar na App Store</a>
+        <a class="botao escuro" href="/">Jogar no navegador</a>
+    </div>
+</header>
 
-    <section class="cartao">
-        <h2>Como funciona</h2>
-        <ol class="passos">
-            <li>Cada jogador recebe uma carta secreta: <strong class="lei">Equipe da Lei</strong> ou <strong class="fora">Fora da Lei</strong>. Só os bandidos sabem quem são os outros bandidos.</li>
-            <li>A cada rodada, o Xerife monta uma equipe e a mesa inteira vota se confia nela.</li>
-            <li>Na missão, cada um escolhe em segredo: cumprir ou sabotar. Uma única sabotagem derruba a missão.</li>
-            <li>Quem vencer 3 missões primeiro leva a cidade.</li>
-        </ol>
-        <p>Com os personagens extras, entram em jogo o Delegado, o Chefe da Gangue, o Escrivão, o Falsificador e o duelo de revólver.</p>
+<main>
+    <section class="segredo">
+        <div class="miolo">
+            <div>
+                <h2>Pegue a sua carta</h2>
+                <p>Cada jogador recebe uma, em segredo. A maioria é da Lei e não sabe em quem confiar. Os Fora da Lei são poucos, mas se conhecem.</p>
+                <p>A Lei vence cumprindo missões. Os Fora da Lei vencem sabotando sem ninguém perceber.</p>
+            </div>
+            <div class="mesa">
+                <button class="carta" id="carta" type="button" aria-label="Carta secreta, virada para baixo. Toque para ver.">
+                    <span class="giro">
+                        <span class="face verso"></span>
+                        <span class="face frente"><b id="papel">Equipe da Lei</b><span id="missao">Ajude o Xerife nas missões e descubra quem são os fora da lei.</span></span>
+                    </span>
+                </button>
+                <button class="botao escuro" id="virar" type="button" aria-hidden="true" tabindex="-1">Virar a carta</button>
+            </div>
+        </div>
     </section>
 
-    <section class="cartao">
-        <h2>Feito para a mesa</h2>
-        <ul>
-            <li>No Pass and play, um celular serve para todo mundo e funciona sem internet.</li>
-            <li>No online, cada um joga no seu celular, com uma TV de telão se quiser.</li>
-            <li>Sem cadastro e sem anúncios.</li>
-            <li>Em português, inglês, espanhol, francês e alemão.</li>
-        </ul>
+    <div class="papel">
+        <section class="rodada miolo">
+            <h2>Como é uma rodada</h2>
+            <ol class="passos">
+            <li>
+                <img src="images/equipe-pt.webp" width="600" height="750" loading="lazy" alt="Tela do jogo: o Xerife escolhe os jogadores da equipe." style="object-position: 50% 0">
+                <h3>1. O Xerife monta a equipe</h3>
+                <p>Ele escolhe quem vai na missão, e a mesa inteira vota se confia.</p>
+            </li>
+            <li>
+                <img src="images/missao-pt.webp" width="600" height="750" loading="lazy" alt="Tela do jogo: escolha entre a ficha de sabotar e a de cumprir." style="object-position: 50% 40%">
+                <h3>2. Cada um decide em segredo</h3>
+                <p>Quem foi escolhido cumpre ou sabota. Ninguém vê a escolha do outro.</p>
+            </li>
+            <li>
+                <img src="images/fichas-pt.webp" width="600" height="750" loading="lazy" alt="Tela do jogo: duas fichas azuis, uma vermelha e o aviso de missão sabotada." style="object-position: 50% 65%">
+                <h3>3. As fichas aparecem</h3>
+                <p>Uma sabotagem já derruba a missão. Só não dá para saber de quem foi.</p>
+            </li>
+            </ol>
+            <p class="placar">O primeiro lado a vencer 3 missões fica com a cidade.</p>
+        </section>
+
+        <section class="modos miolo">
+            <h2>Dois jeitos de jogar</h2>
+            <div class="dupla">
+            <div class="modo">
+                <div class="texto">
+                    <h3>Online, cada um no seu celular</h3>
+                    <p>Abra uma sala e mande o código para a turma. Quem não tem iPhone entra pelo navegador, em <a href="/">saloongame.com.br</a>.</p>
+                    <p>Tem uma TV por perto? No navegador, o Modo Party usa ela de telão.</p>
+                </div>
+                <div class="celular"><img src="images/sala-pt.webp" width="600" height="914" loading="lazy" alt="Tela do jogo: sala online com o código RANCH e a lista de jogadores."></div>
+            </div>
+            <div class="modo">
+                <div class="texto">
+                    <h3>Pass and play, um celular para todos</h3>
+                    <p>O celular passa de mão em mão. Cada um vê a sua carta, faz a sua escolha e entrega para o próximo.</p>
+                    <p>Funciona sem internet: no bar, na estrada, no sítio.</p>
+                </div>
+                <div class="celular"><img src="images/passe-pt.webp" width="600" height="914" loading="lazy" alt="Tela do jogo: aviso para passar o celular para a próxima pessoa."></div>
+            </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="extras">
+        <div class="miolo">
+            <h2>Quando a mesa pegar o jeito</h2>
+            <p>Ligue os personagens extras antes da partida e a desconfiança aumenta.</p>
+            <ul class="trio">
+            <li>
+                <img src="images/distintivo.webp" width="256" height="256" loading="lazy" alt="">
+                <h3>Distintivo</h3>
+                <p>O Delegado começa sabendo quem são os bandidos, menos um: o Chefe da Gangue. Se a Lei vencer, o Chefe ainda tem uma bala. Se acertar quem é o Delegado, rouba a vitória.</p>
+            </li>
+            <li>
+                <img src="images/farsante.webp" width="256" height="256" loading="lazy" alt="">
+                <h3>Farsante</h3>
+                <p>O Escrivão vê dois nomes. Um é o Delegado de verdade, o outro é o Falsificador, um bandido disfarçado.</p>
+            </li>
+            <li>
+                <img src="images/duelo.webp" width="256" height="256" loading="lazy" alt="">
+                <h3>Duelo</h3>
+                <p>Um jogador começa com o revólver e pode desafiar alguém. Se os dois fizerem a mesma escolha, ele descobre de que lado o outro está.</p>
+            </li>
+            </ul>
+        </div>
     </section>
 
-    <section class="cartao">
-        <h2>Prefere jogar pelo navegador?</h2>
-        <p>O Saloon também roda aqui no site, sem instalar nada. Quem não tem iPhone entra na mesma sala.</p>
-        <p><a class="botao" href="/">Jogar online</a></p>
+    <section class="fecho">
+        <img class="cena" src="images/suspeitos.jpg" width="2200" height="943" loading="lazy" alt="">
+        <div class="miolo">
+            <h2>Chame de 4 a 9 amigos</h2>
+            <p>Grátis para iPhone, sem cadastro e sem anúncios. Em português, inglês, espanhol, francês e alemão.</p>
+            <div class="acoes">
+                <a class="botao" href="https://apps.apple.com/app/id6816717098">Baixar na App Store</a>
+                <a class="botao escuro" href="/">Jogar no navegador</a>
+            </div>
+        </div>
     </section>
-
-    <section class="cartao" id="suporte">
-        <h2>Suporte</h2>
-        <p>Dúvidas, sugestões ou algum problema no jogo? Escreva para <a href="mailto:victorcostv@gmail.com">victorcostv@gmail.com</a> que a gente responde.</p>
-        <p lang="en"><strong>English:</strong> questions, feedback or a problem with the game? Email <a href="mailto:victorcostv@gmail.com">victorcostv@gmail.com</a>.</p>
-    </section>
-
-    <footer class="rodape">
-        <a href="privacidade.html">Política de privacidade</a>
-        <a href="privacidade.html#en">Privacy policy</a>
-    </footer>
 </main>
+
+<footer class="rodape">
+    <div class="miolo">
+        <div id="suporte">
+            <h2>Suporte</h2>
+            <p>Dúvida, sugestão ou algum problema no jogo? Escreva para <a href="mailto:victorcostv@gmail.com">victorcostv@gmail.com</a>.</p>
+        </div>
+        <nav>
+            <a href="privacidade.html">Política de privacidade</a>
+            <a href="en/" lang="en" hreflang="en">English</a>
+        </nav>
+    </div>
+</footer>
+
+<script>
+    // A carta: cada toque vira; virada, o botão distribui outra (3 da Lei para 2 Fora da Lei, como numa mesa de 5).
+    (function () {
+        var CARTAS = {"lei": ["Equipe da Lei", "Ajude o Xerife nas missões e descubra quem são os fora da lei."], "fora": ["Fora da Lei", "Você está infiltrado na cidade. Sabote as missões sem ser percebido."]}, FECHADA = "Carta secreta, virada para baixo. Toque para ver.";
+        var carta = document.getElementById('carta'), botao = document.getElementById('virar');
+        var papel = document.getElementById('papel'), missao = document.getElementById('missao');
+        var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, ocupada = false;
+        function vira() {
+            var lado = Math.random() < 0.6 ? 'lei' : 'fora';
+            papel.textContent = CARTAS[lado][0]; missao.textContent = CARTAS[lado][1];
+            carta.classList.toggle('fora', lado === 'fora');
+            carta.classList.add('virada');
+            carta.setAttribute('aria-label', CARTAS[lado].join('. '));
+            botao.textContent = "Pegar outra";
+            ocupada = false;
+        }
+        function toca() {
+            if (ocupada) return;
+            if (!carta.classList.contains('virada')) return vira();
+            ocupada = true;
+            carta.classList.remove('virada');
+            carta.setAttribute('aria-label', FECHADA);
+            setTimeout(vira, calmo ? 0 : 620);
+        }
+        carta.addEventListener('click', toca);
+        botao.addEventListener('click', toca);
+    })();
+</script>
 </body>
 </html>
