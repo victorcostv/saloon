@@ -78,7 +78,7 @@ const I18N = {
         // ---- Votação (offline) ----
         team_vote_title: 'Votação da equipe',
         proposed_by: 'Equipe proposta por',
-        voting_rules: '<p><strong>A votação é feita em grupo, agora!</strong> Todos votam ao mesmo tempo de olhos fechados (polegar para cima = aprovar, para baixo = rejeitar).</p><p>Para a missão sair, são necessários pelo menos <strong id="majority-number" class="destaque">X</strong> votos de aprovação.</p>',
+        voting_rules: '<p><strong>A maioria precisa aprovar.</strong></p><p>Para a missão acontecer, pelo menos <strong id="majority-number" class="destaque">X</strong> pessoas precisam aprovar a equipe.</p>',
         vote_yes_group: 'Maioria APROVOU',
         vote_no_group: 'Maioria REJEITOU',
 
@@ -382,7 +382,7 @@ const I18N = {
 
         team_vote_title: 'Team vote',
         proposed_by: 'Team proposed by',
-        voting_rules: '<p><strong>The vote happens as a group, right now!</strong> Everyone votes at once with eyes closed (thumbs up = approve, thumbs down = reject).</p><p>The mission needs at least <strong id="majority-number" class="destaque">X</strong> approval votes to go ahead.</p>',
+        voting_rules: '<p><strong>The majority must approve.</strong></p><p>For the mission to go ahead, at least <strong id="majority-number" class="destaque">X</strong> players must approve the team.</p>',
         vote_yes_group: 'Majority APPROVED',
         vote_no_group: 'Majority REJECTED',
 
@@ -679,7 +679,7 @@ const I18N = {
 
         team_vote_title: 'Votación del equipo',
         proposed_by: 'Equipo propuesto por',
-        voting_rules: '<p><strong>¡La votación es en grupo, ahora!</strong> Todos votan a la vez con los ojos cerrados (pulgar arriba = aprobar, pulgar abajo = rechazar).</p><p>Para que la misión salga, se necesitan al menos <strong id="majority-number" class="destaque">X</strong> votos a favor.</p>',
+        voting_rules: '<p><strong>La mayoría tiene que aprobar.</strong></p><p>Para que la misión se realice, al menos <strong id="majority-number" class="destaque">X</strong> personas tienen que aprobar el equipo.</p>',
         vote_yes_group: 'La mayoría APROBÓ',
         vote_no_group: 'La mayoría RECHAZÓ',
 
@@ -977,7 +977,7 @@ const I18N = {
 
         team_vote_title: 'Vote de l\'équipe',
         proposed_by: 'Équipe proposée par',
-        voting_rules: '<p><strong>Le vote se fait en groupe, maintenant !</strong> Tout le monde vote en même temps, les yeux fermés (pouce levé = approuver, pouce baissé = rejeter).</p><p>Pour que la mission parte, il faut au moins <strong id="majority-number" class="destaque">X</strong> votes pour.</p>',
+        voting_rules: '<p><strong>La majorité doit approuver.</strong></p><p>Pour que la mission ait lieu, au moins <strong id="majority-number" class="destaque">X</strong> personnes doivent approuver l’équipe.</p>',
         vote_yes_group: 'Majorité POUR',
         vote_no_group: 'Majorité CONTRE',
 
@@ -1274,7 +1274,7 @@ const I18N = {
 
         team_vote_title: 'Abstimmung über das Team',
         proposed_by: 'Team vorgeschlagen von',
-        voting_rules: '<p><strong>Abgestimmt wird gemeinsam, jetzt!</strong> Alle stimmen gleichzeitig mit geschlossenen Augen ab (Daumen hoch = annehmen, Daumen runter = ablehnen).</p><p>Damit die Mission startet, braucht es mindestens <strong id="majority-number" class="destaque">X</strong> Ja-Stimmen.</p>',
+        voting_rules: '<p><strong>Die Mehrheit muss zustimmen.</strong></p><p>Damit die Mission stattfindet, müssen mindestens <strong id="majority-number" class="destaque">X</strong> Personen dem Team zustimmen.</p>',
         vote_yes_group: 'Mehrheit DAFÜR',
         vote_no_group: 'Mehrheit DAGEGEN',
 
