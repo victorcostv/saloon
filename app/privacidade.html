@@ -18,21 +18,21 @@
             <a href="#en" lang="en">Read in English</a>
         </div>
         <h1>Política de privacidade</h1>
-        <p class="lead">Resumo: jogando num celular só, nada sai do seu aparelho. No modo online, só o apelido, o avatar e as jogadas da partida vão para o servidor que sincroniza a sala. Sem cadastro, anúncios ou rastreamento.</p>
+        <p class="lead">Resumo: sem cadastro, anúncios ou rastreamento. No modo online, o apelido, o avatar e as jogadas da partida vão para o servidor que sincroniza a sala. Se você aceitar, o app também envia estatísticas anônimas das partidas, sem nomes.</p>
     </div>
 </header>
 <main class="miolo">
     <section class="cartao">
-        <p class="data">Última atualização: 14 de outubro de 2026</p>
+        <p class="data">Última atualização: 26 de dezembro de 2026</p>
 
         <h2>O app para iPhone</h2>
 
         <h3>O que o app não faz</h3>
         <ul>
             <li>Não pede cadastro, login nem e-mail.</li>
-            <li>Não tem anúncios, ferramentas de análise nem rastreamento.</li>
+            <li>Não tem anúncios nem rastreamento.</li>
             <li>Não pede acesso a câmera, microfone, localização, contatos ou fotos.</li>
-            <li>No modo <strong>Pass and play</strong> (um celular para todos), não se conecta à internet e não envia nada para servidores.</li>
+            <li>No modo <strong>Pass and play</strong> (um celular para todos), não precisa de internet. A única coisa que pode enviar são as estatísticas anônimas, e só se você aceitar.</li>
         </ul>
 
         <h3>O que fica só no seu celular</h3>
@@ -41,6 +41,16 @@
             <li><strong>Idioma</strong> escolhido e, se você jogou online, o <strong>apelido</strong> e o <strong>avatar</strong> do último jogo.</li>
         </ul>
         <p>Isso fica guardado só no aparelho, e nós não temos acesso. Apagar o app remove tudo.</p>
+
+        <h3>Estatísticas anônimas (só se você aceitar)</h3>
+        <p>A partir da versão 1.3.2, o app pergunta na primeira abertura se pode enviar estatísticas anônimas. Se você tocar em "Enviar", cada partida manda ao Firebase, um serviço do Google:</p>
+        <ul>
+            <li>o dia e a hora em que começou, se terminou e quantos minutos durou;</li>
+            <li>quantas pessoas jogaram, quais expansões estavam ligadas e se foi num celular só ou online;</li>
+            <li>o país, tirado do fuso horário do celular (o app não usa a sua localização);</li>
+            <li>um código aleatório do aparelho, criado só para isso.</li>
+        </ul>
+        <p>Nomes, apelidos e códigos de sala nunca vão. Esses dados servem só para entender quanto o jogo é jogado e melhorar o app, e ficam guardados até serem apagados por nós. Para parar, abra o menu, toque em "Estatísticas ligadas" e escolha "Não enviar": o código some do aparelho e nada mais é enviado.</p>
 
         <h3>Modo Online (cada um no seu celular)</h3>
         <p>Funciona como a versão online do site, explicada abaixo: para sincronizar os celulares da sala, o apelido, o avatar, o código da sala e as jogadas da partida são enviados ao Firebase. A conexão só é aberta quando você entra no modo online.</p>
@@ -77,13 +87,14 @@
 
     <section class="cartao" id="en" lang="en">
         <h2>Privacy policy (English)</h2>
-        <p class="data">Last updated: October 14, 2026</p>
-        <p><strong>In short: when you play on a single phone, nothing leaves your device. In online mode, only your nickname, avatar and in-game moves go to the server that syncs the room. No sign-up, ads or tracking.</strong></p>
+        <p class="data">Last updated: December 26, 2026</p>
+        <p><strong>In short: no sign-up, ads or tracking. In online mode, your nickname, avatar and in-game moves go to the server that syncs the room. If you agree, the app also sends anonymous stats about your games, without names.</strong></p>
 
         <h3>The iPhone app</h3>
         <ul>
-            <li>No sign-up, login or email. No ads, analytics or tracking. No access to camera, microphone, location, contacts or photos.</li>
-            <li>In <strong>Pass and play</strong> mode (one phone for everyone) it does not use the internet and sends nothing to any server.</li>
+            <li>No sign-up, login or email. No ads or tracking. No access to camera, microphone, location, contacts or photos.</li>
+            <li>In <strong>Pass and play</strong> mode (one phone for everyone) it does not need the internet. The only thing it may send is the anonymous stats, and only if you agree.</li>
+            <li><strong>Anonymous stats, only if you agree.</strong> From version 1.3.2 on, the app asks the first time it opens if it may send them. If you tap "Send", each game sends to Firebase, a Google service: the date and time it started, whether it finished and how many minutes it lasted, how many people played, which expansions were on, whether it was on one phone or online, the country (taken from the phone's time zone, not its location) and a random device code created only for this. Names, nicknames and room codes are never sent. This data is used only to understand how much the game is played and to improve the app, and is kept until we delete it. To stop, open the menu, tap "Stats on" and choose "Don't send": the code is deleted from the device and nothing else is sent.</li>
             <li>Kept only on your device: the <strong>player names</strong> from that mode (so the next game starts with them), your <strong>language</strong>, and, if you played online, the <strong>nickname</strong> and <strong>avatar</strong> from your last game. Deleting the app removes it all.</li>
             <li>The <strong>Online</strong> mode (everyone on their own phone) works like the website's online version described below. The connection only opens when you enter online mode.</li>
             <li><strong>Send feedback</strong> opens your email app with the message ready; it is only sent if you send it, to the contact address below.</li>

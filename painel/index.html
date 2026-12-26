@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Partidas do Saloon</title>
+    <meta name="theme-color" content="#FFF1D8">
+    <link rel="icon" href="../images/icon.png">
+    <link rel="apple-touch-icon" href="../images/icon.png">
+    <!-- Página do dono do jogo: lê partidas/ (gravadas pelo estatisticas.js do app).
+         O código é público, os dados não: só a conta liberada nas regras do banco lê. -->
+    <style>
+        @font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('../fonts/barlow-latin-500.woff2') format('woff2'); }
+        @font-face { font-family: 'Barlow'; font-weight: 700; font-display: swap; src: url('../fonts/barlow-latin-700.woff2') format('woff2'); }
+        @font-face { font-family: 'Ultra'; font-weight: 400; font-display: swap; src: url('../fonts/ultra-latin.woff2') format('woff2'); }
+        :root { --creme: #FFF1D8; --papel: #FFF9EE; --silhueta: #2A0B06; --tinta: #6B3A1A; --filete: #E6CFA6; --barra: #8A4A1C; --fora: #A3281A; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--creme); color: var(--silhueta);
+            font: 500 1rem/1.45 'Barlow', system-ui, sans-serif;
+            padding: calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+            -webkit-text-size-adjust: 100%;
+        }
+        main { max-width: 640px; margin: 0 auto; }
+        [hidden] { display: none !important; }
+        button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+        :focus-visible { outline: 3px solid #EA7A1C; outline-offset: 2px; border-radius: 8px; }
+
+        header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+        h1 { font: 400 1.5rem/1.15 'Ultra', serif; }
+        #sair { color: var(--tinta); padding: 10px 0 10px 10px; text-decoration: underline; text-underline-offset: 3px; }
+
+        .periodo { display: flex; gap: 8px; margin-bottom: 16px; }
+        .periodo button { min-height: 44px; padding: 0 16px; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--filete); font-weight: 700; }
+        .periodo button[aria-pressed="true"] { background: var(--silhueta); color: var(--creme); box-shadow: none; }
+
+        section { background: var(--papel); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--filete); padding: 16px; margin-bottom: 12px; }
+        h2 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+        .numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+        .numeros .maior { grid-column: 1 / -1; }
+        .numeros b { display: block; font-size: 1.75rem; line-height: 1.1; font-weight: 700; }
+        .numeros .maior b { font-size: 3.25rem; line-height: 1; }
+        .numeros span { color: var(--tinta); }
+
+        .linhas { display: grid; gap: 10px; }
+        .linha { display: grid; grid-template-columns: 7.5em 1fr 2.2em; align-items: center; gap: 10px; }
+        .linha i { display: block; height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--barra); }
+        .linha b { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .horas { position: relative; display: flex; align-items: flex-end; height: 116px; padding-top: 22px; border-bottom: 1px solid var(--filete); }
+        .horas button { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; min-width: 0; }
+        .horas i { display: block; width: calc(100% - 2px); max-width: 20px; border-radius: 4px 4px 0 0; background: var(--barra); }
+        .horas button:hover i, .horas button:focus-visible i { background: var(--silhueta); }
+        .horas em { position: absolute; font-style: normal; font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+        .eixo { display: flex; color: var(--tinta); font-size: 0.85rem; padding-top: 4px; }
+        .eixo span { flex: 6; }
+        #hora-dita { min-height: 1.45em; color: var(--tinta); margin-top: 6px; }
+
+        .dia { color: var(--tinta); font-weight: 700; padding: 14px 0 4px; }
+        .dia:first-child { padding-top: 0; }
+        .partida { display: grid; grid-template-columns: 3.4em 1fr auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--filete); }
+        .partida time { font-weight: 700; font-variant-numeric: tabular-nums; }
+        .partida .fim { text-align: right; font-variant-numeric: tabular-nums; }
+        .partida .fim.nao { color: var(--fora); }
+        .partida small { grid-column: 2 / -1; font-size: 0.875rem; color: var(--tinta); }
+        .aparelho { border-top: 1px solid var(--filete); }
+        .aparelho:first-child { border-top: 0; }
+        .aparelho summary { display: grid; grid-template-columns: 1.6em 1fr auto 1em; gap: 2px 8px; align-items: baseline; padding: 10px 0; cursor: pointer; list-style: none; }
+        .aparelho summary::-webkit-details-marker { display: none; }
+        .aparelho summary::after { content: ""; width: 9px; height: 9px; border: solid var(--tinta); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); justify-self: end; }
+        .aparelho[open] summary::after { transform: translateY(2px) rotate(225deg); }
+        .aparelho summary b { font-variant-numeric: tabular-nums; }
+        .aparelho summary small { grid-column: 2 / 4; font-size: 0.875rem; color: var(--tinta); }
+        .aparelho ul { list-style: none; padding: 0 0 12px 1.6em; margin-left: 8px; }
+        .aparelho li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+        .aparelho li span:last-child { color: var(--tinta); white-space: nowrap; }
+        .aparelho li span.nao { color: var(--fora); }
+
+        .mais { width: 100%; min-height: 48px; margin-top: 8px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--filete); border-radius: 14px; }
+
+        #entrada { text-align: center; padding: 56px 20px; background: none; box-shadow: none; }
+        #entrada p { margin: 10px 0 22px; color: var(--tinta); }
+        #entrar { min-height: 54px; padding: 0 28px; border-radius: 16px; background: var(--silhueta); color: var(--creme); font-weight: 700; }
+        #aviso { color: var(--fora); min-height: 1.5em; margin-top: 14px; }
+        #dados.carregando { opacity: 0.5; }
+    </style>
+</head>
+<body>
+<main>
+    <section id="entrada" hidden>
+        <h1>Partidas do Saloon</h1>
+        <p>Só a conta do dono do jogo abre esta página.</p>
+        <button id="entrar">Entrar com o Google</button>
+        <p id="aviso" role="alert"></p>
+    </section>
+
+    <div id="dados" hidden>
+        <header><h1>Partidas do Saloon</h1><button id="sair">Sair</button></header>
+        <div class="periodo" role="group" aria-label="Período">
+            <button data-dias="7">7 dias</button><button data-dias="30">30 dias</button><button data-dias="0">Tudo</button>
+        </div>
+        <section class="numeros">
+            <div class="maior"><b id="n-partidas">0</b><span id="r-partidas">partidas começaram</span></div>
+            <div><b id="n-terminaram">0</b><span id="r-terminaram">terminaram</span></div>
+            <div><b id="n-duracao">0</b><span>duração típica</span></div>
+            <div><b id="n-aparelhos">0</b><span id="r-aparelhos">aparelhos jogaram</span></div>
+            <div><b id="n-voltaram">0</b><span>jogaram em mais de um dia</span></div>
+        </section>
+        <section class="grafico"><h2>Quem mais joga</h2><div id="ranking"></div><button class="mais" id="mais-ranking" hidden>Mostrar todos</button></section>
+        <section class="grafico"><h2>Modo</h2><div class="linhas" id="modos"></div></section>
+        <section class="grafico"><h2>País</h2><div class="linhas" id="paises"></div></section>
+        <section class="grafico"><h2>Expansões ligadas</h2><div class="linhas" id="expansoes"></div></section>
+        <section class="grafico"><h2>Pessoas por partida</h2><div class="linhas" id="pessoas"></div></section>
+        <section class="grafico">
+            <h2>Hora em que começam</h2>
+            <div class="horas" id="horas"></div>
+            <div class="eixo" aria-hidden="true"><span>6h</span><span>12h</span><span>18h</span><span>0h</span></div>
+            <p id="hora-dita" aria-live="polite"></p>
+        </section>
+        <section><h2>Partidas</h2><div id="lista"></div><button class="mais" id="mais" hidden>Mostrar mais</button></section>
+    </div>
+</main>
+
+<script src="../vendor/firebase-app-compat.js"></script>
+<script src="../vendor/firebase-auth-compat.js"></script>
+<script src="../vendor/firebase-database-compat.js"></script>
+<script src="../firebase-init.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const DE_CADA_VEZ = 40, NO_RANKING = 10;
+let todas = [], dias = 30, mostrando = DE_CADA_VEZ, rankingTodo = false;
+
+// Tudo o que vem do banco entra na página como texto, nunca como HTML.
+function el(tag, texto, classe) {
+    const e = document.createElement(tag);
+    if (texto !== undefined) e.textContent = texto;
+    if (classe) e.className = classe;
+    return e;
+}
+const nomesPaises = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['pt-BR'], { type: 'region' }) : null;
+function pais(cod) {
+    if (!/^[A-Z]{2}$/.test(cod)) return 'Não identificado';
+    try { return (nomesPaises && nomesPaises.of(cod)) || cod; } catch (e) { return cod; }
+}
+const MODOS = { um_celular: 'Um celular', online: 'Online' };
+const quando = (p) => new Date(p.comecou.replace(' ', 'T'));
+// A noite de jogo vira às 6h: quem joga das 23h à 1h jogou um dia só.
+const noite = (p) => { const d = quando(p); d.setHours(d.getHours() - 6); return d.toDateString(); };
+const plural = (n, um, varios) => (n === 1 ? um : varios);
+
+function mediana(v) {
+    if (!v.length) return null;
+    v = v.slice().sort((a, b) => a - b);
+    const m = v.length >> 1;
+    return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2);
+}
+function duracao(min) {
+    return min < 60 ? min + ' min' : Math.floor(min / 60) + 'h' + String(min % 60).padStart(2, '0');
+}
+
+function barras(id, conta) {
+    const caixa = $(id), maior = Math.max(1, ...conta.map(c => c[1]));
+    caixa.replaceChildren(...conta.map(([nome, n]) => {
+        const l = el('div', undefined, 'linha'), i = el('i');
+        i.style.width = (100 * n / maior) + '%';
+        l.append(el('span', nome), i, el('b', n));
+        return l;
+    }));
+}
+function agrupa(lista, chave) {
+    const c = new Map();
+    lista.forEach(p => c.set(chave(p), (c.get(chave(p)) || 0) + 1));
+    return [...c];
+}
+
+function desenha() {
+    document.querySelectorAll('.periodo button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.dias) === dias));
+    const desde = dias ? Date.now() - dias * 864e5 : 0;
+    const ps = todas.filter(p => quando(p) >= desde);
+    const fim = ps.filter(p => p.terminou);
+    document.querySelectorAll('.grafico').forEach(s => { s.hidden = !ps.length; });
+
+    $('n-partidas').textContent = ps.length.toLocaleString('pt-BR');
+    $('r-partidas').textContent = plural(ps.length, 'partida começou', 'partidas começaram');
+    $('n-terminaram').textContent = fim.length.toLocaleString('pt-BR');
+    $('r-terminaram').textContent = plural(fim.length, 'terminou', 'terminaram') + (ps.length ? ' (' + Math.round(100 * fim.length / ps.length) + '%)' : '');
+    const m = mediana(fim.map(p => p.minutos).filter(x => typeof x === 'number'));
+    $('n-duracao').textContent = m === null ? '–' : duracao(m);
+
+    const noites = new Map();
+    ps.forEach(p => noites.set(p.aparelho, (noites.get(p.aparelho) || new Set()).add(noite(p))));
+    $('n-aparelhos').textContent = noites.size.toLocaleString('pt-BR');
+    $('r-aparelhos').textContent = plural(noites.size, 'aparelho jogou', 'aparelhos jogaram');
+    $('n-voltaram').textContent = [...noites.values()].filter(s => s.size > 1).length.toLocaleString('pt-BR');
+
+    // Quem mais joga: cada aparelho com o total, o país e, ao abrir, todas as
+    // partidas dele. Empate: na frente quem jogou por último.
+    const donos = new Map();
+    ps.forEach(p => { if (!donos.has(p.aparelho)) donos.set(p.aparelho, []); donos.get(p.aparelho).push(p); });
+    const ranking = [...donos.values()].sort((a, b) => b.length - a.length || (a[0].comecou < b[0].comecou ? 1 : -1));
+    const curta = (p) => quando(p).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
+    $('ranking').replaceChildren(...ranking.slice(0, rankingTodo ? undefined : NO_RANKING).map((dele, i) => {
+        const d = el('details', undefined, 'aparelho'), s = el('summary'), ul = el('ul');
+        const n = noites.get(dele[0].aparelho).size;
+        s.append(el('b', i + 1), el('span', 'Aparelho ' + String(dele[0].aparelho).slice(0, 4) + ', ' + pais(dele[0].pais)),
+            el('b', dele.length + ' ' + plural(dele.length, 'partida', 'partidas')),
+            el('small', 'em ' + n + ' ' + plural(n, 'dia', 'dias') + ', última ' + curta(dele[0]) + ' às ' + dele[0].comecou.slice(11)));
+        ul.append(...dele.map(p => {
+            const li = el('li');
+            li.append(el('span', curta(p) + ' às ' + p.comecou.slice(11) + ', ' + p.pessoas + ' pessoas'),
+                el('span', p.terminou ? duracao(p.minutos || 0) : 'não terminou', p.terminou ? '' : 'nao'));
+            return li;
+        }));
+        d.append(s, ul);
+        return d;
+    }));
+    $('mais-ranking').hidden = rankingTodo || ranking.length <= NO_RANKING;
+
+    const porTamanho = (a, b) => b[1] - a[1];
+    barras('modos', agrupa(ps, p => MODOS[p.modo] || p.modo).sort(porTamanho));
+    barras('paises', agrupa(ps, p => pais(p.pais)).sort(porTamanho));
+    // Uma partida pode ter mais de uma expansão: a soma passa do total.
+    const NOMES_EXPANSOES = { distintivo: 'Distintivo', farsante: 'Farsante', duelo: 'Duelo', nenhuma: 'Nenhuma' };
+    const ligadas = ps.flatMap(p => String(p.expansoes || 'nenhuma').split(','));
+    barras('expansoes', Object.keys(NOMES_EXPANSOES).map(k => [NOMES_EXPANSOES[k], ligadas.filter(x => x === k).length]));
+    barras('pessoas', agrupa(ps, p => p.pessoas).sort((a, b) => a[0] - b[0]).map(([n, c]) => [n + ' pessoas', c]));
+
+    // O dia começa às 6h, para a noite ficar inteira no gráfico.
+    const horas = Array(24).fill(0);
+    ps.forEach(p => horas[(quando(p).getHours() + 18) % 24]++);
+    const maior = Math.max(...horas), topo = horas.indexOf(maior);
+    $('hora-dita').textContent = 'Toque numa barra para ver o número.';
+    $('horas').replaceChildren(...horas.map((n, i) => {
+        const h = (i + 6) % 24, b = el('button'), barra = el('i');
+        const frase = h + 'h: ' + n + ' ' + plural(n, 'partida', 'partidas');
+        b.setAttribute('aria-label', frase);
+        barra.style.height = maior ? (100 * n / maior) + '%' : '0';
+        b.append(barra);
+        if (n && i === topo) { const e = el('em', n); e.style.bottom = 'calc(100% + 2px)'; b.append(e); }
+        b.onclick = b.onfocus = b.onpointerenter = () => { $('hora-dita').textContent = frase; };
+        return b;
+    }));
+
+    const lista = [], hoje = new Date().getFullYear();
+    let ultimo = '';
+    ps.slice(0, mostrando).forEach(p => {
+        const d = quando(p);
+        const dia = d.toLocaleDateString('pt-BR', Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, d.getFullYear() !== hoje && { year: 'numeric' }));
+        if (dia !== ultimo) { lista.push(el('div', dia[0].toUpperCase() + dia.slice(1), 'dia')); ultimo = dia; }
+        const l = el('div', undefined, 'partida');
+        l.append(el('time', p.comecou.slice(11)), el('span', p.pessoas + ' pessoas, ' + (MODOS[p.modo] || p.modo).toLowerCase()),
+            el('span', p.terminou ? duracao(p.minutos || 0) : 'não terminou', 'fim' + (p.terminou ? '' : ' nao')),
+            el('small', pais(p.pais) + ' · aparelho ' + String(p.aparelho).slice(0, 4)));
+        lista.push(l);
+    });
+    if (!ps.length) lista.push(el('p', 'Nenhuma partida neste período.'));
+    $('lista').replaceChildren(...lista);
+    $('mais').hidden = ps.length <= mostrando;
+}
+
+function mostra(logado) { $('entrada').hidden = logado; $('dados').hidden = !logado; }
+
+async function carrega() {
+    $('dados').classList.add('carregando');
+    try {
+        const v = (await firebase.database().ref('partidas').once('value')).val() || {};
+        todas = Object.values(v).filter(p => p && typeof p.comecou === 'string')
+            .sort((a, b) => (a.comecou < b.comecou ? 1 : -1));
+        mostra(true);
+        desenha();
+    } catch (e) {
+        mostra(false);
+        $('aviso').textContent = 'Esta conta não tem acesso às partidas.';
+        firebase.auth().signOut();
+    }
+    $('dados').classList.remove('carregando');
+}
+
+document.querySelectorAll('.periodo button').forEach(b => { b.onclick = () => { dias = Number(b.dataset.dias); mostrando = DE_CADA_VEZ; desenha(); }; });
+$('mais-ranking').onclick = () => { rankingTodo = true; desenha(); };
+$('mais').onclick = () => { mostrando += DE_CADA_VEZ; desenha(); };
+$('sair').onclick = () => { $('aviso').textContent = ''; firebase.auth().signOut(); };
+$('entrar').onclick = async () => {
+    $('aviso').textContent = '';
+    try { await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+    catch (e) { if (e.code !== 'auth/popup-closed-by-user') $('aviso').textContent = 'Não deu para entrar. Tente de novo.'; }
+};
+
+firebase.initializeApp(FIREBASE_CONFIG);
+firebase.auth().onAuthStateChanged(u => { if (u) carrega(); else mostra(false); });
+</script>
+</body>
+</html>
