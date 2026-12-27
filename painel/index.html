@@ -31,9 +31,13 @@
         h1 { font: 400 1.5rem/1.15 'Ultra', serif; }
         #sair { color: var(--tinta); padding: 10px 0 10px 10px; text-decoration: underline; text-underline-offset: 3px; }
 
-        .periodo { display: flex; gap: 8px; margin-bottom: 16px; }
+        .periodo { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
         .periodo button { min-height: 44px; padding: 0 16px; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--filete); font-weight: 700; }
         .periodo button[aria-pressed="true"] { background: var(--silhueta); color: var(--creme); box-shadow: none; }
+        .datas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+        .datas label { display: grid; gap: 4px; min-width: 0; color: var(--tinta); }
+        .datas input { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--papel); box-shadow: inset 0 0 0 1px var(--filete); font: 700 1rem/1.2 'Barlow', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--silhueta); color-scheme: light; }
+        .datas input::-webkit-date-and-time-value { text-align: left; }
 
         section { background: var(--papel); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--filete); padding: 16px; margin-bottom: 12px; }
         h2 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
@@ -98,7 +102,11 @@
     <div id="dados" hidden>
         <header><h1>Partidas do Saloon</h1><button id="sair">Sair</button></header>
         <div class="periodo" role="group" aria-label="Período">
-            <button data-dias="7">7 dias</button><button data-dias="30">30 dias</button><button data-dias="0">Tudo</button>
+            <button data-dias="1">Hoje</button><button data-dias="7">7 dias</button><button data-dias="30">30 dias</button><button data-dias="0">Tudo</button>
+        </div>
+        <div class="datas">
+            <label>De <input type="date" id="de"></label>
+            <label>Até <input type="date" id="ate"></label>
         </div>
         <section class="numeros">
             <div class="maior"><b id="n-partidas">0</b><span id="r-partidas">partidas começaram</span></div>
@@ -129,7 +137,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const DE_CADA_VEZ = 40, NO_RANKING = 10;
-let todas = [], dias = 30, mostrando = DE_CADA_VEZ, rankingTodo = false;
+let todas = [], de = '', ate = '', botao = 30, mostrando = DE_CADA_VEZ, rankingTodo = false;
 
 // Tudo o que vem do banco entra na página como texto, nunca como HTML.
 function el(tag, texto, classe) {
@@ -148,6 +156,22 @@ const quando = (p) => new Date(p.comecou.replace(' ', 'T'));
 // A noite de jogo vira às 6h: quem joga das 23h à 1h jogou um dia só.
 const noite = (p) => { const d = quando(p); d.setHours(d.getHours() - 6); return d.toDateString(); };
 const plural = (n, um, varios) => (n === 1 ? um : varios);
+
+// O período vai de `de` a `ate`, os dois dias inteiros, no formato do campo de
+// data (2026-12-27). Vale o dia do celular de quem jogou, o mesmo da lista.
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const hoje = () => iso(new Date());
+const primeiroDia = () => (todas.length ? todas[todas.length - 1].comecou.slice(0, 10) : hoje());
+function ultimosDias(n) {   // 1 = só hoje; 0 = tudo
+    const d = new Date();
+    d.setDate(d.getDate() - (n - 1));
+    return [n ? iso(d) : primeiroDia(), hoje()];
+}
+function noPeriodo(p) {
+    const dia = p.comecou.slice(0, 10);
+    // Quem joga num fuso à frente do nosso já pode estar no dia seguinte.
+    return dia >= de && (dia <= ate || ate >= hoje());
+}
 
 function mediana(v) {
     if (!v.length) return null;
@@ -175,9 +199,11 @@ function agrupa(lista, chave) {
 }
 
 function desenha() {
-    document.querySelectorAll('.periodo button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.dias) === dias));
-    const desde = dias ? Date.now() - dias * 864e5 : 0;
-    const ps = todas.filter(p => quando(p) >= desde);
+    $('de').value = de;
+    $('ate').value = ate;
+    $('de').max = $('ate').max = hoje();
+    document.querySelectorAll('.periodo button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.dias) === botao));
+    const ps = todas.filter(noPeriodo);
     const fim = ps.filter(p => p.terminou);
     document.querySelectorAll('.grafico').forEach(s => { s.hidden = !ps.length; });
 
@@ -242,11 +268,11 @@ function desenha() {
         return b;
     }));
 
-    const lista = [], hoje = new Date().getFullYear();
+    const lista = [], esteAno = new Date().getFullYear();
     let ultimo = '';
     ps.slice(0, mostrando).forEach(p => {
         const d = quando(p);
-        const dia = d.toLocaleDateString('pt-BR', Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, d.getFullYear() !== hoje && { year: 'numeric' }));
+        const dia = d.toLocaleDateString('pt-BR', Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, d.getFullYear() !== esteAno && { year: 'numeric' }));
         if (dia !== ultimo) { lista.push(el('div', dia[0].toUpperCase() + dia.slice(1), 'dia')); ultimo = dia; }
         const l = el('div', undefined, 'partida');
         l.append(el('time', p.comecou.slice(11)), el('span', p.pessoas + ' pessoas, ' + (MODOS[p.modo] || p.modo).toLowerCase()),
@@ -267,6 +293,7 @@ async function carrega() {
         const v = (await firebase.database().ref('partidas').once('value')).val() || {};
         todas = Object.values(v).filter(p => p && typeof p.comecou === 'string')
             .sort((a, b) => (a.comecou < b.comecou ? 1 : -1));
+        if (botao !== null) [de, ate] = ultimosDias(botao);
         mostra(true);
         desenha();
     } catch (e) {
@@ -277,7 +304,13 @@ async function carrega() {
     $('dados').classList.remove('carregando');
 }
 
-document.querySelectorAll('.periodo button').forEach(b => { b.onclick = () => { dias = Number(b.dataset.dias); mostrando = DE_CADA_VEZ; desenha(); }; });
+// Botão aceso, ou nenhum quando as datas foram escolhidas à mão (null).
+function mudaPeriodo([a, z], qual) { de = a; ate = z; botao = qual; mostrando = DE_CADA_VEZ; desenha(); }
+document.querySelectorAll('.periodo button').forEach(b => { b.onclick = () => { const n = Number(b.dataset.dias); mudaPeriodo(ultimosDias(n), n); }; });
+// Campo limpo volta ao começo (ou a hoje). Se as datas se cruzarem, vale a que
+// a pessoa acabou de escolher e a outra acompanha.
+$('de').onchange = () => { const a = $('de').value || primeiroDia(); mudaPeriodo([a, a > ate ? a : ate], null); };
+$('ate').onchange = () => { const z = $('ate').value || hoje(); mudaPeriodo([z < de ? z : de, z], null); };
 $('mais-ranking').onclick = () => { rankingTodo = true; desenha(); };
 $('mais').onclick = () => { mostrando += DE_CADA_VEZ; desenha(); };
 $('sair').onclick = () => { $('aviso').textContent = ''; firebase.auth().signOut(); };
