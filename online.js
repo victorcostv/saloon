@@ -27,6 +27,9 @@ const prontoParaOnline = () => (window.db ? Promise.resolve() : carregaFirebase(
 
 // O telão (Modo Party) só existe no site, onde o screen.js é carregado.
 const temTelao = () => typeof listenToRoomAsScreen === 'function';
+// Quem pode virar a tela da mesa: computador, TV e tablet. Um celular é pequeno
+// demais para isso: ele entra na sala só como jogador.
+const podeSerTelao = () => temTelao() && Math.min(screen.width, screen.height) >= 500;
 
 let onlineProfile = { name: '', avatar: '' };
 let currentRoom = null;
@@ -840,7 +843,7 @@ function renderSalaDeEspera(sala) {
     espera.innerText = texto;
     espera.classList.toggle('hidden', !texto);
 
-    document.getElementById('party-sala').classList.toggle('hidden', !temTelao() || !anfitriao || !!sala.screenMode);
+    document.getElementById('party-sala').classList.toggle('hidden', !podeSerTelao() || !anfitriao || !!sala.screenMode);
 
     // Com o telão, o tempo vale sempre: o botão some.
     document.getElementById('btn-tempo').classList.toggle('hidden', !!sala.screenMode);
@@ -921,7 +924,7 @@ function paraDeVigiarConexao() {
 
 // MODO PARTY: este aparelho vira o telão e sai da lista de jogadores.
 async function ligaModoParty() {
-    if (!temTelao() || !currentRoom || !souAnfitriao() || salaAtual.status !== 'waiting' || salaAtual.screenMode) return;
+    if (!podeSerTelao() || !currentRoom || !souAnfitriao() || salaAtual.status !== 'waiting' || salaAtual.screenMode) return;
     const sim = await perguntar({
         titulo: t('party_confirm_title'), texto: t('party_confirm_text'),
         sim: t('party_confirm_yes'), nao: t('party_confirm_no')
@@ -945,7 +948,7 @@ async function ligaModoParty() {
 // ele vira o telão. A sala já nasce no Modo Party, sem ninguém dentro, e
 // quem for jogar entra pelo QR code.
 async function criaSalaParty() {
-    if (!temTelao() || ocupado) return;
+    if (!podeSerTelao() || ocupado) return;
     const sim = await perguntar({
         titulo: t('party_confirm_title'), texto: t('party_confirm_text_local'),
         sim: t('party_confirm_yes'), nao: t('party_confirm_no')
@@ -1606,9 +1609,9 @@ document.addEventListener('DOMContentLoaded', () => {
             ex.farsante = !ex.farsante;
         });
     };
-    // Modo Party: um botão na sala e outro no "Pass and play" (só no site).
+    // Modo Party: um botão na sala e outro no "Pass and play" (celular não tem).
     $('btn-party-sala').onclick = ligaModoParty;
-    $('btn-party-local').classList.toggle('hidden', !temTelao());
+    $('btn-party-local').classList.toggle('hidden', !podeSerTelao());
     $('btn-party-local').onclick = () => {
         fecharBarraNome();
         prontoParaOnline().catch(() => {});   // já vai carregando enquanto a pessoa lê
