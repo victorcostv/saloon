@@ -235,6 +235,7 @@ function desenha() {
     doApp.forEach(p => { if (!donos.has(p.aparelho)) donos.set(p.aparelho, []); donos.get(p.aparelho).push(p); });
     const ranking = [...donos.values()].sort((a, b) => b.length - a.length || (a[0].comecou < b[0].comecou ? 1 : -1));
     const curta = (p) => quando(p).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
+    const abertos = new Set([...$('ranking').querySelectorAll('details[open]')].map(d => d.dataset.aparelho));
     $('ranking').replaceChildren(...ranking.slice(0, rankingTodo ? undefined : NO_RANKING).map((dele, i) => {
         const d = el('details', undefined, 'aparelho'), s = el('summary'), ul = el('ul');
         const n = noites.get(dele[0].aparelho).size;
@@ -247,6 +248,8 @@ function desenha() {
                 el('span', p.terminou ? duracao(p.minutos || 0) : 'não terminou', p.terminou ? '' : 'nao'));
             return li;
         }));
+        d.dataset.aparelho = dele[0].aparelho;
+        d.open = abertos.has(d.dataset.aparelho);
         d.append(s, ul);
         return d;
     }));
@@ -297,21 +300,31 @@ function desenha() {
 
 function mostra(logado) { $('entrada').hidden = logado; $('dados').hidden = !logado; }
 
-async function carrega() {
+// A página fica escutando o banco: a partida que começa ou termina aparece
+// sozinha, sem recarregar.
+let escuta = null;
+function paraDeEscutar() {
+    if (escuta) escuta.off();
+    escuta = null;
+    $('dados').classList.remove('carregando');
+}
+function carrega() {
+    paraDeEscutar();
     $('dados').classList.add('carregando');
-    try {
-        const v = (await firebase.database().ref('partidas').once('value')).val() || {};
-        todas = Object.values(v).filter(p => p && typeof p.comecou === 'string')
+    escuta = firebase.database().ref('partidas');
+    escuta.on('value', s => {
+        todas = Object.values(s.val() || {}).filter(p => p && typeof p.comecou === 'string')
             .sort((a, b) => (a.comecou < b.comecou ? 1 : -1));
         if (botao !== null) [de, ate] = ultimosDias(botao);
+        $('dados').classList.remove('carregando');
         mostra(true);
         desenha();
-    } catch (e) {
+    }, () => {
+        paraDeEscutar();
         mostra(false);
         $('aviso').textContent = 'Esta conta não tem acesso às partidas.';
         firebase.auth().signOut();
-    }
-    $('dados').classList.remove('carregando');
+    });
 }
 
 // Botão aceso, ou nenhum quando as datas foram escolhidas à mão (null).
@@ -323,7 +336,7 @@ $('de').onchange = () => { const a = $('de').value || primeiroDia(); mudaPeriodo
 $('ate').onchange = () => { const z = $('ate').value || hoje(); mudaPeriodo([z < de ? z : de, z], null); };
 $('mais-ranking').onclick = () => { rankingTodo = true; desenha(); };
 $('mais').onclick = () => { mostrando += DE_CADA_VEZ; desenha(); };
-$('sair').onclick = () => { $('aviso').textContent = ''; firebase.auth().signOut(); };
+$('sair').onclick = () => { $('aviso').textContent = ''; paraDeEscutar(); firebase.auth().signOut(); };
 $('entrar').onclick = async () => {
     $('aviso').textContent = '';
     try { await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
@@ -331,7 +344,7 @@ $('entrar').onclick = async () => {
 };
 
 firebase.initializeApp(FIREBASE_CONFIG);
-firebase.auth().onAuthStateChanged(u => { if (u) carrega(); else mostra(false); });
+firebase.auth().onAuthStateChanged(u => { if (u) carrega(); else { paraDeEscutar(); mostra(false); } });
 </script>
 </body>
 </html>
