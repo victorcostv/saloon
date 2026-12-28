@@ -7,9 +7,6 @@
 // a sala pelo online.js; aqui ficam só as telas do telão e o resumo que o
 // celular mostra fora da vez.
 
-// Tempos do Modo Party (ms).
-const TEMPOS = { escolha: 90000, votacao: 60000, resultadoVotacao: 4000, resultadoMissao: 3500 };
-
 const telaoTopo = (code, meio = '') => `
     <div class="tela-top">
         <div class="tela-brand">★ SALOON ★</div>${meio}
@@ -420,26 +417,19 @@ function renderScreenBoard(code, sala, de) {
     // O telão é o juiz do tempo: ao zerar, a vez passa (conta como rejeição).
     let fim = sala.pickEndTime;
     if (!fim) {
-        fim = Date.now() + TEMPOS.escolha;
+        fim = agora() + TEMPOS.escolha;
         banco().ref('rooms/' + code + '/pickEndTime').set(fim);
     }
     const fase = faseAtual;
     const pinta = () => {
         // O prazo que vale é o da sala (o mesmo que o celular do xerife mostra).
         const prazo = (salaAtual && salaAtual.pickEndTime) || fim;
-        const resta = prazo - Date.now();
+        const resta = prazo - agora();
         const el = document.getElementById('screen-pick-timer');
         if (el) el.textContent = mmss(resta);
         if (resta > 0 || vivo.esgotou) return;
         vivo.esgotou = true;
-        avancaSala(code, fase, s => {
-            if (s.status !== 'board' || s.pickEndTime !== prazo) return false;
-            s.rejectedTeams = (s.rejectedTeams || 0) + 1;
-            delete s.proposedTeam;
-            delete s.pickEndTime;
-            proximoXerife(s);
-            s.status = s.rejectedTeams >= 5 ? 'gameover_outlaw' : 'board';
-        });
+        avancaSala(code, fase, s => s.pickEndTime === prazo ? passaAVez(s) : false);
     };
     pinta();
     repete(pinta, 250);
@@ -493,13 +483,13 @@ function renderScreenVoting(code, sala) {
     // O telão marca o fim da votação (uma vez; sobrevive a uma recarga).
     let fim = sala.voteEndTime;
     if (!fim) {
-        fim = Date.now() + TEMPOS.votacao;
+        fim = agora() + TEMPOS.votacao;
         banco().ref('rooms/' + code + '/voteEndTime').set(fim);
     }
     const pinta = () => {
         if (vivo.resolvida) return;
         const prazo = (salaAtual && salaAtual.voteEndTime) || fim;
-        const resta = Math.max(0, prazo - Date.now());
+        const resta = Math.max(0, prazo - agora());
         const arc = document.getElementById('screen-timer-arc');
         const txt = document.getElementById('screen-timer-text');
         if (arc) arc.style.strokeDashoffset = (276.5 * (1 - resta / TEMPOS.votacao)).toFixed(1);

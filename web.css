@@ -169,12 +169,6 @@ body.is-screen #app-container {
 .vote-dot { width: 2.3vw; height: 2.3vw; border-radius: 50%; background: #fff; border: .35vw solid var(--vinho); opacity: .5; transition: all .3s; }
 .vote-dot.done { background: var(--accent); opacity: 1; box-shadow: 0 0 1.5vw var(--accent); }
 
-/* Cronômetro pequeno no celular */
-.phone-mini-timer { align-self: center; width: fit-content; margin: 0.5rem auto 0.875rem; font-family: var(--font-display);
-    font-size: 1.3rem; letter-spacing: 0.0625rem; color: #fff; background: var(--vinho); padding: 0.25rem 1.125rem; border-radius: 62.4375rem;
-    text-transform: uppercase;
-}
-
 /* ════════════════════════════════════════
    MODO TELA — MISSÃO NO TELÃO (suspense)
    ════════════════════════════════════════ */
@@ -255,9 +249,6 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 /* ════════════════════════════════════════
    MODO PARTY — o botão na sala e no "Pass and play"
    ════════════════════════════════════════ */
-/* Os dois dividem a linha: letra mais junta e folga para o resumo em duas linhas. */
-.linha-sala .botao-expansoes { padding: 0.4375rem 0.625rem; font-size: 1.05rem; letter-spacing: 0.06em; }
-.linha-sala .expansoes-resumo { font-size: 0.8rem; line-height: 1.1; }
 .party-sala { position: relative; display: flex; }
 .linha-sala .party-sala .btn { flex: 1; min-width: 0; padding-right: 2.25rem; }
 .party-sala .info-btn { position: absolute; right: 0.625rem; top: 50%; margin-top: -0.75rem; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; font-size: 0.9rem; }
@@ -529,10 +520,10 @@ html.larga .tut-scroll {
 /* ── A sala ── os jogadores em duas colunas. */
 html.larga #waiting-players-list { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
 html.larga #waiting-players-list .jogador-sala { font-size: 1.7rem; }
-html.larga #screen-online-waiting .setup-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-html.larga #screen-online-waiting .setup-actions > :is(#online-waiting-host, #btn-start-online-game) { grid-column: 1 / -1; }
-html.larga #online-waiting-host { justify-self: center; }
-html.larga .linha-sala { grid-column: span 2; }
+html.larga .linha-sala { flex-wrap: nowrap; }
+html.larga .linha-sala > * { flex: 1 1 8.25rem; }
+html.larga .linha-sala > #btn-expansoes { flex-basis: 11.75rem; }
+html.larga .linha-sala > .party-sala { flex-basis: 10rem; }
 html.larga #screen-setup-players .action-row .btn-ghost { font-size: 1.1rem; }
 
 /* ── Passe o celular, a carta e as fichas ── */

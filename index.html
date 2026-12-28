@@ -21,8 +21,8 @@
         ajustaTela();
         window.addEventListener('resize', ajustaTela);
     </script>
-    <link rel="stylesheet" href="style.css?v=my6lmns3">
-    <link rel="stylesheet" href="web.css?v=my6lmns3">
+    <link rel="stylesheet" href="style.css?v=my6ni32g">
+    <link rel="stylesheet" href="web.css?v=my6ni32g">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -473,13 +473,18 @@
         <div class="setup-actions">
             <p id="online-waiting-host" class="aviso-espera hidden"></p>
             <button id="btn-start-online-game" class="btn btn-primary lg hidden" data-som="arma">Iniciar partida!</button>
-            <!-- As expansões ficam numa janela; o botão mostra as que estão ligadas. -->
-            <!-- O Modo Party só existe no site (com o screen.js), e só o anfitrião
+            <!-- As expansões ficam numa janela; o botão mostra as que estão ligadas.
+                 "Com tempo" explica as regras e, para o anfitrião, liga e desliga.
+                 O Modo Party só existe no site (com o screen.js), e só o anfitrião
                  o vê: ligado, este aparelho vira o telão. -->
             <div class="linha-sala">
                 <button type="button" id="btn-expansoes" class="btn botao-expansoes" aria-haspopup="dialog">
                     <span data-i18n="expansions">Expansões</span>
                     <span id="expansoes-resumo" class="expansoes-resumo">Nenhuma ligada</span>
+                </button>
+                <button type="button" id="btn-tempo" class="btn botao-expansoes" aria-haspopup="dialog">
+                    <span data-i18n="timer_btn">Com tempo</span>
+                    <span id="tempo-resumo" class="expansoes-resumo">Desligado</span>
                 </button>
                 <div id="party-sala" class="party-sala hidden">
                     <button type="button" id="btn-party-sala" class="btn botao-expansoes">
@@ -488,8 +493,8 @@
                     </button>
                     <button type="button" class="info-btn" data-i18n-aria="more_info" onclick="showTutorial('PARTY')">i</button>
                 </div>
+                <button id="btn-leave-room" class="btn btn-ghost" data-i18n="leave_room">Sair da sala</button>
             </div>
-            <button id="btn-leave-room" class="btn btn-ghost" data-i18n="leave_room">Sair da sala</button>
         </div>
     </section>
 
@@ -521,6 +526,7 @@
             </div>
         </div>
         <div class="board-info">
+            <p id="online-board-aviso" class="aviso-espera hidden" role="status"></p>
             <h3><span data-i18n="current_sheriff">Xerife da rodada:</span> <span id="online-sheriff-name" class="sheriff-plaque">Nome</span></h3>
             <p id="online-board-instruction"></p>
         </div>
@@ -554,6 +560,7 @@
 
     <section id="screen-online-vote-result" class="screen">
         <h1 id="online-vote-outcome" class="display text-center" style="font-size:1.8rem;margin-top:1rem;">Resultado</h1>
+        <p id="online-vote-aviso" class="aviso-espera hidden" role="status"></p>
         <div class="votos-lados">
             <div class="card votos-lado">
                 <h3 class="time-lei" data-i18n="approved_list">Aprovaram</h3>
@@ -825,14 +832,14 @@
 
 </div>
 
-<script src="i18n.js?v=my6lmns3"></script>
-<script src="i18n-web.js?v=my6lmns3"></script>
-<script src="art.js?v=my6lmns3"></script>
-<script src="fx.js?v=my6lmns3"></script>
-<script src="app.js?v=my6lmns3"></script>
-<script src="firebase-init.js?v=my6lmns3"></script>
-<script src="online.js?v=my6lmns3"></script>
-<script src="qrcode.js?v=my6lmns3"></script>
-<script src="screen.js?v=my6lmns3"></script>
+<script src="i18n.js?v=my6ni32g"></script>
+<script src="i18n-web.js?v=my6ni32g"></script>
+<script src="art.js?v=my6ni32g"></script>
+<script src="fx.js?v=my6ni32g"></script>
+<script src="app.js?v=my6ni32g"></script>
+<script src="firebase-init.js?v=my6ni32g"></script>
+<script src="online.js?v=my6ni32g"></script>
+<script src="qrcode.js?v=my6ni32g"></script>
+<script src="screen.js?v=my6ni32g"></script>
 </body>
 </html>
