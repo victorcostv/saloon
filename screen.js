@@ -1,89 +1,65 @@
 // ============================================
-// MODO PARTY — o telão e o resumo dos celulares
+// MODO PARTY — o telão e os celulares fora da vez
 // ============================================
-// O aparelho que liga o Modo Party vira o TELÃO (isScreenDevice = true):
-// mostra a mesa para todo mundo — nunca nada secreto — e é o juiz do tempo
-// (xerife e votação). Os jogadores entram pelos próprios celulares e seguem
-// a sala pelo online.js; aqui ficam só as telas do telão e o resumo que o
-// celular mostra fora da vez.
+// O aparelho que liga o Modo Party vira o TELÃO (isScreenDevice = true): fica
+// no meio da mesa, mostra a partida para todo mundo — nunca nada secreto — e
+// é o juiz do tempo (xerife e votação). Os jogadores entram pelos próprios
+// celulares e seguem a sala pelo online.js; aqui ficam as telas do telão e o
+// resumo que o celular mostra fora da vez.
+//
+// As telas usam as peças do jogo (o papel, a trilha, o relógio, as fichas). O
+// que é só do telão está no telao.css, com o prefixo .tl-
 
-const telaoTopo = (code, meio = '') => `
-    <div class="tela-top">
-        <div class="tela-brand">★ SALOON ★</div>${meio}
-        <div class="tela-code">${t('screen_room')} ${esc(code)}</div>
-    </div>`;
+// ---- Composição de papéis da partida (nada secreto: só quantos há de cada) ----
+const ORDEM_DOS_PAPEIS = ['LAW', 'DELEGADO', 'ESCRIVAO', 'OUTLAW', 'BOSS', 'FALSIFICADOR'];
+const PAPEL_DA_LEI = { LAW: true, DELEGADO: true, ESCRIVAO: true };
+const papelNome = (k) => t('role_' + { LAW: 'law', DELEGADO: 'delegado', ESCRIVAO: 'escrivao', OUTLAW: 'outlaw', BOSS: 'boss', FALSIFICADOR: 'falsificador' }[k]);
 
-// ---- Composição de papéis da partida (para o resumo do celular e nada secreto) ----
-// Retorna a lista de papéis que existem na mesa, dado nº de jogadores e expansões.
+// { LAW: 2, DELEGADO: 1, ... } — os papéis que existem nesta mesa.
 function composicaoDaMesa(numPlayers, extras) {
     const cfg = GAME_CONFIG[numPlayers];
-    if (!cfg) return [];
-    const outlaws = cfg.outlaws;
-    const law = numPlayers - outlaws;
+    if (!cfg) return {};
     const roles = !!(extras && extras.roles);
     const farsante = roles && !!extras.farsante;
-    const blocks = [];
-
-    // Lado da Lei
-    let lawCommon = law - (roles ? 1 : 0) - (farsante ? 1 : 0);
-    for (let i = 0; i < lawCommon; i++) blocks.push('LAW');
-    if (roles) blocks.push('DELEGADO');
-    if (farsante) blocks.push('ESCRIVAO');
-
-    // Lado dos Fora da Lei
-    let outCommon = outlaws - (roles ? 1 : 0) - (farsante ? 1 : 0);
-    for (let i = 0; i < outCommon; i++) blocks.push('OUTLAW');
-    if (roles) blocks.push('BOSS');
-    if (farsante) blocks.push('FALSIFICADOR');
-
-    return blocks;
+    const especiais = (roles ? 1 : 0) + (farsante ? 1 : 0);
+    return {
+        LAW: numPlayers - cfg.outlaws - especiais, DELEGADO: roles ? 1 : 0, ESCRIVAO: farsante ? 1 : 0,
+        OUTLAW: cfg.outlaws - especiais, BOSS: roles ? 1 : 0, FALSIFICADOR: farsante ? 1 : 0
+    };
 }
 
-// Nome e descrição de cada papel (para o resumo do celular)
-function papelInfo(suitKey) {
-    const map = {
-        LAW:          { name: t('role_law'),          team: 'law' },
-        DELEGADO:     { name: t('role_delegado'),     team: 'law' },
-        ESCRIVAO:     { name: t('role_escrivao'),     team: 'law' },
-        OUTLAW:       { name: t('role_outlaw'),       team: 'outlaw' },
-        BOSS:         { name: t('role_boss'),         team: 'outlaw' },
-        FALSIFICADOR: { name: t('role_falsificador'), team: 'outlaw' },
-    };
-    return map[suitKey] || map.LAW;
-}
-
-// Descrição curta de cada papel para o modal "i"
-function papelDesc(suitKey) {
-    const map = {
-        LAW:          t('phone_desc_law'),
-        DELEGADO:     t('phone_desc_delegado'),
-        ESCRIVAO:     t('phone_desc_escrivao'),
-        OUTLAW:       t('phone_desc_outlaw'),
-        BOSS:         t('phone_desc_boss'),
-        FALSIFICADOR: t('phone_desc_falsificador'),
-    };
-    return map[suitKey] || '';
+// O papel de um jogador, com o cargo entre parênteses das telas de fim.
+function papelDoJogador(p) {
+    if (p.isBoss)         return ['BOSS', t('tag_boss')];
+    if (p.isDelegado)     return ['DELEGADO', t('tag_delegado')];
+    if (p.isEscrivao)     return ['ESCRIVAO', t('tag_escrivao')];
+    if (p.isFalsificador) return ['FALSIFICADOR', t('tag_falsificador')];
+    return [p.role, ''];
 }
 
 // ============================================
 // QR CODE DA SALA
-// Monta a URL <origem>/#CODIGO e desenha o QR no lobby do telão.
-// Funciona em qualquer domínio (saloongame.com.br, github.io, etc.).
+// O endereço é <site>/#CODIGO. No site, o do próprio endereço (funciona em
+// qualquer domínio); no app, que não tem endereço, o do site de verdade. Quem
+// tem o app e aponta a câmera cai direto nele; quem não tem joga no navegador.
 // ============================================
+function enderecoDaSala(code) {
+    return (window.Capacitor ? LINK_DO_SITE : location.origin + location.pathname) + '#' + code;
+}
+
 function generateRoomQRCode(code) {
     const holder = document.getElementById('screen-qrcode');
     if (!holder || typeof qrcode === 'undefined') return;
-    const roomUrl = location.origin + location.pathname + '#' + code;
+    holder.innerHTML = '';
     try {
         const qr = qrcode(0, 'M');
-        qr.addData(roomUrl);
+        qr.addData(enderecoDaSala(code));
         qr.make();
-        holder.innerHTML = qr.createImgTag(8, 8);
-        const img = holder.querySelector('img');
-        if (img) { img.style.width = '100%'; img.style.height = '100%'; img.style.display = 'block'; img.alt = roomUrl; }
-    } catch (e) {
-        holder.innerHTML = '';
-    }
+        const n = qr.getModuleCount();
+        let d = '';
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+        holder.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code"><path d="${d}"/></svg>`;
+    } catch (e) { /* sem o QR, fica o código da sala */ }
 }
 
 // ============================================
@@ -97,17 +73,15 @@ function listenToRoomAsScreen(code) {
     limpaHash();
     showHamburger();
     document.body.classList.add('is-screen');
-    if (window.ajustaTela) ajustaTela();   // o telão tem as próprias medidas
+    if (window.ajustaTela) ajustaTela();
+    // As cenas deitadas já ficam prontas: na troca de fase, ou se alguém girar o
+    // aparelho, o fundo não pisca.
+    ['cidade-larga', 'salao-larga', 'cidade-larga-lei', 'cidade-larga-fora'].forEach(n => { new Image().src = `images/cenarios/${n}.jpg`; });
     document.getElementById('screen-room-code').innerText = code;
     generateRoomQRCode(code);
-    // Os fundos do fim de jogo já ficam prontos: na hora, a TV não pisca.
-    ['cidade-larga-lei.jpg', 'cidade-larga-fora.jpg'].forEach(nome => { new Image().src = 'images/cenarios/' + nome; });
 
     document.getElementById('btn-screen-start').onclick = () => comecaPartida(code);
-    document.getElementById('btn-screen-leave').onclick = async () => {
-        if (await perguntar({ titulo: t('screen_leave_title'), texto: t('screen_leave_text'),
-                              sim: t('screen_leave_yes'), nao: t('leave_game_no') })) encerraTelao();
-    };
+    document.getElementById('btn-screen-leave').onclick = perguntaEncerraTelao;
 
     escutaSala(code, sala => {
         if (!sala || !sala.status) return salaSumiu(t('room_closed'));
@@ -125,6 +99,11 @@ function listenToRoomAsScreen(code) {
     });
 }
 
+async function perguntaEncerraTelao() {
+    if (await perguntar({ titulo: t('screen_leave_title'), texto: t('screen_leave_text'),
+                          sim: t('screen_leave_yes'), nao: t('leave_game_no') })) encerraTelao();
+}
+
 // Encerrar a sala pelo telão: a partida acaba para todos.
 function encerraTelao() {
     const code = currentRoom;
@@ -136,8 +115,18 @@ function encerraTelao() {
     esqueceSessao();
     document.body.classList.remove('is-screen', 'bg-winner-law', 'bg-winner-outlaw', 'suspense-dim');
     if (window.ajustaTela) ajustaTela();
-    showScreen('screen-mode-select', 'volta');
+    irParaInicio();
 }
+
+// Troca de idioma com o telão no ar: refaz a tela da fase.
+document.addEventListener('idioma', () => {
+    if (!isScreenDevice || !salaAtual || !currentRoom) return;
+    vivo = {};
+    limpaRelogios();
+    document.body.classList.remove('suspense-dim');
+    routeScreenStatus(currentRoom, salaAtual, null);
+    telaoAoVivo(currentRoom, salaAtual);
+});
 
 // O telão mostra sempre a informação pública; nunca nada secreto.
 function routeScreenStatus(code, sala, de) {
@@ -165,48 +154,30 @@ function telaoAoVivo(code, sala) {
     };
     const texto = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
 
-    if (st === 'waiting') {
-        renderScreenLobbyPlayers(jogadoresDe(sala));
-        renderScreenLobbyExpansions(code, sala.extras || {});
-        const pode = nomes.length >= 5 && nomes.length <= MAX_ONLINE;
-        document.getElementById('btn-screen-start').classList.toggle('hidden', !pode);
-        const hint = document.getElementById('screen-min-players');
-        hint.classList.toggle('hidden', pode);
-        hint.innerText = t('screen_need_players_count', { count: nomes.length });
-        return;
-    }
+    if (st === 'waiting') return renderScreenLobby(code, sala);
 
     if (st === 'revealing') {
-        const faltam = nomes.filter(n => !(sala.ready && sala.ready[n]));
-        texto('dealing-ready-count', t('screen_ready_count', { ready: nomes.length - faltam.length, total: nomes.length }));
-        texto('dealing-faltam', faltam.length ? t('waiting_for', { names: faltam.join(', ') }) : '');
-        if (!faltam.length) tenta('tabuleiro', irAoTabuleiro);
+        const prontos = nomes.filter(n => sala.ready && sala.ready[n]);
+        texto('screen-conta', t('ready_count', { ready: prontos.length, total: nomes.length }));
+        marcaFeitos(prontos);
+        if (prontos.length === nomes.length) tenta('tabuleiro', irAoTabuleiro);
         return;
     }
 
     if (st === 'voting') {
         if (vivo.resolvida) return;
-        const votos = sala.votes || {};
-        const faltam = nomes.filter(n => !votos[n]);
-        const votaram = nomes.length - faltam.length;
-        texto('screen-votes-label', `${votaram} ${t('screen_of')} ${nomes.length} ${t('screen_voted')}`);
-        texto('screen-votes-faltam', faltam.length ? t('waiting_for', { names: faltam.join(', ') }) : '');
-        document.querySelectorAll('#screen-vote-dots .vote-dot').forEach((d, i) => d.classList.toggle('done', i < votaram));
-        if (!faltam.length) resolveVotacaoTelao(code, sala, false);
+        const votaram = nomes.filter(n => sala.votes && sala.votes[n]);
+        texto('screen-conta', t('votes_count', { count: votaram.length, total: nomes.length }));
+        marcaFeitos(votaram);
+        if (votaram.length === nomes.length) resolveVotacaoTelao(code, sala, false);
         return;
     }
 
     if (st === 'mission') {
-        const escolhas = sala.missionChoices || {};
         const equipe = lista(sala.proposedTeam);
-        const decididos = equipe.filter(n => escolhas[n]);
-        texto('screen-mission-status', `${decididos.length} ${t('screen_of')} ${equipe.length} ${t('screen_agents_decided')}`);
-        document.querySelectorAll('.screen-agent').forEach(el => {
-            if (!decididos.includes(el.dataset.name) || el.classList.contains('decided')) return;
-            el.classList.add('decided');
-            const badge = el.querySelector('.ag-badge');
-            if (badge) { badge.classList.remove('ag-think'); badge.classList.add('ag-check'); badge.textContent = '✓'; }
-        });
+        const decididos = equipe.filter(n => sala.missionChoices && sala.missionChoices[n]);
+        texto('screen-conta', t('screen_decided', { count: decididos.length, total: equipe.length }));
+        marcaFeitos(decididos);
         if (equipe.length && decididos.length === equipe.length) tenta('missao', fechaMissao);
         return;
     }
@@ -218,41 +189,41 @@ function telaoAoVivo(code, sala) {
 }
 
 // ============================================
-// TELÃO — LOBBY
+// TELÃO — A ENTRADA DA SALA
 // ============================================
-function renderScreenLobbyPlayers(players) {
-    document.getElementById('screen-lobby-players').innerHTML = players.map(p =>
-        `<div class="tela-lobby-player"><div class="tlp-av"><img src="${esc(p.avatar || AVATARES[0])}" alt=""></div><span>${esc(p.name)}</span></div>`
-    ).join('');
-}
+function renderScreenLobby(code, sala) {
+    const jogadores = jogadoresDe(sala), n = jogadores.length;
+    const ul = document.getElementById('screen-lobby-players');
+    ul.innerHTML = jogadores.map(p =>
+        `<li class="jogador-sala"><img class="av" ${Personagem.img(p)} alt=""><span class="nome">${esc(p.name)}</span></li>`).join('')
+        // As vagas que faltam para dar jogo ficam marcadas na mesa.
+        + '<li class="tl-vaga" aria-hidden="true"></li>'.repeat(Math.max(0, 5 - n));
 
-function renderScreenLobbyExpansions(code, extras) {
-    const cont = document.getElementById('screen-lobby-expansions');
-    const defs = [
-        { key: 'roles',    img: 'images/badge_hat.png',    title: t('extra_roles_inline'),    sub: t('extra_roles_sub') },
-        { key: 'farsante', img: 'images/exp-farsante.png', title: t('extra_farsante_inline'), sub: t('extra_farsante_sub'), req: true },
-        { key: 'revolver', img: 'images/revolver.png',     title: t('extra_revolver_inline'), sub: t('extra_revolver_sub') },
-    ];
-    cont.innerHTML = '';
-    defs.forEach(d => {
-        const on = !!extras[d.key] && (d.key !== 'farsante' || !!extras.roles);
-        const div = document.createElement('div');
-        div.className = 'tela-exp-card' + (on ? ' on' : '') + (d.req && !extras.roles ? ' disabled' : '');
-        div.innerHTML = `
-            <div class="tec-check">${on ? '✓' : ''}</div>
-            <img src="${d.img}" class="tec-icon" alt="">
-            <div class="tec-text"><span class="tec-title">${d.title}</span><span class="tec-sub">${d.sub}</span>
-            ${d.req ? `<span class="tec-req">${t('farsante_req')}</span>` : ''}</div>`;
-        div.onclick = () => toggleScreenExpansion(code, d.key);
-        cont.appendChild(div);
-    });
+    const chamada = document.querySelector('.tl-chamada .tl-titulo');
+    chamada.style.setProperty('--l', [...chamada.innerText].length);
+
+    const btn = document.getElementById('btn-screen-start');
+    btn.disabled = n < 5 || n > MAX_ONLINE;
+    btn.innerText = n < 5 ? t('waiting_players', { count: n }) : t('start_match');
+
+    const extras = sala.extras || {};
+    document.getElementById('screen-lobby-expansions').innerHTML = [
+        ['roles', 'distintivo', t('extra_roles')], ['farsante', 'farsante', t('extra_farsante')], ['revolver', 'duelo', t('extra_revolver')]
+    ].map(([chave, arte, nome]) => {
+        const falta = chave === 'farsante' && !extras.roles;
+        const ligada = !!extras[chave] && !falta;
+        return `<button type="button" class="tl-exp${ligada ? ' ligada' : ''}${falta ? ' falta' : ''}" data-exp="${chave}" aria-pressed="${ligada}">
+            <img class="rule-icon" src="images/extras/${arte}.jpg" alt=""><span class="tl-exp-nome" ${letras(nome)}>${nome}</span>
+            <span class="tl-exp-estado">${t(falta ? 'farsante_req' : ligada ? 'exp_on' : 'exp_off')}</span></button>`;
+    }).join('');
+    document.querySelectorAll('#screen-lobby-expansions .tl-exp').forEach(b => { b.onclick = () => toggleScreenExpansion(code, b.dataset.exp); });
 }
 
 function toggleScreenExpansion(code, key) {
     const ex = (salaAtual && salaAtual.extras) || {};
     if (key === 'farsante' && !ex.roles) {
         // Sem Distintivo, a Farsante não liga: pisca o cartão do Distintivo.
-        const dist = document.querySelector('.tela-exp-card');
+        const dist = document.querySelector('.tl-exp');
         if (dist) { dist.classList.add('shake-req'); setTimeout(() => dist.classList.remove('shake-req'), 500); }
         return;
     }
@@ -266,232 +237,136 @@ function toggleScreenExpansion(code, key) {
 }
 
 // ============================================
-// CELULAR — RESUMO (fora da vez)
+// TELÃO — AS PEÇAS DAS TELAS DE PARTIDA
 // ============================================
-function showPhoneSummary(code) {
-    const sala = salaAtual;
-    if (!sala) return;
-    renderPhoneRoles(composicaoDaMesa(nomesDe(sala).length, sala.extras || {}));
-    document.getElementById('btn-phone-review-card').onclick = () => mostrarMinhaCarta(code, false);
-    showScreen('screen-phone-summary');
+
+// A moldura: o código da sala no canto, o relógio no alto, a cena no meio e,
+// no pé, a trilha das missões, sempre no mesmo lugar.
+function montaTelao(code, sala, { cena = 'hora', palco, trilha = true, vira = -1, resultados }) {
+    showScreen('screen-screen-board');
+    ajustaCenario('', cena);
+    const el = document.getElementById('screen-board-content');
+    el.innerHTML = `<div class="tl-topo"><span class="tl-codigo">${t('screen_room')} <b>${esc(code)}</b></span><div id="screen-relogio"></div></div>
+        <div class="tl-palco">${palco}</div>`;
+    if (trilha) el.appendChild(trilhaDoTelao(sala, resultados, vira));
 }
 
-function renderPhoneRoles(blocks) {
-    const grid = document.getElementById('phone-roles-grid');
-    grid.innerHTML = '';
-    blocks.forEach(suitKey => {
-        const info = papelInfo(suitKey);
-        const div = document.createElement('div');
-        div.className = 'role-block ' + info.team;
-        div.innerHTML = `
-            <div class="rb-suit">${suitSVG(suitKey)}</div>
-            <span class="rb-name">${info.name}</span>
-            <button type="button" class="rb-info" aria-label="${t('more_info')}">i</button>`;
-        div.querySelector('.rb-info').onclick = () => openPhoneRoleModal(info.name, papelDesc(suitKey));
-        grid.appendChild(div);
+// Montada direto na tela: a ficha recém-resolvida vira na frente de todos.
+function trilhaDoTelao(sala, resultados, vira) {
+    const cfg = GAME_CONFIG[nomesDe(sala).length];
+    const rejeitadas = sala.rejectedTeams || 0;
+    const caixa = document.createElement('div');
+    caixa.className = 'board-status tl-trilha';
+    caixa.innerHTML = `<div class="mission-track"></div>
+        <div class="reject-track"><p>${t('rejected_teams')} <b${rejeitadas ? ' class="tem"' : ''}>${rejeitadas}</b> / 5</p>
+            <div class="reject-dots">${[0, 1, 2, 3, 4].map(i => `<div class="reject-dot">${rejectChipSVG(i < rejeitadas)}</div>`).join('')}</div></div>`;
+    buildMissionTrack(caixa.firstElementChild, cfg.missions, resultados || sala.missionResults || {}, sala.currentMissionIndex || 0,
+        cfg.twoFailsRequired === undefined ? -1 : cfg.twoFailsRequired, vira);
+    return caixa;
+}
+
+// --l é quantas letras o texto tem: o telao.css encolhe a letra para ele caber
+// numa linha, seja o título em alemão ou o nome mais comprido da mesa.
+const letras = (txt) => `style="--l:${Math.max(1, [...String(txt)].length)}"`;
+const titulo = (txt) => `<h1 class="titulo-tela tl-titulo" ${letras(txt)}>${txt}</h1>`;
+
+// O rosto e o nome de alguém da mesa.
+const rosto = (sala, nome, classe = '') => {
+    const p = (sala.players && sala.players[nome]) || {};
+    return `<div class="tl-pessoa ${classe}" data-nome="${esc(nome)}" ${letras(nome)}><div class="tl-av"><img ${Personagem.img(p)} alt=""></div><span>${esc(nome)}</span></div>`;
+};
+// Numa tela em pé, a partir de tantos (`cabem`) eles se dividem em duas linhas iguais.
+const rostos = (sala, nomes, classe = '', cabem = 5) => {
+    const n = nomes.length;
+    return `<div class="tl-gente ${classe}" style="--n:${n};--linha:${n > cabem ? Math.ceil(n / 2) : n}">${nomes.map(x => rosto(sala, x)).join('')}</div>`;
+};
+
+// Quem já fez a sua parte (viu a carta, votou, decidiu) ganha o ✓.
+function marcaFeitos(nomes) {
+    document.querySelectorAll('#screen-board-content .tl-espera .tl-pessoa').forEach(el => {
+        el.classList.toggle('feito', nomes.includes(el.dataset.nome));
     });
 }
 
-function openPhoneRoleModal(title, desc) {
-    let modal = document.getElementById('phone-role-modal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'phone-role-modal';
-        modal.className = 'phone-modal';
-        modal.innerHTML = `<div class="phone-modal-box"><h3></h3><p></p>
-            <button type="button" class="phone-modal-close"></button></div>`;
-        document.body.appendChild(modal);
-        modal.querySelector('.phone-modal-close').onclick = () => modal.classList.remove('show');
-        modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('show'); };
+// O relógio da fase. O prazo que vale é o da sala (o mesmo que os celulares
+// mostram); o telão marca o prazo se ainda não houver e é quem o faz valer.
+function relogioDoTelao(code, sala, campo, duracao, acabou) {
+    let fim = sala[campo];
+    if (!fim) {
+        fim = agora() + duracao;
+        banco().ref('rooms/' + code + '/' + campo).set(fim);
     }
-    modal.querySelector('.phone-modal-close').innerText = t('understood');
-    modal.querySelector('h3').innerText = title;
-    modal.querySelector('p').innerText = desc;
-    modal.classList.add('show');
+    const pill = novoRelogio();
+    document.getElementById('screen-relogio').appendChild(pill);
+    const pinta = () => {
+        const prazo = (salaAtual && salaAtual[campo]) || fim;
+        const resta = prazo - agora();
+        pintaRelogio(pill, resta, () => true);
+        if (resta <= 0) acabou(prazo);
+    };
+    pinta();
+    repete(pinta, 250);
 }
 
 // ============================================
 // TELÃO — CARTAS SENDO VISTAS
 // ============================================
 function renderScreenRevealing(code, sala) {
-    const content = document.getElementById('screen-board-content');
-    showScreen('screen-screen-board');
-
-    // composição da mesa, separada por time (quantos de cada papel)
-    const blocks = composicaoDaMesa(nomesDe(sala).length, sala.extras || {});
-    const order = ['LAW', 'DELEGADO', 'ESCRIVAO', 'OUTLAW', 'BOSS', 'FALSIFICADOR'];
-    const counts = {};
-    blocks.forEach(k => { counts[k] = (counts[k] || 0) + 1; });
-
-    function compRow(suitKey) {
-        if (!counts[suitKey]) return '';
-        const info = papelInfo(suitKey);
-        const cor = info.team === 'law' ? 'var(--law)' : 'var(--outlaw)';
-        return `<div class="comp-row">
-            <div class="comp-suit">${suitSVG(suitKey)}</div>
-            <span class="comp-qtd">${counts[suitKey]}×</span>
-            <span class="comp-name" style="color:${cor}">${info.name}</span>
-        </div>`;
-    }
-    const lawRows = order.filter(k => papelInfo(k).team === 'law').map(compRow).join('');
-    const outRows = order.filter(k => papelInfo(k).team === 'outlaw').map(compRow).join('');
-
-    content.innerHTML = `
-        ${telaoTopo(code)}
-        <div class="screen-dealing-center">
-            <h1 class="tela-h1">${t('screen_dealing_title')}</h1>
-            <p class="tela-sub">${t('screen_dealing_sub')}</p>
-            <div class="dealing-eyebrow">${t('screen_dealing_comp')}</div>
-            <div class="dealing-cols">
-                <div class="dealing-col law">
-                    <div class="dealing-col-head">${t('dealing_side_law')}</div>
-                    ${lawRows}
-                </div>
-                <div class="dealing-vs">×</div>
-                <div class="dealing-col outlaw">
-                    <div class="dealing-col-head">${t('dealing_side_outlaw')}</div>
-                    ${outRows}
-                </div>
-            </div>
-            <div class="dealing-ready-count" id="dealing-ready-count"></div>
-            <p class="tela-faltam" id="dealing-faltam"></p>
-        </div>`;
-}
-
-// Miniatura da trilha, parada (reusada em várias telas do telão)
-function miniTrilha(sala) {
-    const cfg = GAME_CONFIG[nomesDe(sala).length];
-    const holder = document.createElement('div');
-    buildMissionTrack(holder, cfg.missions, sala.missionResults || {}, sala.currentMissionIndex || 0,
-        cfg.twoFailsRequired === undefined ? -1 : cfg.twoFailsRequired, -1);
-    return holder.innerHTML;
+    const nomes = nomesDe(sala);
+    const conta = composicaoDaMesa(nomes.length, sala.extras);
+    const lado = (daLei, titulo) => `<div class="papel tl-lado ${daLei ? 'lei' : 'fora'}"><h3>${titulo}</h3>${
+        ORDEM_DOS_PAPEIS.filter(k => conta[k] && !!PAPEL_DA_LEI[k] === daLei).map(k =>
+            `<div class="tl-papel"><span class="tl-naipe">${suitSVG(k)}</span><b>${conta[k]}×</b><span>${papelNome(k)}</span></div>`).join('')}</div>`;
+    montaTelao(code, sala, {
+        cena: 'noite', trilha: false, palco: `
+        ${titulo(t('screen_dealing_title'))}
+        <p class="tl-frase">${t('screen_dealing_sub')}</p>
+        <p class="eyebrow">${t('screen_dealing_comp')}</p>
+        <div class="tl-lados">${lado(true, t('dealing_side_law'))}${lado(false, t('dealing_side_outlaw'))}</div>
+        <p class="tl-conta" id="screen-conta"></p>
+        <div class="tl-espera">${rostos(sala, nomes, 'pequena')}</div>`
+    });
 }
 
 // ============================================
 // TELÃO — TABULEIRO (o xerife monta a equipe; o tempo corre)
 // ============================================
 function renderScreenBoard(code, sala, de) {
-    const content = document.getElementById('screen-board-content');
-    showScreen('screen-screen-board');
-    const cfg = GAME_CONFIG[nomesDe(sala).length];
-    const missionIdx = sala.currentMissionIndex || 0;
-    const missionSize = cfg.missions[missionIdx];
-    const xerife = esc(sala.currentSheriffName || '');
-    const rejected = sala.rejectedTeams || 0;
-    const rdots = [0, 1, 2, 3, 4].map(i =>
-        `<div class="rdot" style="background:${i < rejected ? 'var(--outlaw)' : '#e8d5c0'}"></div>`).join('');
-    // Mesmo status de antes: a vez passou porque o tempo do xerife acabou.
-    const passou = de && de.split('|')[0] === 'board';
-
-    content.innerHTML = `
-        ${telaoTopo(code, '<div class="screen-board-timer" id="screen-pick-timer">' + mmss(TEMPOS.escolha) + '</div>')}
-        <div class="screen-mission-info">
-            <div class="smi-label">${t('screen_mission_label')} ${missionIdx + 1}</div>
-            ${passou ? `<div class="smi-aviso">${t('screen_pick_timeout')}</div>` : ''}
-            <div class="smi-lore">${t('screen_sheriff_picks', { name: xerife, size: missionSize })}</div>
-        </div>
-        <div class="screen-board-grid">
-            <div class="screen-card">
-                <div class="screen-card-title">${t('screen_track')}</div>
-                <div class="screen-track">${miniTrilha(sala)}</div>
-            </div>
-            <div class="screen-bottom-row">
-                <div class="screen-card screen-rejects">
-                    <div class="screen-card-title" style="margin:0">${t('rejected_teams_short')}</div>
-                    <div class="screen-rejects-label">${rejected} / 5</div>
-                    <div class="rdots">${rdots}</div>
-                </div>
-                <div class="screen-card screen-sheriff">
-                    <span class="screen-star">⭐</span>
-                    <span class="screen-sheriff-txt">${t('screen_sheriff_label')}: <b>${xerife}</b></span>
-                </div>
-            </div>
-        </div>`;
-
-    // O telão é o juiz do tempo: ao zerar, a vez passa (conta como rejeição).
-    let fim = sala.pickEndTime;
-    if (!fim) {
-        fim = agora() + TEMPOS.escolha;
-        banco().ref('rooms/' + code + '/pickEndTime').set(fim);
-    }
+    const idx = sala.currentMissionIndex || 0;
+    const xerife = sala.currentSheriffName || '';
+    // Do tabuleiro para o tabuleiro: o tempo do xerife anterior acabou.
+    const antes = (de || '').split('|');
+    const passou = antes[0] === 'board' ? antes.slice(4).join('|') : '';
+    montaTelao(code, sala, {
+        palco: `
+        ${passou ? `<p class="aviso-espera">${esc(t('timer_pick_over', { name: passou }))}</p>` : ''}
+        <p class="eyebrow">${t('current_sheriff').replace(/[\s:]+$/, '')}</p>
+        ${rosto(sala, xerife, 'tl-xerife')}
+        <p class="tl-frase">${t('sheriff_must_n', { size: GAME_CONFIG[nomesDe(sala).length].missions[idx], num: idx + 1 })}</p>`
+    });
+    // Ao zerar, a vez passa (conta como rejeição).
     const fase = faseAtual;
-    const pinta = () => {
-        // O prazo que vale é o da sala (o mesmo que o celular do xerife mostra).
-        const prazo = (salaAtual && salaAtual.pickEndTime) || fim;
-        const resta = prazo - agora();
-        const el = document.getElementById('screen-pick-timer');
-        if (el) el.textContent = mmss(resta);
-        if (resta > 0 || vivo.esgotou) return;
+    relogioDoTelao(code, sala, 'pickEndTime', TEMPOS.escolha, prazo => {
+        if (vivo.esgotou) return;
         vivo.esgotou = true;
         avancaSala(code, fase, s => s.pickEndTime === prazo ? passaAVez(s) : false);
-    };
-    pinta();
-    repete(pinta, 250);
+    });
 }
 
 // ============================================
-// TELÃO — VOTAÇÃO (1 min; ao zerar, a equipe é aprovada)
+// TELÃO — VOTAÇÃO (ao zerar o tempo, a equipe é aprovada)
 // O telão é o juiz: conta os votos e resolve.
 // ============================================
 function renderScreenVoting(code, sala) {
-    showScreen('screen-screen-board');
-    const content = document.getElementById('screen-board-content');
-    const players = jogadoresDe(sala);
-    const byName = {};
-    players.forEach(p => { byName[p.name] = p; });
-    const team = lista(sala.proposedTeam);
-    const missionIdx = sala.currentMissionIndex || 0;
-
-    const teamHtml = team.map(name => {
-        const av = (byName[name] && byName[name].avatar) || AVATARES[0];
-        return `<div class="prop-member"><div class="pm-av"><img src="${esc(av)}" alt=""></div><span class="pm-name">${esc(name)}</span></div>`;
-    }).join('');
-
-    content.innerHTML = `
-        ${telaoTopo(code)}
-        <div class="mini-board"><span class="mb-label">${t('screen_track')}</span>
-            <div class="mini-track">${miniTrilha(sala)}</div></div>
-        <h1 class="tela-h1">${t('screen_vote_title')}</h1>
-        <p class="tela-sub">${t('screen_vote_sub', { num: missionIdx + 1 })}</p>
-        <div class="screen-vote-center">
-            <div class="screen-card prop-card">
-                <div class="prop-title">${t('proposed_team')}</div>
-                <div class="prop-members">${teamHtml}</div>
-            </div>
-            <div class="timer-area">
-                <div class="timer-ring">
-                    <svg viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="44" fill="#fff" stroke="#e8d5c0" stroke-width="8"/>
-                        <circle id="screen-timer-arc" cx="50" cy="50" r="44" fill="none" stroke="#881337"
-                            stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"
-                            transform="rotate(-90 50 50)" style="transition: stroke-dashoffset .25s linear"/>
-                    </svg>
-                    <div class="time-text" id="screen-timer-text">${mmss(TEMPOS.votacao)}</div>
-                </div>
-                <div class="votes-label" id="screen-votes-label">0 ${t('screen_of')} ${players.length} ${t('screen_voted')}</div>
-                <div class="vote-dots" id="screen-vote-dots">${players.map(() => '<div class="vote-dot"></div>').join('')}</div>
-                <p class="tela-faltam" id="screen-votes-faltam"></p>
-            </div>
-        </div>`;
-
-    // O telão marca o fim da votação (uma vez; sobrevive a uma recarga).
-    let fim = sala.voteEndTime;
-    if (!fim) {
-        fim = agora() + TEMPOS.votacao;
-        banco().ref('rooms/' + code + '/voteEndTime').set(fim);
-    }
-    const pinta = () => {
-        if (vivo.resolvida) return;
-        const prazo = (salaAtual && salaAtual.voteEndTime) || fim;
-        const resta = Math.max(0, prazo - agora());
-        const arc = document.getElementById('screen-timer-arc');
-        const txt = document.getElementById('screen-timer-text');
-        if (arc) arc.style.strokeDashoffset = (276.5 * (1 - resta / TEMPOS.votacao)).toFixed(1);
-        if (txt) txt.textContent = mmss(resta);
-        if (resta <= 0) resolveVotacaoTelao(code, salaAtual, true);
-    };
-    pinta();
-    repete(pinta, 250);
+    montaTelao(code, sala, {
+        palco: `
+        ${titulo(t('team_vote_title'))}
+        <p class="tl-frase">${t('screen_vote_sub', { num: (sala.currentMissionIndex || 0) + 1 })}</p>
+        ${rostos(sala, lista(sala.proposedTeam), 'grande')}
+        <p class="tl-conta" id="screen-conta"></p>
+        <div class="tl-espera">${rostos(sala, nomesDe(sala), 'pequena')}</div>`
+    });
+    relogioDoTelao(code, sala, 'voteEndTime', TEMPOS.votacao, () => resolveVotacaoTelao(code, salaAtual, true));
 }
 
 // Resolve a votação (todos votaram ou o tempo acabou), uma vez por fase:
@@ -500,71 +375,37 @@ function resolveVotacaoTelao(code, sala, esgotou) {
     if (vivo.resolvida || !sala) return;
     vivo.resolvida = true;
     const fase = faseAtual;
+    limpaRelogios();
     renderScreenVoteResult(code, sala, esgotou);
     agenda(() => avancaSala(code, fase, s => aplicaVotacao(s, esgotou)), TEMPOS.resultadoVotacao);
 }
 
 function renderScreenVoteResult(code, sala, esgotou) {
-    const content = document.getElementById('screen-board-content');
-    const nomes = nomesDe(sala);
-    const votos = sala.votes || {};
-    const yesNames = nomes.filter(n => votos[n] === 'yes');
-    const noNames  = nomes.filter(n => votos[n] === 'no');
-    const approved = esgotou || yesNames.length >= Math.floor(nomes.length / 2) + 1;
-
-    const outcomeTxt = approved ? t('approved_team') : t('rejected_team');
-    const outcomeColor = approved ? 'var(--law)' : 'var(--outlaw)';
-    const yesHtml = yesNames.map(n => `<span class="vr-chip yes">${esc(n)}</span>`).join('') || '<span class="vr-none">—</span>';
-    const noHtml  = noNames.map(n => `<span class="vr-chip no">${esc(n)}</span>`).join('') || '<span class="vr-none">—</span>';
-
-    content.innerHTML = `
-        ${telaoTopo(code)}
-        <div class="screen-vr-center">
-            <h1 class="screen-vr-title" style="color:${outcomeColor}">${outcomeTxt}</h1>
-            ${esgotou ? `<p class="tela-sub" style="color:#fff">${t('screen_vote_timeout')}</p>` : ''}
-            <div class="screen-vr-cols">
-                <div class="screen-card vr-col">
-                    <div class="vr-head" style="color:var(--law)">👍 ${t('vote_yes_label')}</div>
-                    <div class="vr-names">${yesHtml}</div>
-                </div>
-                <div class="screen-card vr-col">
-                    <div class="vr-head" style="color:var(--outlaw)">👎 ${t('vote_no_label')}</div>
-                    <div class="vr-names">${noHtml}</div>
-                </div>
-            </div>
-        </div>`;
+    const nomes = nomesDe(sala), votos = sala.votes || {};
+    const quem = (voto) => nomes.filter(n => votos[n] === voto);
+    const sim = quem('yes'), nao = quem('no');
+    const aprovada = esgotou || sim.length >= Math.floor(nomes.length / 2) + 1;
+    const lado = (lista, classe, titulo) => `<div class="papel tl-lado ${classe}" style="flex-grow:${Math.max(2, lista.length)}"><h3>${titulo}</h3>${
+        lista.length ? rostos(sala, lista, 'media') : '<p class="tl-ninguem">—</p>'}</div>`;
+    const faltou = nomes.filter(n => !votos[n]);
+    montaTelao(code, sala, {
+        palco: `
+        <h1 class="neon-text ${aprovada ? 'blue' : 'red'} tl-manchete" ${letras(t(aprovada ? 'approved_team' : 'rejected_team'))}>${t(aprovada ? 'approved_team' : 'rejected_team')}</h1>
+        ${esgotou ? `<p class="aviso-espera">${t('timer_vote_over')}${faltou.length ? '<br>' + esc(t('timer_no_vote', { names: faltou.join(', ') })) : ''}</p>` : ''}
+        <div class="tl-lados">${lado(sim, 'lei', t('approved_list'))}${lado(nao, 'fora', t('rejected_list'))}</div>`
+    });
 }
 
 // ============================================
 // TELÃO — MISSÃO EM ANDAMENTO (só mostra QUEM já decidiu, nunca o quê)
 // ============================================
 function renderScreenMission(code, sala) {
-    showScreen('screen-screen-board');
-    const content = document.getElementById('screen-board-content');
-    const byName = {};
-    jogadoresDe(sala).forEach(p => { byName[p.name] = p; });
-    const team = lista(sala.proposedTeam);
-
-    content.innerHTML = `
-        ${telaoTopo(code)}
-        <div class="mini-board"><span class="mb-label">${t('screen_track')}</span>
-            <div class="mini-track">${miniTrilha(sala)}</div></div>
-        <h1 class="tela-h1" style="color:var(--accent)">${t('screen_mission_title')}</h1>
-        <p class="tela-sub" style="color:#fff">${t('screen_mission_sub')}</p>
-        <p class="screen-dust">· · · ${t('screen_mission_dust')} · · ·</p>
-        <div class="screen-mission-center">
-            <div class="screen-agents" id="screen-agents"></div>
-            <div class="screen-status-line" id="screen-mission-status">0 ${t('screen_of')} ${team.length} ${t('screen_agents_decided')}</div>
-        </div>`;
-
-    const agentsEl = document.getElementById('screen-agents');
-    team.forEach(name => {
-        const av = (byName[name] && byName[name].avatar) || AVATARES[0];
-        const div = document.createElement('div');
-        div.className = 'screen-agent';
-        div.dataset.name = name;
-        div.innerHTML = `<div class="ag-av"><img src="${esc(av)}" alt=""><div class="ag-badge ag-think">…</div></div><span class="ag-name">${esc(name)}</span>`;
-        agentsEl.appendChild(div);
+    montaTelao(code, sala, {
+        cena: 'noite', palco: `
+        ${titulo(t('mission_wait_title'))}
+        <p class="tl-frase">${t('screen_mission_sub')}</p>
+        <div class="tl-espera">${rostos(sala, lista(sala.proposedTeam), 'enorme', 3)}</div>
+        <p class="tl-conta" id="screen-conta"></p>`
     });
 }
 
@@ -572,52 +413,40 @@ function renderScreenMission(code, sala) {
 // TELÃO — RESULTADO DA MISSÃO (a mesma animação das fichas; segue sozinho)
 // ============================================
 function renderScreenMissionResult(code, sala) {
-    showScreen('screen-screen-board');
-    const content = document.getElementById('screen-board-content');
     const cfg = GAME_CONFIG[nomesDe(sala).length];
     const result = sala.missionResult || { sabotages: 0, missionIndex: sala.currentMissionIndex || 0 };
-    const missionIdx = result.missionIndex || 0;
+    const idx = result.missionIndex || 0;
     const sabotages = result.sabotages || 0;
-    const total = result.total || cfg.missions[missionIdx];
-    const missionSuccess = missaoCumprida(sala, result);
+    const total = result.total || cfg.missions[idx];
+    const cumprida = missaoCumprida(sala, result);
 
-    // resultado já aplicado na trilha (a ficha vira)
-    const mResults = Object.assign({}, sala.missionResults);
-    mResults[missionIdx] = missionSuccess;
-
-    content.innerHTML = `
-        ${telaoTopo(code)}
-        <div class="mini-board"><span class="mb-label">${t('screen_track')}</span>
-            <div class="mini-track" id="mr-track"></div></div>
-        <div class="screen-mr-result">
+    montaTelao(code, sala, {
+        cena: 'salao', palco: `
+        <h2 class="eyebrow">${t('mission_result_title')}</h2>
+        <div class="tl-resultado">
             <div class="result-chip-row" id="screen-result-chip-row"></div>
             <div class="sabotage-board" id="screen-sabotage-board">
-                <span class="sb-label">${t('n_sabotages')}</span>
+                <span class="sb-label">${t('sabotages')}</span>
                 <div class="sb-num" id="screen-mr-sab-count">0</div>
             </div>
             <h1 id="screen-mr-outcome" class="display text-center"></h1>
             <p id="screen-mr-outcome-lore" class="lore-text"></p>
             <button id="screen-mr-next-hidden" class="hidden"></button>
-        </div>`;
-
-    // A ficha da missão vira na própria trilha (montada direto na tela,
-    // senão a virada acontece numa cópia que ninguém vê).
-    buildMissionTrack(document.getElementById('mr-track'), cfg.missions, mResults, missionIdx,
-        cfg.twoFailsRequired === undefined ? -1 : cfg.twoFailsRequired, missionIdx);
+        </div>`
+    });
 
     const fase = faseAtual;
     const segue = () => avancaSala(code, fase, aplicaResultadoMissao);
     playMissionResult({
-        rowId: 'screen-result-chip-row',
-        boardId: 'screen-sabotage-board',
-        numId: 'screen-mr-sab-count',
-        outcomeId: 'screen-mr-outcome',
-        loreId: 'screen-mr-outcome-lore',
-        nextBtnId: 'screen-mr-next-hidden',
-        sabotages: sabotages,
-        total: total,
-        missionSuccess: missionSuccess,
-        onNext: segue
+        rowId: 'screen-result-chip-row', boardId: 'screen-sabotage-board', numId: 'screen-mr-sab-count',
+        outcomeId: 'screen-mr-outcome', loreId: 'screen-mr-outcome-lore', nextBtnId: 'screen-mr-next-hidden',
+        sabotages, total, missionSuccess: cumprida, onNext: segue,
+        // A ficha da missão vira na trilha junto com o veredito; antes disso,
+        // ela entregaria o resultado.
+        aoVeredito: () => {
+            const trilha = document.querySelector('#screen-board-content .tl-trilha');
+            if (trilha && fase === faseAtual) trilha.replaceWith(trilhaDoTelao(sala, Object.assign({}, sala.missionResults, { [idx]: cumprida }), idx));
+        }
     });
 
     // No telão não há botão "próxima rodada": segue sozinho uns segundos
@@ -629,127 +458,105 @@ function renderScreenMissionResult(code, sala) {
 // ============================================
 // TELÃO — DUELO (suspense; o segredo fica no celular de quem desafiou)
 // ============================================
-function renderScreenDuel(code, sala) {
-    showScreen('screen-screen-board');
-    const content = document.getElementById('screen-board-content');
-    const duel = sala.status === 'duel_action' ? (sala.duel || {}) : null;
+const caraDoTelao = (sala) => (nome) => `<img ${Personagem.img((sala.players || {})[nome] || {})} alt="">`;
 
-    if (!duel) {
-        // o dono do revólver decide quem desafiar
-        content.innerHTML = `
-            ${telaoTopo(code)}
-            <div class="screen-duel-center">
-                <div class="screen-duel-icon"><img src="images/revolver.png" alt=""></div>
-                <h1 class="tela-h1" style="color:var(--accent)">${t('screen_duel_title')}</h1>
-                <p class="tela-sub" style="color:#fff">${t('screen_duel_choose_sub', { name: esc(sala.revolverOwnerName || '') })}</p>
-                <p class="screen-dust">· · · ${t('screen_duel_dust')} · · ·</p>
-            </div>`;
-    } else {
-        // atirar ou abaixar a arma
-        content.innerHTML = `
-            ${telaoTopo(code)}
-            <div class="screen-duel-center">
-                <div class="screen-duel-faceoff">
-                    <span class="duel-name">${esc(duel.shooterName)}</span>
-                    <div class="screen-duel-icon"><img src="images/revolver.png" alt=""></div>
-                    <span class="duel-name">${esc(duel.targetName)}</span>
-                </div>
-                <h1 class="tela-h1" style="color:var(--outlaw)">${t('screen_duel_faceoff_title')}</h1>
-                <p class="tela-sub" style="color:#fff">${t('screen_duel_faceoff_sub')}</p>
-                <p class="screen-dust">· · · ${t('screen_duel_dust')} · · ·</p>
-            </div>`;
-    }
+// Título e frase em cima, com altura fixa, e os dois embaixo: da hora do duelo
+// ao resultado eles não saem do lugar.
+const palcoDoDuelo = (manchete, frase, cena, classe = '') => `
+        <div class="tl-duelo-topo ${classe}">${titulo(manchete)}<p class="tl-frase">${frase}</p></div>
+        <div class="tl-duelo">${cena}</div>`;
+
+function renderScreenDuel(code, sala) {
+    const duel = sala.status === 'duel_action' ? sala.duel : null;
+    const dono = sala.revolverOwnerName || '';
+    montaTelao(code, sala, {
+        cena: 'noite', palco: duel
+            ? palcoDoDuelo(t('screen_duel_faceoff_title'), t('screen_duel_faceoff_sub'), frenteAFrente(duel.shooterName, duel.targetName, caraDoTelao(sala)))
+            : palcoDoDuelo(t('duel_time'), esc(t('screen_duel_choose_sub', { name: dono })), donoDoRevolver(dono, caraDoTelao(sala)))
+    });
+    if (duel) AudioManager.playSFX('click', 1.3);   // os dois sacam
 }
 
-// Resultado do duelo no telão: neutro (o time do alvo fica no celular de quem desafiou)
+// O resultado do duelo é neutro (o time do alvo fica no celular de quem desafiou).
 function renderScreenDuelResult(code, sala) {
-    showScreen('screen-screen-board');
-    const content = document.getElementById('screen-board-content');
     const result = sala.duelResult || {};
-    const txt = t(DUELO_TEXTO[result.tipo] || 'duel_both_down');
-    if (result.tipo !== 'ambos_abaixaram') AudioManager.playSFX('shot');
-
-    content.innerHTML = `
-        ${telaoTopo(code)}
-        <div class="screen-duel-center">
-            <div class="screen-duel-icon" style="animation:none">💥</div>
-            <h1 class="tela-h1" style="color:var(--outlaw)">${t('screen_duel_done')}</h1>
-            <p class="tela-sub" style="color:#fff">${txt.replace(/<[^>]+>/g, ' ')}</p>
-            <p class="screen-dust">· · · ${t('screen_duel_resolved')} · · ·</p>
-        </div>`;
+    const fim = FIM_DO_DUELO[result.tipo] || 'baixaram';
+    const [manchete, texto] = frasesDoDuelo(DUELO_TEXTO[result.tipo] || 'duel_both_down');
+    montaTelao(code, sala, {
+        cena: 'noite', palco: palcoDoDuelo(esc(manchete), esc(texto),
+            frenteAFrente(result.shooterName || '', result.targetName || '', caraDoTelao(sala), fim), 'depois-do-tiro')
+    });
+    somDoDuelo(fim);
 }
 
 // ============================================
 // TELÃO — A ÚLTIMA BALA DO CHEFE (suspense)
 // ============================================
 function renderScreenBossAssassination(code, sala) {
-    showScreen('screen-screen-board');
-    document.getElementById('screen-board-content').innerHTML = `
-        ${telaoTopo(code)}
-        <div class="screen-boss-center">
-            <div class="screen-boss-icon">${suitSVG('BOSS')}</div>
-            <h1 class="tela-h1" style="color:var(--outlaw)">${t('screen_boss_title')}</h1>
-            <p class="tela-sub" style="color:#fff">${t('screen_boss_sub')}</p>
-            <p class="screen-dust">· · · ${t('screen_boss_dust')} · · ·</p>
-        </div>`;
+    montaTelao(code, sala, {
+        cena: 'noite', palco: `
+        <div class="tl-chefe">${suitSVG('BOSS')}</div>
+        ${titulo(t('screen_boss_title'))}
+        <p class="tl-frase">${t('screen_boss_sub')}</p>`
+    });
 }
 
 // ============================================
 // TELÃO — FIM DE JOGO (revela todos os papéis)
 // ============================================
 function renderScreenGameOver(code, sala) {
-    showScreen('screen-screen-board');
-    const content = document.getElementById('screen-board-content');
-    const players = jogadoresDe(sala);
-    const [winner, motivo] = DESFECHOS[sala.status] || ['LAW', ''];
-    const winnerColor = winner === 'LAW' ? 'var(--law)' : 'var(--outlaw)';
-    const winnerTxt = winner === 'LAW' ? t('law_wins') : t('outlaw_wins');
-    AudioManager.playSFX(winner === 'LAW' ? 'success' : 'fail');
-    avisaPartida('terminou', { modo: 'online', chave: chaveDaPartida(code, sala) });
+    const [vencedor, motivo] = DESFECHOS[sala.status] || ['LAW', ''];
+    const lei = vencedor === 'LAW';
+    const linha = (p) => {
+        const [k, cargo] = papelDoJogador(p);
+        return `<li class="jogador-sala"><img class="av" ${Personagem.img(p)} alt=""><span class="tl-quem"><span class="nome">${esc(p.name)}</span>${
+            cargo ? `<span class="tl-cargo">${esc(cargo.replace(/[()]/g, '').trim())}</span>` : ''}</span><span class="tl-naipe">${suitSVG(k)}</span></li>`;
+    };
+    const time = (daLei, titulo) => `<div class="tl-time ${daLei ? 'lei' : 'fora'}"><h3>${titulo}</h3><ul class="list-group">${
+        jogadoresDe(sala).filter(p => (p.role === 'LAW') === daLei).map(linha).join('')}</ul></div>`;
+    montaTelao(code, sala, {
+        cena: 'fim', trilha: false, palco: `
+        <h1 class="titulo-tela tl-manchete">${t(lei ? 'law_wins' : 'outlaw_wins')}</h1>
+        <p class="tl-frase">${t(motivo)}</p>
+        <div class="tl-times">${time(true, t('team_law'))}${time(false, t('team_outlaws'))}</div>
+        <div class="tl-botoes">
+            <button type="button" id="btn-screen-fim" class="btn btn-ghost">${t('close_room')}</button>
+            <button type="button" id="btn-screen-newgame" class="btn btn-primary lg">${t('play_again')}</button>
+        </div>`
+    });
     // A cidade fica azul ou vermelha; showScreen() volta ao laranja na próxima tela.
-    ajustaCenario('', 'fim');
-    document.body.classList.add(winner === 'LAW' ? 'bg-winner-law' : 'bg-winner-outlaw');
+    document.body.classList.add(lei ? 'bg-winner-law' : 'bg-winner-outlaw');
+    AudioManager.playSFX(lei ? 'success' : 'fail');
+    avisaPartida('terminou', { modo: 'online', chave: chaveDaPartida(code, sala) });
 
-    function playerRow(p) {
-        let suitKey = p.role, tag = '';
-        if (p.isBoss) { suitKey = 'BOSS'; tag = t('tag_boss'); }
-        else if (p.isDelegado) { suitKey = 'DELEGADO'; tag = t('tag_delegado'); }
-        else if (p.isEscrivao) { suitKey = 'ESCRIVAO'; tag = t('tag_escrivao'); }
-        else if (p.isFalsificador) { suitKey = 'FALSIFICADOR'; tag = t('tag_falsificador'); }
-        const tagHtml = tag ? `<span class="sgo-tag">${tag.replace(/[()]/g, '').trim()}</span>` : '';
-        return `<div class="sgo-row ${p.role === 'LAW' ? 'law' : 'outlaw'}">
-            <div class="sgo-av"><img src="${esc(p.avatar || AVATARES[0])}" alt=""></div>
-            <span class="sgo-name">${esc(p.name)}</span>${tagHtml}
-            <span class="sgo-suit">${suitSVG(suitKey)}</span>
-        </div>`;
-    }
-    const lawRows = players.filter(p => p.role === 'LAW').map(playerRow).join('');
-    const outRows = players.filter(p => p.role !== 'LAW').map(playerRow).join('');
-
-    content.innerHTML = `
-        ${telaoTopo(code)}
-        <div class="screen-gameover">
-            <h1 class="sgo-title" style="color:${winnerColor}">${winnerTxt}</h1>
-            <p class="sgo-reason">${t(motivo)}</p>
-            <div class="sgo-cols">
-                <div class="sgo-col">
-                    <div class="sgo-head" style="color:var(--law)">${t('team_law')}</div>
-                    ${lawRows}
-                </div>
-                <div class="sgo-col">
-                    <div class="sgo-head" style="color:var(--outlaw)">${t('team_outlaws')}</div>
-                    ${outRows}
-                </div>
-            </div>
-            <button id="btn-screen-newgame" class="btn btn-primary lg">${t('screen_new_game')}</button>
-        </div>`;
-
-    // Nova partida: a sala volta ao lobby com os mesmos jogadores, e os
+    // Nova partida: a sala volta à entrada com os mesmos jogadores, e os
     // celulares voltam sozinhos para a sala de espera.
     const fase = faseAtual;
-    const newBtn = document.getElementById('btn-screen-newgame');
-    newBtn.onclick = () => {
-        newBtn.disabled = true;
+    const novo = document.getElementById('btn-screen-newgame');
+    novo.onclick = () => {
+        novo.disabled = true;
         avancaSala(code, fase, novaPartida);
     };
+    document.getElementById('btn-screen-fim').onclick = perguntaEncerraTelao;
+}
+
+// ============================================
+// CELULAR — RESUMO (fora da vez): os papéis que estão em jogo nesta mesa
+// ============================================
+function showPhoneSummary(code) {
+    const sala = salaAtual;
+    if (!sala) return;
+    const conta = composicaoDaMesa(nomesDe(sala).length, sala.extras);
+    const ul = document.getElementById('phone-roles-grid');
+    ul.innerHTML = ORDEM_DOS_PAPEIS.filter(k => conta[k]).map(k =>
+        `<li class="tl-em-jogo ${PAPEL_DA_LEI[k] ? 'lei' : 'fora'}" data-papel="${k}"><span class="tl-naipe">${suitSVG(k)}</span>
+            <span class="nome">${papelNome(k)}</span>${conta[k] > 1 ? `<b>${conta[k]}×</b>` : ''}
+            <button type="button" class="info-btn" aria-label="${t('more_info')}">i</button></li>`).join('');
+    ul.querySelectorAll('li').forEach(li => {
+        const k = li.dataset.papel;
+        li.querySelector('.info-btn').onclick = () => perguntar({
+            titulo: papelNome(k), texto: t('phone_desc_' + k.toLowerCase()), sim: t('understood'), nao: '' });
+    });
+    document.getElementById('btn-phone-review-card').onclick = () => mostrarMinhaCarta(code, false);
+    showScreen('screen-phone-summary');
 }

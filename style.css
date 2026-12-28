@@ -127,6 +127,8 @@
     --lei-tinta:   #2F5F93;
     --fora:        #C4321F;   /* Fora da Lei: sempre com caveira */
     --fora-tinta:  #A3281A;
+    /* O filete duplo de latão do papel: cartões e todos os botões creme. */
+    --filete: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45);
 
     --font-display: 'Barlow Condensed', sans-serif;
     --font-serif:   'Barlow Condensed', sans-serif;
@@ -254,11 +256,17 @@ body.bg-winner-outlaw::before {
        3D (sombra de 5–8px) dos botões do rodapé. Esta folga guarda o
        degrau; o #app-container tira os mesmos 10px, então nada sobe. */
     padding-bottom: 0.625rem;
+    /* E dos lados, até a beira da tela: o aro de latão dos botões e a sombra
+       dos papéis são desenhados por fora deles. */
+    padding-left: var(--folga, 1.25rem); padding-right: var(--folga, 1.25rem);
+    margin-left: calc(-1 * var(--folga, 1.25rem)); margin-right: calc(-1 * var(--folga, 1.25rem));
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
     animation: telaEntra 0.38s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
 .screen::-webkit-scrollbar { display: none !important; width: 0 !important; }
+/* Estas duas já vão de ponta a ponta por conta própria. */
+#screen-tutorial, #screen-mesa { --folga: 0.25rem; }
 .screen.active { display: flex; }
 /* Saída curta antes de uma cena grande (ex.: "Abrir a mesa!"). */
 .screen.saindo { animation: telaSai 0.26s ease-in forwards; pointer-events: none; }
@@ -346,8 +354,14 @@ h1, h2, h3 {
     text-shadow: 0 0.06em 0 var(--silhueta);
 }
 .neon-text.yellow { color: var(--sol); }
-.neon-text.blue { color: var(--lei); }
-.neon-text.red { color: var(--fora); }
+/* Na cor do time a letra sumia no laranja do cenário: ela fica creme e a cor
+   vai para o contorno. (No papel, a letra é que é colorida.) */
+.neon-text.blue, .neon-text.red {
+    color: var(--creme);
+    -webkit-text-stroke: 0.11em var(--lei-tinta);
+    text-shadow: 0 0.06em 0 rgba(42, 11, 6, 0.5);
+}
+.neon-text.red { -webkit-text-stroke-color: var(--fora-tinta); }
 
 /* O botão de menu é fixo no canto superior direito. Títulos centralizados
    ganham folga dos dois lados para continuarem centrados sem passar por baixo dele. */
@@ -395,6 +409,7 @@ h1, h2, h3 {
     font-weight: 400;
     text-transform: none;
     letter-spacing: 0.01em;
+    line-height: 1.25;
     color: var(--creme);
     -webkit-text-stroke: 0.08em var(--silhueta);
     paint-order: stroke fill;
@@ -506,7 +521,7 @@ input[type="text"]:focus {
     text-align: center;
     color: var(--silhueta);
     background: var(--creme);
-    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3);
+    box-shadow: var(--filete), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -517,7 +532,7 @@ input[type="text"]:focus {
 }
 .btn:active {
     transform: translateY(0.125rem);
-    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.3);
+    box-shadow: var(--filete), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.3);
 }
 
 /* Desabilitado: o mesmo botão esmaecido, mas opaco — no rodapé fixo a lista
@@ -528,7 +543,7 @@ input[type="text"]:focus {
     box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.5) !important;
     pointer-events: none;
 }
-.btn-primary:disabled {
+.btn-primary:disabled, .btn-outlaw:disabled {
     background: #3A1F17;
     color: rgba(255, 241, 216, 0.42);
     box-shadow: 0 0 0 0.09375rem rgba(201, 154, 82, 0.35) !important;
@@ -551,14 +566,14 @@ input[type="text"]:focus {
     color: var(--creme);
 }
 .btn-law {
-    background: var(--lei);
-    box-shadow: inset 0 0 0 0.0625rem rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--silhueta), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
+    background: linear-gradient(180deg, #4B87C6, var(--lei-tinta));
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--latao), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.4);
 }
 .btn-outlaw {
-    background: var(--fora);
-    box-shadow: inset 0 0 0 0.0625rem rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--silhueta), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
+    background: linear-gradient(180deg, #D2402B, var(--fora-tinta));
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--latao), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.4);
 }
-.btn-law:active, .btn-outlaw:active { box-shadow: inset 0 0 0 0.0625rem rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--silhueta), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.35); }
+.btn-law:active, .btn-outlaw:active { box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--latao), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.4); }
 
 /* Secundários: o visual do .btn. */
 .btn-ghost, .btn-secondary {
@@ -576,7 +591,7 @@ input[type="text"]:focus {
     color: var(--silhueta);
     border: 0;
     border-radius: 1.25rem;
-    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
+    box-shadow: var(--filete), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
 }
 .card, .setup-extras, .board-status { padding: 1.25rem; margin-bottom: 1.25rem; }
 .card h3, .card p { color: var(--silhueta); }
@@ -810,6 +825,8 @@ input[type="text"]:focus {
     box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.375rem 1rem rgba(42, 11, 6, 0.3);
     text-transform: uppercase;
     letter-spacing: 0.06em;
+    font-weight: 700;
+    text-shadow: none;   /* a dos textos soltos sobre o céu sujava a plaquinha */
 }
 
 /* ════════════════════════════════════════════
@@ -823,6 +840,7 @@ input[type="text"]:focus {
 .scene-screen {
     --sw: var(--coluna);
     padding: 0;
+    margin: 0;
     overflow: hidden;
 }
 .scene-screen.active {
@@ -1286,6 +1304,44 @@ body.scene-mode #btn-hamburger { display: none !important; }
 /* Feedback: sobe junto com o teclado (--teclado vem do app.js). */
 #janela-feedback { padding-bottom: calc(1.5rem + var(--teclado, 0rem)); }
 #janela-feedback .confirma-caixa p { margin-bottom: 0.75rem; }
+#janela-estatisticas p { text-wrap: balance; }
+
+/* "Avaliar o Saloon": link para a App Store, no menu e nas telas de fim. */
+a.menu-btn { text-decoration: none; }
+.avaliar-jogo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3.5rem;
+    margin: 0.875rem auto;
+    padding: 0.25rem 1.125rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--creme);
+    text-shadow: 0 0.0625rem 0.375rem rgba(20, 3, 4, 0.75);
+}
+.avaliar-jogo:active { opacity: 0.6; }
+.avaliar-jogo .estrelas { font-size: 1.5rem; line-height: 1; letter-spacing: 0.14em; margin-right: -0.14em; color: var(--latao-claro); }
+.link-politica {
+    display: inline-block;
+    margin-top: 0.375rem;
+    padding: 0.75rem 0.5rem 0.25rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--tinta);
+    text-transform: none;
+    letter-spacing: normal;
+    text-underline-offset: 0.1875rem;
+}
 #feedback-texto {
     display: block;
     width: 100%;
@@ -1456,15 +1512,16 @@ body.scene-mode #btn-hamburger { display: none !important; }
     to   { opacity: 0; margin-top: -3.5rem; margin-top: calc(-1 * min(3.75rem, max(2.375rem, calc((100cqh - 3.75rem) / 10))) - 0.375rem); transform: scale(0.96); }
 }
 
-/* Rodapé do setup: "Como jogar" e "Próximo" lado a lado, para sobrar
-   altura para a lista. O aviso de erro entra em cima deles. */
+/* Rodapé do setup: "Voltar" e "Próximo" lado a lado e, em cima deles, o
+   "Como jogar" redondo, para sobrar altura para a lista. */
 #screen-setup-players .setup-actions { padding-top: 0.75rem; gap: 0.5rem; }
 #screen-setup-players .setup-actions .error-msg { margin-top: 0; }
-#screen-setup-players .action-row .btn {
+:is(#screen-setup-players, #screen-setup-advanced, #screen-online-profile, #screen-online-lobby, #screen-online-waiting) .action-row .btn {
+    min-height: 3.75rem;
     font-size: 1.1rem;
     padding: 0 0.625rem;
 }
-#btn-go-to-advanced { flex: 1.4; }
+:is(#screen-setup-players, #screen-setup-advanced, #screen-online-profile, #screen-online-lobby, #screen-online-waiting) .action-row .btn-primary { flex: 1.4; }
 
 /* ── Barra de digitação, colada em cima do teclado ──
    Fica fora das telas (position: fixed); o JS põe o topo dela em
@@ -1535,11 +1592,11 @@ body.scene-mode #btn-hamburger { display: none !important; }
     gap: 0.875rem;
     cursor: pointer;
     transition: transform 0.1s, box-shadow 0.15s;
-    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
+    box-shadow: var(--filete), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
 }
 .mode-card:active { transform: scale(0.98); }
 .mode-card.selected {
-    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45), 0 0 0 0.125rem var(--sol), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
+    box-shadow: var(--filete), 0 0 0 0.125rem var(--sol), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
 }
 
 .card-icon-container {
@@ -1621,7 +1678,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
    nomes da lista ficam escondidos atrás dele. */
 .roles-reveal-final {
     margin-top: 1rem;
-    padding-bottom: 5.5rem;
+    padding-bottom: 0.875rem;
 }
 .roles-reveal-final h3 {
     font-family: var(--font-display);
@@ -1648,6 +1705,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     padding: 0.3125rem 1rem 0.3125rem 0.5rem;
     font-size: 1.35rem;
 }
+.roles-reveal-final:has(#final-law-list > :nth-child(6)) .final-li { padding-top: 0.125rem; padding-bottom: 0.125rem; }   /* 9 e 10 jogadores */
 .final-li .final-icone { width: 1.875rem; height: 1.875rem; flex-shrink: 0; }
 .final-li .final-icone svg { display: block; width: 100%; height: 100%; }
 .final-li .final-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1665,7 +1723,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
 @media (max-height: 760px) {
     #screen-game-over #game-over-title { font-size: 1.7rem !important; }
     #screen-game-over #game-over-reason { font-size: 0.95rem; line-height: 1.35; margin-bottom: 0; }
-    .roles-reveal-final { margin-top: 0.375rem; }
+    .roles-reveal-final { margin-top: 0.375rem; padding-bottom: 0.375rem; }
     .roles-reveal-final h3 { font-size: 1.1rem; margin-bottom: 0.25rem; }
     .roles-reveal-final h3.time-fora { margin-top: 0.625rem; }
     #final-law-list, #final-outlaw-list { gap: 0.25rem; }
@@ -1689,139 +1747,66 @@ body.scene-mode #btn-hamburger { display: none !important; }
 }
 
 
-/* Splash */
-#screen-splash {
-    padding: 0;
-    justify-content: center;
-    align-items: center;
-    /* Quem anima a entrada é a abertura (as nuvens chegando), não a tela. */
-    animation: none;
-}
-/* SALOON em letra de madeira (Ultra), no meio do céu, entre o topo e o sol.
-   O id vence a regra dos títulos de tela, que recuam dos lados por causa do
-   botão de menu (que não existe nesta tela). */
-#screen-splash .splash-titulo {
-    position: absolute;
-    top: 26vh;
-    top: 26dvh;
-    left: 0; right: 0;
-    margin: 0;
-    padding: 0;
-    text-align: center;
-    font-family: 'Ultra', serif;
-    font-weight: 400;
-    font-size: min(14.2vw, 6.6dvh);
-    line-height: 1;
-    letter-spacing: 0.01em;
-    color: var(--creme);
-    -webkit-text-stroke: 0.06em var(--silhueta);
-    paint-order: stroke fill;
-    text-shadow: 0 0.06em 0 var(--silhueta);
-    pointer-events: none;
-    transition: opacity 0.9s ease 0.2s;
-}
-/* "Quem é o Fora da Lei?" logo abaixo de SALOON. */
-#screen-splash .splash-sub {
-    position: absolute;
-    top: calc(26dvh + min(14.2vw, 6.6dvh) + 0.875rem);
-    left: 0; right: 0;
-    pointer-events: none;
-    transition: opacity 0.9s ease 0.35s;
-}
-.splash-cta {
-    position: absolute;
-    bottom: calc(env(safe-area-inset-bottom) + 2.125rem);
-    left: 0; right: 0;
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: 1.7rem;
-    color: var(--creme);
-    text-shadow: -0.09375rem -0.09375rem 0 var(--silhueta), 0.09375rem -0.09375rem 0 var(--silhueta), -0.09375rem 0.09375rem 0 var(--silhueta), 0.09375rem 0.09375rem 0 var(--silhueta), 0 0.1875rem 0 var(--silhueta);
-    animation: splashBreath 2s ease-in-out infinite;
-    transition: opacity 0.6s ease 1.2s;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-@keyframes splashBreath {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.03); }
-}
-/* Estado antes da entrada, sem transição: no iPhone a página ganha um
-   estilo provisório antes do style.css, e daí sairia uma transição falsa. */
-body.ab-inicio #screen-splash .splash-titulo,
-body.ab-inicio #screen-splash .splash-sub,
-body.ab-inicio .splash-cta { opacity: 0; transition: none; }
-body.ab-saindo .splash-cta { opacity: 0; transition: opacity 0.2s; }
-
-/* ── Abertura ──
-   A tela inicial é a cidade ao pôr do sol, montada em camadas recortadas da
-   arte (images/abertura/, ver scripts/camadas.swift). Só as nuvens se mexem:
-   o resto (céu, sol, montanhas, rua, prédios) fica parado.
-   Começa igual à splash nativa (ios/.../Splash.imageset): a cidade sem as
-   nuvens, cobrindo a tela, centralizada. Aí as nuvens chegam pelos lados e
-   ficam vagando. No toque, elas vão embora e a cidade em camadas se apaga.
-   Atrás dela está a mesma cidade, inteira, no #cenario (cidade.jpg tem a
-   mesma proporção, 1260 × 2241): a troca não aparece e a cidade fica. */
-#abertura {
+/* ── O salão da primeira tela ──
+   As camadas são montadas, medidas e animadas em inicio.js. */
+#salao {
+    display: none;
     position: fixed;
     inset: 0;
     z-index: 1;
     overflow: hidden;
     pointer-events: none;
+    background: #0E0302;   /* a cor da splash nativa */
 }
-#abertura.some { opacity: 0; transition: opacity 0.2s ease; }
-/* A arte cobre a tela (como object-fit: cover), centralizada. */
-.ab-cena {
+body[data-cena="inicio"] #salao { display: block; }
+.sl-camada { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.sl-arte { position: absolute; display: block; max-width: none; height: auto; }
+.sl-chao { position: absolute; background: linear-gradient(180deg, #470C00, #1B0602 30%); }
+.sl-folha { position: absolute; }
+.sl-folha img { display: block; width: 100%; height: 100%; }
+.sl-folha.esq { perspective-origin: 100% 30%; }
+.sl-folha.dir { perspective-origin: 0% 30%; }
+/* A folha é uma só: a da esquerda é ela espelhada. */
+.sl-folha.esq img { transform: translateX(100%) scaleX(-1); transform-origin: 0 50%; }
+.sl-folha.dir img { transform-origin: 100% 50%; }
+.sl-brilho {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100vw, calc(100vh * 1260 / 2241));
-    width: max(100vw, calc(100dvh * 1260 / 2241));
-    aspect-ratio: 1260 / 2241;
-    translate: -50% -50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255, 196, 74, 0.5), rgba(255, 140, 24, 0.2) 34%, rgba(255, 96, 0, 0) 70%);
 }
-.ab-peca {
+/* Escurece o teto, para o nome, e o chão, para os botões. */
+.sl-veu {
     position: absolute;
-    display: block;
-    max-width: none;
-    height: auto;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(24, 5, 2, 0.5) 0, rgba(24, 5, 2, 0.34) 24%, rgba(24, 5, 2, 0) 34%, rgba(46, 10, 2, 0) 60%, rgba(46, 10, 2, 0.42) 74%, rgba(40, 8, 2, 0.94) 85%, rgba(27, 6, 2, 1) 100%);
 }
-.ab-ceu { left: 0; top: 0; width: 100%; height: 100%; }
+/* Deitado, a mesa fica atrás dos botões: o pé escurece menos. */
+@media (min-aspect-ratio: 1/1) {
+    .sl-veu { background: linear-gradient(180deg, rgba(24, 5, 2, 0.5) 0, rgba(24, 5, 2, 0.3) 20%, rgba(24, 5, 2, 0) 32%, rgba(46, 10, 2, 0) 66%, rgba(40, 8, 2, 0.55) 84%, rgba(27, 6, 2, 0.9) 100%); }
+}
+.sl-po { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* O escuro da abertura. A luz da porta passa por ele: o vão em volta dela é
+   posto pelo inicio.js, que sabe onde a porta cai. */
+.sl-escuro { position: absolute; inset: 0; opacity: 0; }
+body.sl-abrindo .sl-camada, body.sl-abrindo .sl-po { opacity: 0; }
+#salao-luz {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 46%, #FFEBA6 0, #FFD95F 36%, #FFAE2B 100%);
+}
+/* Antes da luz acender, nada da primeira tela aparece. */
+body.sl-abrindo #screen-mode-select :is(.inicio-marca, .modo-card, .como-jogar),
+body.sl-abrindo[data-cena="inicio"] #btn-hamburger { opacity: 0; }
+body.sl-ocupado #app-container { pointer-events: none; }
+/* Do outro lado da porta: a tela sobe devagar e a cidade termina de chegar. */
+.screen.active.da-rua { animation: sobeNaRua 0.42s cubic-bezier(0.2, 0.8, 0.25, 1) 0.14s both; }
+.screen.active.da-rua .cascata > * { animation: none; }
+body.sl-na-rua #cenario { animation: chegaNaRua 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes sobeNaRua { from { opacity: 0; transform: translateY(1.625rem); } to { opacity: 1; transform: none; } }
+@keyframes chegaNaRua { from { transform: scale(1.14); } to { transform: none; } }
 
-/* Cada nuvem vaga no seu ritmo (--vaga, --dur e --atraso no index.html).
-   Na entrada, chega pelo seu lado (o mesmo por onde vai embora), uma
-   depois da outra. */
-.ab-nuvem {
-    --entra: calc(var(--sai, -75vw) * 0.16);
-    will-change: transform;
-    animation: nuvemVaga var(--dur, 16s) ease-in-out var(--atraso, 0s) infinite alternate;
-    transition: opacity 1.4s ease calc(0.2s + var(--sai-atraso, 0.1s) * 4),
-                transform 2.4s cubic-bezier(0.2, 0.75, 0.3, 1) calc(0.2s + var(--sai-atraso, 0.1s) * 4);
-}
-@keyframes nuvemVaga {
-    from { translate: 0 0; }
-    to   { translate: var(--vaga, 2vw) 0; }
-}
-body.ab-inicio .ab-nuvem { opacity: 0; transform: translateX(var(--entra)); transition: none; }
-
-/* ── A saída ──
-   As nuvens vão embora pelos lados (continuam vagando enquanto voam, sem
-   pulo no toque) e a cidade se apaga. "transition: none" corta a entrada
-   se o toque vier antes dela acabar. */
-body.ab-saindo .ab-nuvem {
-    transition: none;
-    animation: nuvemVaga var(--dur, 16s) ease-in-out var(--atraso, 0s) infinite alternate,
-               saiNuvem 0.7s cubic-bezier(0.5, 0, 0.8, 0.4) var(--sai-atraso, 0.1s) both;
-}
-body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
-
-@keyframes saiNuvem {
-    0%   { transform: none; opacity: 1; }
-    100% { transform: translateX(var(--sai, -75vw)); opacity: 0; }
-}
-@keyframes apagaCena {
-    to { opacity: 0; }
-}
 
 .role-card { }
 
@@ -2449,11 +2434,143 @@ body.suspense-dim::after {
     gap: 0.625rem;
 }
 .acoes-fixas .btn { width: 100%; }
+/* A decisão ocupa a tela toda: o botão fica no pé, no mesmo lugar em todas. */
+#team-selection-area, #online-sheriff-area, #online-duel-owner-area, #online-boss-action-area {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+#team-selection-area > .selectable-list, #online-sheriff-area > .selectable-list { margin-top: 0; }
+
+/* Quem tem o revólver: o nome na plaquinha e o resto solto sobre a cena. */
+.dono-revolver { text-align: center; font-size: 1.15rem; margin-bottom: 0.875rem; }
+.dono-revolver .sheriff-plaque { margin: 0 0.1875rem; }
+
+/* Frente a frente: os dois saem de costas um para o outro, dão três passos,
+   viram, sacam e ficam se medindo. No resultado eles atiram, baixam a arma ou, na traição, um
+   clarão no meio esconde de onde veio o tiro. Tudo parte de --t (0,5 s), junto
+   com o som (somDoDuelo, no app.js). */
+.palco-duelo { width: 100%; }
+/* A tela do duelo tem três faixas, e as de cima e de baixo dividem a sobra por
+   igual: os dois ficam no meio da tela, no mesmo ponto, do "Duelo de olhares"
+   ao resultado. Só o que está em volta muda. */
+.tela-duelo.active { display: grid; grid-template: minmax(0, 1fr) auto minmax(0, 1fr) / minmax(0, 1fr); animation: none; }
+.td-cima { display: flex; flex-direction: column; align-items: center; text-align: center; animation: chegaDepois 0.35s ease-out both; }
+.td-cima .titulo-tela { padding: 0 3.375rem; }
+.td-cima.junto { justify-content: flex-end; padding-bottom: 0.875rem; }
+.td-cima .scene-name { margin: 0.25rem 0 0; }
+.td-baixo { display: flex; flex-direction: column; animation: chegaDepois 0.35s ease-out both; }
+.td-baixo .scene-note { align-self: center; margin: 0.625rem 0 0; text-align: center; }
+.td-baixo > .card { width: 100%; margin: 0.875rem 0 0; }
+.td-baixo > .card h1 { margin: 0.375rem 0; font-size: 1.6rem; }
+.td-baixo > .btn, .td-baixo > .aviso-espera { margin-top: auto; }
+.duelo-cara { position: relative; display: flex; align-items: center; justify-content: center; gap: 1.375rem; padding: 0.75rem 0; --dc: 8.375rem; --t: 0.5s; --t2: 0.68s; }
+.dc-lado { --p: 1; flex: 0 1 calc(var(--dc) + 0.75rem); min-width: 0; text-align: center; animation: tresPassos 1.05s linear both; }
+.dc-lado.vira { --p: -1; }
+.dc-corpo { position: relative; display: block; margin: 0.375rem; animation: encaraEsq 1.8s ease-in-out 1.9s infinite alternate; }
+.vira .dc-corpo { animation-name: encaraDir; }
+.retrato {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--silhueta);
+    box-shadow: 0 0 0 0.125rem var(--silhueta), 0 0 0 0.375rem var(--creme), 0 0.75rem 1.625rem rgba(42, 11, 6, 0.45);
+}
+.retrato img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dc-lado .retrato { animation: viraSe 0.24s ease-in-out 1.05s both; }
+.dc-lado.vira .retrato img { transform: scaleX(-1); }
+.dc-lado .sheriff-plaque { position: relative; max-width: 100%; margin-top: 0.875rem; font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-x { font-family: var(--font-titulo); font-size: 2.2rem; color: var(--creme); -webkit-text-stroke: 0.08em var(--silhueta); paint-order: stroke fill; text-shadow: 0 0.06em 0 var(--silhueta); margin: 0 -0.375rem 5.625rem; animation: carimbo 0.5s cubic-bezier(0.25, 0.9, 0.35, 1) 1.5s both; }
+
+.dc-arma { position: absolute; right: -1.25rem; bottom: -0.5rem; width: 56%; z-index: 2; filter: drop-shadow(0 0.3125rem 0.375rem rgba(42, 11, 6, 0.45)); }
+.vira .dc-arma { right: auto; left: -1.25rem; transform: scaleX(-1); }
+.dc-gira { position: relative; display: block; transform-origin: 20% 82%; animation: sacaArma 0.42s cubic-bezier(0.2, 1.5, 0.35, 1) 1.25s both; }
+.dc-gira > svg { display: block; width: 100%; height: auto; }
+.dc-clarao { position: absolute; left: 97%; top: 36%; width: calc(var(--dc) * 0.58); height: calc(var(--dc) * 0.58); margin: calc(var(--dc) * -0.29) 0 0 calc(var(--dc) * -0.16); opacity: 0; }
+.dc-clarao svg, .dc-nuvem svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dc-fumo { position: absolute; left: 97%; top: 30%; width: calc(var(--dc) * 0.2); height: calc(var(--dc) * 0.38); margin: calc(var(--dc) * -0.38) 0 0 calc(var(--dc) * -0.08); opacity: 0; transform-origin: 40% 100%; }
+.dc-fumo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dc-meio { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; }
+.dc-meio .dc-clarao { left: 0; top: 0; width: calc(var(--dc) * 1.27); height: calc(var(--dc) * 1.27); margin: calc(var(--dc) * -0.635) 0 0 calc(var(--dc) * -0.635); }
+.dc-nuvem { position: absolute; width: calc(var(--dc) * 1.57); height: calc(var(--dc) * 1.08); margin: calc(var(--dc) * -0.54) 0 0 calc(var(--dc) * -0.785); opacity: 0; }
+/* Num celular só não há retratos: as armas crescem. */
+.so-armas { gap: 2.5rem; --dc: 6.5rem; }
+.so-armas .dc-arma { position: relative; display: block; right: 0; left: 0; bottom: 0; width: 100%; }
+
+/* o desfecho */
+.fim .dc-lado, .fim .dc-lado .retrato, .fim .dc-corpo, .fim .dc-gira { animation: none; }
+.fim .vira { --t: var(--t2); }
+.fim .dc-x { animation: none; opacity: 0; }
+.fim::before { content: ''; position: fixed; inset: 0; background: radial-gradient(circle at 50% 50%, #FFF1D8, rgba(255, 138, 31, 0.55) 40%, rgba(255, 90, 20, 0) 80%); opacity: 0; pointer-events: none; }
+.atiraram::before, .traicao::before { animation: lampejo 0.36s linear var(--t); }
+.atiraram .dc-corpo, .traicao .dc-corpo { animation: recuaEsq 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) var(--t) both; }
+.atiraram .vira .dc-corpo, .traicao .vira .dc-corpo { animation-name: recuaDir; }
+.atiraram .dc-gira { animation: coice 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) var(--t) both; }
+.atiraram .dc-lado .dc-clarao, .traicao .dc-meio .dc-clarao { animation: estrela 0.34s ease-out var(--t); }
+.atiraram .dc-fumo { animation: fumaca 2s ease-out calc(var(--t) + 0.16s) 2; }
+.baixaram .dc-gira { rotate: 66deg; translate: 2% 8%; animation: baixaArma 0.7s cubic-bezier(0.3, 1.25, 0.5, 1) var(--t) both; }
+.traicao { --t2: var(--t); }
+.traicao .dc-gira { opacity: 0; animation: someArma 0.12s linear calc(var(--t) + 0.14s) both; }
+.traicao .dc-nuvem { animation: nuvem 2.1s ease-out calc(var(--t) + 0.05s); }
+
+/* Sem retrato, na traição a fumaça fica: é ela que conta a história. */
+.so-armas.traicao .dc-nuvem { opacity: 0.92; animation: nuvemFica 0.7s ease-out calc(var(--t) + 0.05s) both; }
+@keyframes nuvemFica { 0% { opacity: 0; scale: 0.3; } 40% { opacity: 1; scale: 1.06; } }
+@keyframes tresPassos {
+    0% { opacity: 0; transform: translateX(calc(48% * var(--p))); }
+    10% { opacity: 1; transform: translateX(calc(48% * var(--p))); }
+    25% { transform: translate(calc(40% * var(--p)), -0.3125rem); }
+    40% { transform: translateX(calc(32% * var(--p))); }
+    55% { transform: translate(calc(24% * var(--p)), -0.3125rem); }
+    70% { transform: translateX(calc(16% * var(--p))); }
+    85% { transform: translate(calc(8% * var(--p)), -0.3125rem); }
+    100% { transform: none; }
+}
+@keyframes viraSe { from { transform: scaleX(-1); } }
+@keyframes encaraEsq { to { translate: 0.3125rem 0; rotate: 2deg; } }
+@keyframes encaraDir { to { translate: -0.3125rem 0; rotate: -2deg; } }
+@keyframes sacaArma { from { opacity: 0; rotate: 80deg; translate: -10% 30%; } }
+@keyframes coice { 16% { rotate: -26deg; translate: -14% 2%; } }
+@keyframes recuaEsq { 16% { translate: -0.5625rem 0; rotate: -4deg; } }
+@keyframes recuaDir { 16% { translate: 0.5625rem 0; rotate: 4deg; } }
+@keyframes baixaArma { from { rotate: 0deg; translate: 0 0; } }
+@keyframes someArma { from { opacity: 1; } }
+@keyframes estrela { 0% { opacity: 1; scale: 0.25; rotate: -14deg; } 35% { opacity: 1; scale: 1.12; rotate: 5deg; } 70% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 0.92; } }
+@keyframes fumaca { 0% { opacity: 0; transform: scale(0.5, 0.2); } 25% { opacity: 0.75; } 100% { opacity: 0; transform: translate(0.3125rem, -1.875rem) scale(1.25, 1.35) rotate(7deg); } }
+@keyframes nuvem { 0% { opacity: 0; scale: 0.3; } 12% { opacity: 1; scale: 1; } 45% { opacity: 0.95; scale: 1.06; } 100% { opacity: 0; scale: 1.25; translate: 0 -2.125rem; } }
+@keyframes lampejo { 0%, 100% { opacity: 0; } 18% { opacity: 0.8; } }
+
+/* Primeiro o tiro, depois a manchete (carimba, 0,9 s) e só então o resto. */
+#screen-duel-result.active .scene-note, #screen-online-duel-result.active .scene-note { animation: chegaDepois 0.4s ease-out 1.25s both; }
+#screen-online-duel-result.active #online-duel-intimidation-area { animation: chegaDepois 0.45s ease-out 1.7s both; }
+@keyframes chegaDepois { from { opacity: 0; translate: 0 0.875rem; } }
+
+/* Quem decidiu espera no mesmo lugar dos botões: os dois não pulam na tela. */
+.pe-duplo { display: grid; align-items: end; }
+.pe-duplo > * { grid-area: 1 / 1; }
+.pe-duplo > .hidden { display: flex; visibility: hidden; }
+#online-duel-action-waiting { display: flex; flex-direction: column; }
+
+/* Num celular só não há personagens: fica o revólver sobre a cena. */
+.mira-duelo { display: block; width: 10.5rem; margin: auto; filter: drop-shadow(0 0.5rem 0.75rem rgba(42, 11, 6, 0.5)); animation: cartaFlutua 3.4s ease-in-out infinite; }
+.mira-duelo svg { display: block; width: 100%; height: auto; }
+
+/* Enquanto alguém decide sozinho (o xerife monta a equipe, o dono do
+   revólver escolhe o alvo), os outros veem o personagem dele. */
+#online-waiting-area, #online-duel-waiting-area { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; }
+#online-waiting-area .retrato { width: min(46vw, 24dvh); animation: cartaFlutua 3.4s ease-in-out infinite; }
+#online-duel-waiting-area .duelo-cara { --dc: min(46vw, 24dvh); }
+/* Quem tem o revólver, sozinho: só saca. */
+.so-um .dc-lado, .so-um .dc-lado .retrato { animation: none; }
+.so-um .dc-corpo { animation: cartaFlutua 3.4s ease-in-out infinite; }
+.so-um .dc-gira { animation-delay: 0.5s; }
 
 /* Títulos longos quebram em linhas equilibradas ("Intimidação /
    bem-sucedida"), nunca no hífen com uma palavra sozinha embaixo. */
 .titulo-tela, .screen > h1.display, .screen > h2.display, .scene-name,
-.lore-text, .scene-note { text-wrap: balance; }
+.lore-text, .scene-note, .screen > p, .screen > div > p { text-wrap: balance; }
 
 /* Votação: a equipe em pílulas, para as regras e os botões caberem. */
 #voting-team-preview {
@@ -2565,6 +2682,9 @@ body.suspense-dim::after {
 /* A carta de costas respira sobre o feltro até alguém tocar em "Revelar".
    (translate/rotate somam ao transform da carta, que segue livre para crescer.) */
 .card3d:not(.big) { animation: cartaFlutua 3.4s ease-in-out infinite; }
+/* Online não há câmera descendo até a mesa: a carta é dada, girando. */
+.card3d.dada:not(.big) { animation: cartaDada 0.6s cubic-bezier(0.18, 0.85, 0.3, 1) both, cartaFlutua 3.4s ease-in-out 0.7s infinite; }
+@keyframes cartaDada { from { opacity: 0; translate: 45vw -60vh; rotate: 230deg; } 30% { opacity: 1; } }
 @keyframes cartaFlutua {
     0%, 100% { translate: 0 0; rotate: 0deg; }
     50%      { translate: 0 -0.375rem; rotate: 1.5deg; }
@@ -2644,7 +2764,10 @@ body.suspense-dim::after {
     .card3d:not(.big), .card-inner.flipped .card-face::after,
     .decision-chip.thrown:not(.virada):not(.nega) .dc-inner,
     .screen.active .cascata > *, .screen.active .cascata > .selectable-item.selected,
-    .mission-bubble.virando, #clarao.vermelho, #clarao.azul { animation: none !important; }
+    .mission-bubble.virando, #clarao.vermelho, #clarao.azul,
+    .mesa-rostos li.feito .mr-cara, .mesa-rostos li.feito .mr-cara::after, .votos-lado li, #screen-online-vote-result .setup-actions, .card3d.dada:not(.big),
+    .td-cima, .td-baixo, .dc-lado, .dc-lado .retrato, .dc-corpo, .dc-gira, .dc-clarao, .dc-fumo, .dc-nuvem, .duelo-cara::before, .dc-x, .mira-duelo, #online-waiting-area .retrato,
+    #screen-duel-result .scene-note, #screen-online-duel-result .scene-note, #online-duel-intimidation-area { animation: none !important; }
 }
 
 /* ════════════════════════════════════════════
@@ -2652,27 +2775,25 @@ body.suspense-dim::after {
    celular (app e site; o telão fica no web/web.css)
    ════════════════════════════════════════════ */
 /* ── Início (escolha de modo) ──
-   SALOON e "Quem é o Fora da Lei?" no céu, no mesmo lugar em que a abertura
-   os deixou; os dois modos no pé, perto do polegar. Entra só com opacidade,
-   porque a marca já está no lugar. */
-#screen-mode-select { justify-content: flex-start; }
+   O salão está no #salao, atrás (inicio.js), que também diz a altura do nome
+   (--inicio-topo) e anima a entrada e a saída do que está aqui. */
+#screen-mode-select { overflow: visible; }   /* os botões chegam de baixo da borda */
 #screen-mode-select.active { animation: none; }
-#screen-mode-select.active .modos,
-#screen-mode-select.active .setup-actions { animation: sceneIn 0.38s ease; }
+#screen-mode-select .setup-actions { padding-top: 0.75rem; gap: 0.5rem; }
 .inicio-marca {
-    margin-top: 26dvh;   /* o mesmo top do .splash-titulo, medido do topo da tela */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.875rem;
+    position: fixed;
+    top: var(--inicio-topo, 20dvh);
+    left: 0;
+    right: 0;
     text-align: center;
+    pointer-events: none;
 }
 .marca {
     margin: 0;
     padding: 0;
     font-family: var(--font-titulo);
     font-weight: 400;
-    font-size: min(14.2vw, 6.6dvh);
+    font-size: min(15.4vw, 7.1dvh);
     line-height: 1;
     letter-spacing: 0.01em;
     color: var(--creme);
@@ -2680,152 +2801,141 @@ body.suspense-dim::after {
     paint-order: stroke fill;
     text-shadow: 0 0.06em 0 var(--silhueta);
 }
-/* O subtítulo da marca, com um filete de cada lado (abertura e início). */
-.marca-sub {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1rem;
-    line-height: 1.2;
-    text-transform: uppercase;
-    letter-spacing: 0.22em;
-    color: var(--creme);
-    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.6);
-}
-.marca-sub::before, .marca-sub::after {
-    content: '';
-    flex: none;
-    width: 1.75rem;
-    height: 0.0625rem;
-    background: rgba(255, 241, 216, 0.7);
-}
-.modos { display: flex; flex-direction: column; gap: 0.75rem; margin: auto 0 0.25rem; }
-/* "Um celular só" é o secundário (papel); "Online" é o principal (silhueta). */
+/* Online e um só celular: dois botões iguais, lado a lado. */
+.modos { display: flex; gap: 0.625rem; }
+/* "Um só celular" no celular; no iPad e no computador, "Um só aparelho". */
+.no-grande, html.ipad .no-celular, html.larga .no-celular { display: none; }
+html.ipad .no-grande, html.larga .no-grande { display: inline; }
 .modo-card {
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.125rem;
-    width: 100%;
-    min-height: 4.125rem;
-    padding: 0.625rem 1.125rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.75rem;
     background: var(--creme);
     color: var(--silhueta);
     border: 0;
     border-radius: 1.125rem;
-    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
+    box-shadow: var(--filete), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.22rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    text-wrap: balance;
     cursor: pointer;
     text-align: center;
     transition: transform 0.1s;
 }
-#btn-mode-online.modo-card {
-    min-height: 4.5rem;
-    background: linear-gradient(180deg, #4A1A0E, var(--silhueta));
-    color: var(--creme);
-    box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.2), 0 0 0 0.09375rem var(--latao), 0 0.875rem 1.875rem rgba(42, 11, 6, 0.5);
-}
 .modo-card:active { transform: translateY(0.125rem); }
-.modo-titulo {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.4rem;
-    line-height: 1.1;
-    color: inherit;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-}
-.modo-sub {
-    font-family: var(--font-body);
-    font-weight: 500;
-    font-size: 0.82rem;
-    line-height: 1.2;
-    color: inherit;
-    opacity: 0.75;
-    text-transform: none;
-    letter-spacing: normal;
-}
-/* "Como jogar" vira link, com o livro em latão. */
-#screen-mode-select .setup-actions { margin-top: 0.125rem; justify-content: center; }
-#screen-mode-select .setup-actions .btn {
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
-    background: none;
-    border: 0;
-    box-shadow: none;
-    color: var(--creme);
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
-}
-#screen-mode-select .setup-actions .btn::before {
-    content: '';
-    width: 1.125rem;
-    height: 1.125rem;
-    flex: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8B86A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z'/%3E%3Cpath d='M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5'/%3E%3C/svg%3E") center / contain no-repeat;
-}
 
-/* ── Perfil ── */
-#screen-online-profile { justify-content: center; gap: 1.125rem; }
-.avatar-carousel { display: flex; align-items: center; justify-content: center; gap: 1.125rem; }
-/* O avatar escolhido: contorno escuro de 2 px e uma moldura de papel. */
-.avatar-display {
-    width: 8.5rem; height: 8.5rem;
+/* ── Quem é você? ──
+   A figura com o dado, o nome e as cinco escolhas (personagem.js). O conteúdo
+   fica no meio do que sobra; os botões, no pé. */
+#screen-online-profile { gap: clamp(0.5rem, 1.6dvh, 0.875rem); }
+#screen-online-lobby { gap: 1rem; }
+#screen-online-profile .titulo-tela, #screen-online-lobby .titulo-tela { margin-top: auto; margin-bottom: 0; }
+.editor, .lobby-card { margin-bottom: auto; }
+.perfil-eu { display: flex; flex-direction: column; align-items: center; gap: 1.125rem; }
+.perfil-figura { --figura: clamp(7.375rem, 23dvh, 13rem); position: relative; flex: none; width: var(--figura); height: var(--figura); margin-top: 0.375rem; }
+/* O personagem: contorno escuro de 2 px e uma moldura de papel. */
+.perfil-figura canvas {
+    display: block;
+    width: 100%; height: 100%;
     border-radius: 50%;
-    box-shadow: 0 0 0 0.125rem var(--silhueta), 0 0 0 0.375rem var(--creme), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
-    overflow: hidden;
     background: var(--silhueta);
+    box-shadow: 0 0 0 0.125rem var(--silhueta), 0 0 0 0.375rem var(--creme), 0 0.75rem 1.625rem rgba(42, 11, 6, 0.4);
 }
-.avatar-display img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.perfil-figura canvas.mudou { animation: figuraMuda 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes figuraMuda { from { transform: scale(0.955); } to { transform: none; } }
+#perfil-sorteia { position: absolute; right: -0.625rem; bottom: -0.25rem; width: 3.125rem; height: 3.125rem; }
+#perfil-sorteia svg { width: 1.5625rem; height: 1.5625rem; }
+#perfil-sorteia.rola svg { animation: dadoRola 0.5s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes dadoRola { from { transform: rotate(-360deg) scale(0.8); } to { transform: none; } }
 /* Botão-ícone da spec (§6.4): círculo creme de 44 px com filete. */
 .arrow-btn {
     width: 2.75rem; height: 2.75rem;
     display: flex; align-items: center; justify-content: center;
+    padding: 0;
     border-radius: 50%;
     border: 0;
     background: var(--creme);
     color: var(--silhueta);
-    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.375rem 1rem rgba(42, 11, 6, 0.3);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.375rem 1rem rgba(42, 11, 6, 0.4);
     cursor: pointer;
     transition: transform 0.1s;
 }
 .arrow-btn:active { transform: scale(0.92); }
-.arrow-btn i {
-    width: 0.625rem; height: 0.625rem;
-    border-left: 0.125rem solid currentColor;
-    border-bottom: 0.125rem solid currentColor;
+
+/* As cinco abas: uma pílula escura, com a escolhida em papel. */
+.editor { display: flex; flex-direction: column; gap: 0.75rem; }
+.editor-abas {
+    position: relative;
+    display: flex;
+    padding: 0.25rem;
+    border-radius: 62.4375rem;
+    background: linear-gradient(180deg, #4A1A0E, var(--silhueta));
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.2), 0 0 0 0.09375rem var(--latao), 0 0.5rem 1.125rem rgba(42, 11, 6, 0.45);
 }
-.arrow-btn .seta-esq { transform: translateX(0.125rem) rotate(45deg); }
-.arrow-btn .seta-dir { transform: translateX(-0.125rem) rotate(-135deg); }
-.perfil-form { display: flex; flex-direction: column; gap: 0.875rem; }
-#screen-online-profile .setup-actions { margin-top: 0; }
+.editor-abas::before {
+    content: '';
+    position: absolute;
+    top: 0.25rem; bottom: 0.25rem; left: 0;
+    width: var(--l, 0);
+    border-radius: 62.4375rem;
+    background: var(--creme);
+    transform: translateX(var(--x, 0));
+    transition: transform 0.26s cubic-bezier(0.3, 1.2, 0.5, 1), width 0.26s;
+}
+.editor-abas button {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0 0.3125rem;
+    border: 0;
+    background: none;
+    color: var(--creme);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.editor-abas button[aria-selected="true"] { color: var(--silhueta); }
+/* As oito opções da aba, cada uma com a própria pessoa vestindo aquela peça. */
+.editor-opcoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6875rem; padding: 0.1875rem 0.3125rem; }
+.editor-opcoes button {
+    display: block;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 1.125rem;
+    background: var(--silhueta);
+    box-shadow: 0 0 0 0.09375rem var(--latao), 0 0.375rem 0.875rem rgba(42, 11, 6, 0.4);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.15s;
+}
+.editor-opcoes button:active { transform: scale(0.95); }
+.editor-opcoes button[aria-checked="true"] { box-shadow: 0 0 0 0.15625rem var(--silhueta), 0 0 0 0.34375rem var(--creme), 0 0.375rem 0.875rem rgba(42, 11, 6, 0.4); }
+.editor-opcoes canvas { display: block; width: 100%; height: 100%; border-radius: inherit; opacity: 0; transition: opacity 0.2s; }
+.editor-opcoes .pronta canvas { opacity: 1; }
+.editor-opcoes.trocou { animation: opcoesTrocam 0.24s ease-out; }
+@keyframes opcoesTrocam { from { opacity: 0.35; transform: translateY(0.375rem); } to { opacity: 1; transform: none; } }
+
+.perfil-form { width: 100%; }
+:is(#screen-setup-advanced, #screen-online-profile, #screen-online-lobby) .setup-actions { margin-top: 0; padding-top: 0.75rem; gap: 0.5rem; }
+#screen-setup-advanced .setup-actions { margin-top: auto; }
 
 /* ── Lobby ── */
-#screen-online-lobby { justify-content: center; }
-.lobby-card { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; margin-bottom: 0; }
+.lobby-card { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
 .lobby-card h3 { margin-bottom: 0; color: var(--silhueta); }
 #room-code-input { text-transform: uppercase; letter-spacing: 0.25rem; }
-.lobby-ou {
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    color: var(--creme);
-    -webkit-text-stroke: 0.07em var(--silhueta);
-    paint-order: stroke fill;
-    margin: 0.875rem 0 0.625rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-#screen-online-lobby .setup-actions { margin-top: 1.125rem; }
 
 /* ── Sala de espera ── */
 .sala-rotulo { text-align: center; margin-top: 0.25rem; }
@@ -2844,7 +2954,42 @@ body.suspense-dim::after {
 .extras-sala .mode-card { cursor: pointer; }
 /* As expansões online não são inputs: o estado vem da sala, na classe
    .checked-visual (o interruptor ligado está junto do .hidden-check:checked). */
-#screen-online-waiting .setup-actions { padding-top: 0.875rem; }
+#screen-online-waiting .setup-actions { padding-top: 0.75rem; gap: 0.5rem; }
+.action-row .aviso-espera {
+    flex: 1.4;
+    min-width: 0;
+    min-height: 3.75rem;
+    margin: 0;
+    padding: 0.375rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+.action-row .aviso-espera.hidden { display: none; }
+/* No celular, a lista fica entre o convite e os botões: com 8 a 10 jogadores
+   as linhas encolhem e, se ainda faltar altura, só a lista rola. */
+html:not(.ipad):not(.larga) #waiting-players-list {
+    flex: 1;
+    min-height: 0;
+    /* Até a beira da tela, para a sombra das linhas não ser cortada. */
+    margin: 0.25rem -1.25rem 0;
+    padding: 0.125rem 1.25rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+    container-type: size;
+}
+html:not(.ipad):not(.larga) #waiting-players-list .jogador-sala { flex: none; }
+html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) { gap: 0.3125rem; }
+html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .jogador-sala {
+    height: max(2.1875rem, min(3.25rem, calc((100cqh - 3.0625rem) / 10)));
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { width: 1.8125rem; height: 1.8125rem; }
 
 /* ── Textos de espera e contagens ── */
 /* Avisos de espera numa pílula clara: o pé do deserto é escuro (cactos),
@@ -2871,7 +3016,6 @@ body.suspense-dim::after {
 .votos-lado .time-fora { color: var(--fora); }
 /* Na equipe escolhida fica só a estrela do jogo (o ✓ no avatar era do site antigo). */
 .selectable-item.has-avatar .avatar-wrap .check-badge { display: none !important; }
-#online-voting-team li { justify-content: center; }
 .contagem-votos {
     text-align: center;
     font-family: var(--font-display);
@@ -2884,6 +3028,13 @@ body.suspense-dim::after {
 .votos-lados { display: flex; gap: 0.75rem; margin-top: 1rem; }
 .votos-lado { flex: 1; text-align: center; margin-bottom: 0; }
 .votos-lado h3 { margin-bottom: 0.5rem; }
+.votos-lado li { display: flex; align-items: center; gap: 0.5625rem; min-width: 0; padding: 0.1875rem 0; text-align: left; animation: votoAbre 0.34s cubic-bezier(0.25, 1.4, 0.4, 1) var(--quando, 0s) both; }
+.votos-lado li .mr-cara { width: 2rem; height: 2rem; }
+.votos-lado li .mr-cara img { box-shadow: 0 0 0 0.125rem var(--silhueta); }
+.votos-lado li > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-online-vote-result .setup-actions { animation: soAparece 0.35s ease-out var(--depois, 0s) both; }
+@keyframes soAparece { from { opacity: 0; } }
+@keyframes votoAbre { from { opacity: 0; scale: 0.6; translate: 0 0.625rem; } }
 .votos-lado ul { list-style: none; font-family: var(--font-display); font-size: 1.25rem; color: var(--silhueta); text-transform: uppercase; letter-spacing: 0.06em; }
 .nota-tela, .nota-carta {
     text-align: center;
@@ -2897,20 +3048,49 @@ body.suspense-dim::after {
 }
 .nota-carta { color: var(--tinta); margin: 0; }
 #screen-online-mission-result .aviso-espera { margin-top: auto; }
-/* "Esperando: Ana, Beto" — quem está segurando a mesa. */
-.faltam {
-    text-align: center;
-    font-family: var(--font-body);
-    font-weight: 800;
-    font-size: 0.9rem;
-    line-height: 1.35;
-    color: var(--creme);
-    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
-    margin: 0.375rem 0 0;
-    text-transform: none;
-    letter-spacing: normal;
+/* Fim de jogo online no celular: um time com 5 ou mais vai em duas colunas,
+   com o papel embaixo do nome, para os 10 jogadores caberem sem rolar. */
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4375rem; }
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-li { display: grid !important; justify-content: stretch; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr; align-items: center; column-gap: 0.5rem; padding-right: 0.625rem !important; }
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-li > * { grid-row: 1; }
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-name { grid-column: 2; line-height: 1; }
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-tag { grid-column: 2; align-self: end; justify-self: start; margin: 0; font-size: 0.62rem; line-height: 1; letter-spacing: 0.05em; }
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-li:has(.reveal-tag) .reveal-name { padding-bottom: 0.5625rem; }
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-suit { grid-column: 3; margin: 0; width: 1.375rem; height: 1.375rem; }
+/* A mesa em rostos: quem falta fica apagado; quem já fez acende e ganha o ✓. */
+.mesa-rostos { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem 0.5rem; margin: 0.875rem auto 0; padding: 0; max-width: 21.875rem; }
+.mesa-rostos li { width: 3.625rem; display: flex; flex-direction: column; align-items: center; gap: 0.3125rem; }
+.mr-cara { position: relative; display: block; width: 2.75rem; height: 2.75rem; flex-shrink: 0; }
+.mr-cara img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--silhueta); box-shadow: 0 0 0 0.125rem var(--creme), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.4); }
+.mr-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: 600; font-size: 0.9rem; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; color: var(--creme); -webkit-text-stroke: 0.2em var(--silhueta); paint-order: stroke fill; }
+.mesa-rostos .mr-cara img, .mesa-rostos .mr-nome { transition: filter 0.35s, opacity 0.35s; }
+.mesa-rostos li:not(.feito) img { filter: grayscale(0.7) brightness(0.55); }
+.mesa-rostos li:not(.feito) .mr-nome { opacity: 0.8; }
+.mesa-rostos li.feito .mr-cara { animation: acende 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.mesa-rostos li.feito .mr-cara::after {
+    content: '';
+    position: absolute;
+    right: -0.3125rem; bottom: -0.25rem;
+    width: 1.25rem; height: 1.25rem;
+    border-radius: 50%;
+    background: var(--silhueta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF1D8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 62% no-repeat;
+    box-shadow: 0 0 0 0.125rem var(--creme);
+    animation: carimboPequeno 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.08s backwards;
 }
-.faltam:empty { display: none; }
+@keyframes acende { 40% { scale: 1.16; } }
+@keyframes carimboPequeno { from { scale: 0; } }
+
+/* A equipe proposta, com o rosto de cada um. */
+.equipe-rostos { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 0.875rem; margin: 0.875rem 0 0; padding: 0; }
+.equipe-rostos li { width: 5.75rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+.equipe-rostos .retrato { width: 5rem; box-shadow: 0 0 0 0.125rem var(--silhueta), 0 0 0 0.3125rem var(--creme), 0 0.5rem 1.125rem rgba(42, 11, 6, 0.4); }
+.equipe-rostos .sheriff-plaque { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; font-weight: 700; }
+/* Quatro na equipe cabem numa linha só; cinco ficam em 3 + 2. */
+.equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) { gap: 0.625rem 0.5rem; }
+.equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) li { width: 5rem; }
+.equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) .retrato { width: 4.25rem; }
+.quem-votou { margin: auto 0; padding: 0.625rem 0; }
+.quem-votou .contagem-votos { margin: 0; color: var(--creme); text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.8), 0 0 0.75rem rgba(42, 11, 6, 0.6); }
 /* O aviso de que a vez passou: a sombra do texto solto não vale na pílula. */
 .board-info .aviso-espera { margin: 0 0 1rem; color: var(--silhueta); text-shadow: none; }
 /* Relógio do xerife e da votação (sala com tempo e Modo Party). */
@@ -2926,6 +3106,7 @@ body.suspense-dim::after {
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 1.35rem;
+    text-transform: uppercase;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.06em;
     color: var(--creme);
@@ -2933,8 +3114,23 @@ body.suspense-dim::after {
     box-shadow: 0 0 0 0.09375rem var(--latao), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.35);
 }
 .phone-mini-timer svg { width: 1.25rem; height: 1.25rem; }
-.phone-mini-timer.acabando { background: var(--fora); animation: relogioPulsa 1s ease-in-out infinite; }
-@keyframes relogioPulsa { 50% { transform: scale(1.08); } }
+/* Na votação ele fica colado no alto da tela, que rola e corta: folga para o anel. */
+#screen-online-voting { margin-top: -0.875rem; padding-top: 0.875rem; }
+/* Nos últimos 10 segundos: uma batida vermelha por segundo (bate-a e bate-b se
+   revezam, para a animação recomeçar junto com o número). */
+.phone-mini-timer.acabando { background: var(--fora); }
+.phone-mini-timer.bate-a { animation: relogioBateA 1s ease-out both; }
+.phone-mini-timer.bate-b { animation: relogioBateB 1s ease-out both; }
+@keyframes relogioBateA {
+    0%   { transform: scale(1); background: var(--fora); box-shadow: 0 0 0 0.09375rem var(--latao), 0 0 0 0 rgba(232, 44, 20, 0.85); }
+    14%  { transform: scale(1.18); background: #e8361a; }
+    100% { transform: scale(1.06); background: var(--fora); box-shadow: 0 0 0 0.09375rem var(--latao), 0 0 0 0.875rem rgba(232, 44, 20, 0); }
+}
+@keyframes relogioBateB {
+    0%   { transform: scale(1); background: var(--fora); box-shadow: 0 0 0 0.09375rem var(--latao), 0 0 0 0 rgba(232, 44, 20, 0.85); }
+    14%  { transform: scale(1.18); background: #e8361a; }
+    100% { transform: scale(1.06); background: var(--fora); box-shadow: 0 0 0 0.09375rem var(--latao), 0 0 0 0.875rem rgba(232, 44, 20, 0); }
+}
 /* Na sala de espera, quem não é o anfitrião só vê as expansões (o "i" continua valendo). */
 .extras-sala.so-ver .mode-card { pointer-events: none; cursor: default; }
 .extras-sala.so-ver .mode-card .info-btn { pointer-events: auto; cursor: pointer; }
@@ -3030,8 +3226,6 @@ body.suspense-dim::after {
     color: var(--silhueta);
 }
 /* Votação online: a equipe em pílulas, como no jogo local. */
-#online-voting-team { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0.75rem 0 0.875rem; }
-#online-voting-team li { padding: 0.375rem 1.125rem; font-size: 1.5rem; }
 
 /* Espera do tiro do Chefe: a arte do revólver no lugar do emoji. */
 .mira-chefe { display: block; width: 7.5rem; margin: 0 auto 0.5rem; filter: drop-shadow(0 0.375rem 0.625rem rgba(42, 11, 6, 0.5)); }
@@ -3044,14 +3238,20 @@ body.suspense-dim::after {
 .reveal-li .reveal-suit { width: 1.625rem; height: 1.625rem; }
 #online-final-law-list, #online-final-outlaw-list { gap: 0.375rem; }
 #screen-online-game-over .roles-reveal-final { padding-bottom: 0; }
+#screen-online-game-over .acoes-fixas { flex-direction: row; }
+#screen-online-game-over .acoes-fixas .btn { flex: 1 1 0; width: auto; min-height: 3.75rem; font-size: 1.1rem; padding: 0 0.625rem; letter-spacing: 0.08em; }
+#screen-online-game-over .acoes-fixas .btn-primary { flex: 1.4; }
 
 /* Convidar amigos: pílula logo abaixo do código da sala. */
-.convidar {
+/* "Convidar amigos" e "Como jogar": o mesmo formato, com um ícone. O "Como
+   jogar" fica no meio, junto dos dois botões do pé de cada tela. */
+.convidar, .como-jogar {
+    flex: none;
     align-self: center;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    margin: 0 auto 0.75rem;
+    margin: 0 auto;
     min-height: 2.75rem;
     padding: 0 1.125rem;
     border: 0;
@@ -3067,8 +3267,16 @@ body.suspense-dim::after {
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
-.convidar:active { transform: scale(0.97); }
-.convidar svg { width: 1.125rem; height: 1.125rem; color: var(--rotulo); }
+.convidar { margin-bottom: 0.75rem; }
+:is(.convidar, .como-jogar):active { transform: scale(0.97); }
+:is(.convidar, .como-jogar) svg { width: 1.125rem; height: 1.125rem; color: var(--rotulo); }
+/* O "Como jogar" é escuro, com o aro e o livro em latão. */
+.como-jogar {
+    background: linear-gradient(180deg, #4A1A0E, var(--silhueta));
+    color: var(--creme);
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.2), 0 0 0 0.09375rem var(--latao), 0 0.5rem 1.125rem rgba(42, 11, 6, 0.45);
+}
+.como-jogar svg { color: var(--latao-claro); }
 
 /* Sem conexão: faixa no topo enquanto o Firebase tenta voltar. */
 .sem-conexao {
@@ -3101,13 +3309,13 @@ body.suspense-dim::after {
 
 /* Expansões da sala online: um botão (com as ligadas embaixo do nome) que
    abre a janela com os três cartões. */
-.botao-expansoes { flex-direction: column; gap: 0.1875rem; line-height: 1; }
 /* Os botões da sala, dois por linha; se sobrar um, ele ocupa a linha toda.
    Letra mais junta e folga para o resumo em duas linhas. */
 .linha-sala { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .linha-sala > * { flex: 1 1 calc(50% - 0.3125rem); min-width: 0; }
 .linha-sala .btn { padding: 0.4375rem 0.625rem; font-size: 1.05rem; letter-spacing: 0.06em; }
 .linha-sala .expansoes-resumo { font-size: 0.8rem; line-height: 1.1; }
+.botao-expansoes { flex-direction: column; gap: 0.1875rem; line-height: 1; }
 .expansoes-resumo {
     font-family: var(--font-body);
     font-weight: 800;
@@ -3126,3 +3334,264 @@ body.suspense-dim::after {
 #janela-expansoes h3 { text-align: center; }
 #janela-expansoes #expansoes-nota { text-align: center; margin-bottom: 0.75rem; }
 #janela-expansoes .extras-sala { margin: 0.5rem 0 1.125rem; }
+
+/* ════════════════════════════════════════════
+   iPad (só no app: a classe "ipad" vem do SaloonViewController)
+   ────────────────────────────────────────────
+   A página inteira é ampliada até ter uns 860 de altura em pé e 700 deitado
+   (saloonTela, no index.html). Aqui fica só o que muda de forma: a arte cobre
+   a tela toda, a coluna do jogo é mais larga e os nomes são maiores, para
+   serem lidos com o iPad na mesa.
+   ════════════════════════════════════════════ */
+html.ipad {
+    -webkit-text-size-adjust: 100%;
+    --coluna: min(100vw, max(33.75rem, calc(100dvh * 0.62)));
+    --marca: min(14.2vw, 8.8dvh);
+}
+
+/* A mesma arte em alta (2064 de largura) e as cartas mais nítidas. */
+html.ipad body[data-cena="cidade"] #cenario,
+html.ipad body[data-cena="hora"] #cenario,
+html.ipad body[data-cena="noite"] #cenario,
+html.ipad body[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade.jpg'); }
+html.ipad body[data-cena="salao"] #cenario { background-image: url('images/ipad/salao.jpg'); }
+html.ipad body[data-cena="fila"] #cenario { background-image: url('images/ipad/fila.jpg'); }
+html.ipad body.bg-winner-law[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade-lei.jpg'); }
+html.ipad body.bg-winner-outlaw[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade-fora.jpg'); }
+html.ipad .card-back, html.ipad .mini-verso { background-image: url('images/ipad/card-back.jpg'); }
+html.ipad .team-law .face-frame { background-image: url('images/ipad/card-front-law.jpg'); }
+html.ipad .team-outlaw .face-frame { background-image: url('images/ipad/card-front-outlaw.jpg'); }
+
+/* No celular a borda da tela esconde o corte da sombra dos papéis; aqui a
+   coluna fica no meio, então a tela ganha folga dos lados para ela caber. */
+html.ipad #app-container { overflow: visible; }
+html.ipad .screen:not(.scene-screen) {
+    margin-left: -2.75rem;
+    margin-right: -2.75rem;
+    padding-left: 2.75rem;
+    padding-right: 2.75rem;
+}
+/* "Como jogar": a área que rola também precisa da folga, e o pé dela se apaga. */
+html.ipad #screen-tutorial { padding-left: 2.75rem !important; padding-right: 2.75rem !important; }
+html.ipad .tut-scroll {
+    margin: 0 -2.375rem;
+    padding: 0.125rem 2.375rem 1.875rem !important;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.125rem), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 2.125rem), transparent);
+}
+/* A barra de digitar o nome vai de um lado ao outro, como o teclado. */
+html.ipad .barra-nome {
+    width: 100vw;
+    padding-left: calc((100vw - var(--coluna)) / 2 + 1.25rem);
+    padding-right: calc((100vw - var(--coluna)) / 2 + 1.25rem);
+}
+/* Com o teclado aberto, a tela do setup sobe para a linha digitada aparecer. */
+html.ipad #screen-setup-players { translate: 0 calc(-1 * var(--sobe, 0rem)); transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* O botão de menu fica fora da coluna: o título só recua o que faltar. */
+html.ipad .screen > h1:first-child,
+html.ipad .screen > h2:first-child,
+html.ipad .screen > .titulo-tela:first-child {
+    padding-left: max(0rem, calc(3.375rem - (100vw - var(--coluna)) / 2));
+    padding-right: max(0rem, calc(3.375rem - (100vw - var(--coluna)) / 2));
+}
+
+/* O nome na primeira tela. */
+html.ipad .marca { font-size: var(--marca); }
+
+/* Nomes: a equipe, a sala, o setup e o fim de jogo. */
+html.ipad #screen-setup-players .titulo-tela { font-size: min(1.3rem, 3.4vw); }
+/* Até 7 jogadores (mais a linha vazia) as linhas do setup são mais altas; com
+   mais gente, voltam a ser um décimo da lista, para os dez caberem. */
+html.ipad #player-setup-list li {
+    height: min(4rem, max(2.375rem, calc((100cqh - 3.375rem) / 8)));
+    font-size: min(2.2rem, max(1.3rem, calc((100cqh - 3.375rem) / 8 * 0.58)));
+}
+html.ipad #player-setup-list:has(> :nth-child(9)) li {
+    height: min(4rem, max(2.375rem, calc((100cqh - 4.125rem) / 10)));
+    font-size: min(2.2rem, max(1.3rem, calc((100cqh - 4.125rem) / 10 * 0.6)));
+}
+html.ipad .selectable-item { min-height: 3.625rem; line-height: 3.625rem; font-size: 1.5rem; }
+html.ipad .selectable-item.has-avatar { line-height: 1.1; padding-top: 0.375rem; padding-bottom: 0.375rem; }
+html.ipad .selectable-item.has-avatar .avatar-wrap { width: 2.75rem; height: 2.75rem; }
+html.ipad .selectable-item.has-avatar .player-name { font-size: 1.5rem; }
+html.ipad #waiting-players-list .jogador-sala { font-size: 1.7rem; }
+html.ipad .linha-sala { flex-wrap: nowrap; gap: 0.5rem; }
+html.ipad .linha-sala > * { flex: 1 1 0; }
+html.ipad .roles-reveal-final .final-li { font-size: 1.6rem; padding-top: 0.1875rem; padding-bottom: 0.1875rem; }
+html.ipad .roles-reveal-final { padding-bottom: 0.875rem; }
+/* Quem propôs a equipe (ou tem o revólver): a mesma plaquinha, maior. */
+html.ipad :is(#voting-sheriff-name, .dono-revolver) { font-size: 1.3rem; }
+html.ipad p:has(> #voting-sheriff-name) { margin-bottom: 0.875rem; }
+html.ipad .mesa-rostos { max-width: 32.5rem; gap: 0.75rem 0.875rem; margin-top: 0.875rem; }
+html.ipad .mesa-rostos li { width: 5.125rem; }
+html.ipad .mesa-rostos .mr-cara { width: 3.5rem; height: 3.5rem; }
+html.ipad .mesa-rostos .mr-nome { font-size: 1.05rem; }
+html.ipad .equipe-rostos { gap: 0.875rem 1.375rem; margin-top: 0.875rem; }
+html.ipad .equipe-rostos li { width: 7.375rem; }
+html.ipad .equipe-rostos .retrato { width: 6rem; }
+html.ipad .equipe-rostos .sheriff-plaque { font-size: 1.3rem; }
+html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) { gap: 0.875rem; }
+html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) li { width: 6.75rem; }
+html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) .retrato { width: 6rem; }
+html.ipad .votos-lado li .mr-cara { width: 2.75rem; height: 2.75rem; }
+html.ipad .duelo-cara { --dc: 11.875rem; gap: 2.125rem; }
+html.ipad .so-armas { --dc: 10rem; gap: 3.5rem; }
+/* Deitado sobra pouco embaixo: os dois sobem um pouco, em todas as etapas. */
+@media (orientation: landscape) {
+    html.ipad .tela-duelo.active { grid-template-rows: minmax(0, 0.7fr) auto minmax(0, 1fr); }
+    html.ipad .tela-duelo .duelo-cara { --dc: 9.75rem; padding: 0.375rem 0; }
+    html.ipad .tela-duelo .so-armas { --dc: 8.75rem; }
+    html.ipad .td-baixo .scene-note { margin-top: 0.125rem; }
+    html.ipad .td-baixo > .card { margin-top: 0.5rem; padding: 0.75rem 1.125rem; }
+    html.ipad .td-baixo > .card p { margin: 0; }
+}
+html.ipad .dc-lado .sheriff-plaque { font-size: 1.4rem; }
+html.ipad .mira-duelo { width: 14.375rem; }
+
+/* A vez de cada um: nome, carta e fichas. */
+html.ipad .scene-name { font-size: min(5.6rem, calc((var(--coluna) - 3.5rem) / (var(--letras) * 0.92 + 0.2))); }
+html.ipad .scene-name.menor { font-size: 2.9rem; }
+html.ipad .act-pass .scene-eyebrow, html.ipad .pass-stage .scene-eyebrow { font-size: 1.5rem; letter-spacing: 0.08em; text-transform: none; }
+html.ipad .act-pass .scene-note, html.ipad .pass-stage .scene-note {
+    font-size: 1.1rem;
+    max-width: 34rem;
+    text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.8), 0 0 0.875rem rgba(42, 11, 6, 0.6);   /* passa por cima do sol */
+}
+html.ipad .decision-chip { width: 10.75rem; }
+html.ipad .chip-row { gap: 2.5rem; }
+/* A carta não acompanha a tela: fica com metade da largura em pé, do tamanho
+   de uma carta na mão. Numa janela baixa, cabe inteira acima do botão. */
+html.ipad .card3d { width: min(20.25rem, 80%, calc((100dvh - 10.25rem) * 5 / 7)); }
+html.ipad .card3d:not(.big) { transform: translate(-50%, -50%) translateY(-1dvh) rotate(-8deg) scale(0.6); }
+html.ipad .face-content { padding: 19% 13%; }   /* carta cheia: a letra encolhe antes de encostar nos medalhões */
+/* "Passe o iPad para": o texto fica no céu, acima do sol e das pessoas. */
+html.ipad .act-pass { padding-bottom: 27dvh; }
+html.ipad .pass-stage { padding-bottom: 23dvh; }
+
+/* Mesa cheia (8 ou mais): a sala e o fim de jogo em duas colunas também em pé,
+   para caber sem rolar. Deitado é sempre assim (abaixo). */
+html.ipad #waiting-players-list:has(> :nth-child(8)) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    align-content: start;
+    column-gap: 0.875rem;
+}
+html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { margin-top: 0; }
+
+/* ── iPad deitado ──
+   Menos altura e muita largura: tudo que é lista vai para duas colunas. */
+@media (orientation: landscape) {
+    html.ipad {
+        --coluna: min(100vw, 40rem);
+        --marca: min(14.2vw, 12.5dvh);
+    }
+    /* A arte (vertical) aparece só em parte: a faixa certa é a das pessoas,
+       não o meio do céu. A cidade fica centralizada, como a arte. */
+    html.ipad body[data-cena="fila"] #cenario { background-position: 50% 53%; }
+    html.ipad body[data-cena="salao"] #cenario { background-position: 50% 72%; }
+    html.ipad .act-pass { justify-content: flex-start; padding-top: 7dvh; padding-bottom: 0; }
+    html.ipad .pass-stage { justify-content: flex-start; padding-top: 3dvh; padding-bottom: 0; }
+
+    /* Tabuleiro: a trilha e o xerife à esquerda, a equipe à direita. */
+    html.ipad #screen-board.active, html.ipad #screen-online-board.active {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        grid-template-rows: auto auto;
+        align-content: center;
+        align-items: center;
+        column-gap: 1.875rem;
+        align-self: center;
+        width: calc(min(100vw - 2.5rem, 56.25rem) + 5.5rem);
+    }
+    html.ipad #screen-board .board-status, html.ipad #screen-online-board .board-status { grid-area: 1 / 1; margin: 0 0 1.125rem; align-self: end; }
+    html.ipad #screen-board .board-info, html.ipad #screen-online-board .board-info { grid-area: 2 / 1; align-self: start; }
+    html.ipad #team-selection-area, html.ipad #online-sheriff-area, html.ipad #online-waiting-area { grid-area: 1 / 2 / 3 / 3; }
+    html.ipad :is(#team-selection-area, #online-sheriff-area) h3 { margin-top: 0 !important; }
+    html.ipad :is(#team-selection-area, #online-sheriff-area) .acoes-fixas { position: static; }
+
+    /* Quem é você?: a figura e o nome à esquerda, as escolhas à direita. */
+    html.ipad #screen-online-profile.active {
+        display: grid;
+        grid-template-columns: 5fr 6fr;
+        align-content: center;
+        align-items: center;
+        gap: 1.375rem 2.75rem;
+        align-self: center;
+        width: calc(min(100vw - 2.5rem, 53.75rem) + 5.5rem);
+    }
+    html.ipad #screen-online-profile > :is(.titulo-tela, .setup-actions) { grid-column: 1 / -1; margin: 0; }
+    html.ipad #screen-online-profile .setup-actions { justify-self: center; width: min(100%, 34.5rem); }
+    html.ipad #screen-online-profile .editor { margin: 0; }
+    html.ipad .perfil-figura { --figura: 13.375rem; }
+
+    /* Os jogadores da sala em duas colunas, e no fim de jogo um time de cada lado. */
+    html.ipad #waiting-players-list { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+    html.ipad #screen-online-waiting .setup-actions { padding-top: 0.625rem; gap: 0.5rem; }
+    html.ipad .linha-sala .btn { min-height: 2.75rem; padding-top: 0.3125rem; padding-bottom: 0.3125rem; }
+    html.ipad .roles-reveal-final {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        grid-auto-flow: column;
+        align-content: start;
+        column-gap: 1.125rem;
+    }
+    html.ipad .roles-reveal-final h3.time-fora { margin-top: 0; }
+    html.ipad .roles-reveal-final .final-li { padding-left: 0.4375rem; padding-right: 0.75rem; gap: 0.5rem; }
+}
+
+/* ── Telas baixas (iPhone SE e o navegador do celular) ──
+   O tabuleiro com sete nomes cabe sem rolar, a sala mostra todo mundo em duas
+   colunas e o fim de jogo cabe inteiro. */
+@media (max-height: 700px) {
+    html:not(.ipad):not(.larga) .board-status { margin-top: 3.125rem; margin-bottom: 0.625rem; padding: 0.75rem 1rem 0.625rem; }
+    html:not(.ipad):not(.larga) .board-status .mission-track { margin-bottom: 1.375rem; }
+    html:not(.ipad):not(.larga) .reject-track { padding-top: 0.5rem; }
+    html:not(.ipad):not(.larga) .board-info h3 { margin-bottom: 0.25rem; }
+    html:not(.ipad):not(.larga) .board-info > p:not(.aviso-espera) { font-size: 0.95rem; line-height: 1.35; margin-bottom: 0; }
+    html:not(.ipad):not(.larga) :is(#team-selection-area, #online-sheriff-area) h3 { margin: 0.375rem 0 0 !important; font-size: 1rem; }
+    html:not(.ipad):not(.larga) .selectable-list { margin: 0.375rem 0; gap: 0.4375rem; }
+    html:not(.ipad):not(.larga) .selectable-item { min-height: 2.75rem; line-height: 2.75rem; }
+    html:not(.ipad):not(.larga) .selectable-item.has-avatar { line-height: 1.1; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    html:not(.ipad):not(.larga) .selectable-item.has-avatar .avatar-wrap { width: 2.125rem; height: 2.125rem; }
+    html:not(.ipad):not(.larga) .acoes-fixas { padding-top: 0.5rem; }
+
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 0.4375rem; }
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .jogador-sala { min-height: 2.875rem; padding: 0.25rem 0.75rem 0.25rem 0.375rem; font-size: 1.35rem; }
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .av { width: 2.125rem; height: 2.125rem; }
+
+    /* "Qui êtes-vous ?" numa linha só. */
+    html:not(.ipad):not(.larga) #screen-online-profile > .titulo-tela { font-size: 1.4rem; white-space: nowrap; }
+    html:not(.ipad):not(.larga) #screen-phone-summary > .tl-dica { font-size: 1rem; line-height: 1.35; }
+    html:not(.ipad):not(.larga) #phone-roles-grid { gap: 0.4375rem; margin: 0.5rem 0; }
+    html:not(.ipad):not(.larga) #phone-roles-grid li { min-height: 3rem; padding-top: 0.3125rem; padding-bottom: 0.3125rem; }
+    /* Rostos menores, para 10 jogadores caberem em duas linhas. */
+    html:not(.ipad):not(.larga) .mesa-rostos { gap: 0.4375rem 0.375rem; margin-top: 0.5rem; }
+    html:not(.ipad):not(.larga) .mesa-rostos li { width: 3.375rem; gap: 0.25rem; }
+    html:not(.ipad):not(.larga) .mesa-rostos .mr-cara { width: 2.25rem; height: 2.25rem; }
+    html:not(.ipad):not(.larga) .mesa-rostos .mr-nome { font-size: 0.8rem; }
+    html:not(.ipad):not(.larga) .equipe-rostos { gap: 0.5rem 0.625rem; margin-top: 0.625rem; }
+    html:not(.ipad):not(.larga) .equipe-rostos li { width: 4.625rem; gap: 0.5625rem; }
+    html:not(.ipad):not(.larga) .equipe-rostos .retrato { width: 3.625rem; }
+    html:not(.ipad):not(.larga) .equipe-rostos .sheriff-plaque { font-size: 0.92rem; }
+    html:not(.ipad):not(.larga) .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) li { width: 4.625rem; }
+    html:not(.ipad):not(.larga) .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) .retrato { width: 3.625rem; }
+    html:not(.ipad):not(.larga) .quem-votou { padding: 0.375rem 0; }
+    html:not(.ipad):not(.larga) .votos-lado li .mr-cara { width: 1.6875rem; height: 1.6875rem; }
+    html:not(.ipad):not(.larga) .tela-duelo .duelo-cara { --dc: 6.625rem; padding: 0.375rem 0; }
+    html:not(.ipad):not(.larga) .tela-duelo .so-armas { --dc: 5.75rem; }
+    html:not(.ipad):not(.larga) .td-baixo .scene-note { margin-top: 0.25rem; font-size: 0.95rem; line-height: 1.3; }
+    html:not(.ipad):not(.larga) .td-baixo > .card { margin-top: 0.5rem; padding: 0.75rem 0.875rem 0.625rem; }
+    html:not(.ipad):not(.larga) .td-baixo > .card p { margin: 0; font-size: 0.92rem; line-height: 1.3; }
+    html:not(.ipad):not(.larga) .td-baixo > .card h1 { margin: 0.125rem 0; font-size: 1.4rem; }
+    html:not(.ipad):not(.larga) .td-cima .scene-name.menor { font-size: 1.75rem; }
+
+    #screen-online-game-over > h1.display { font-size: 1.6rem !important; margin-bottom: 0.375rem; }
+    #screen-online-game-over .lore-text { font-size: 0.92rem; line-height: 1.3; margin-bottom: 0; }
+    #screen-online-game-over .list-group { gap: 0.25rem; margin: 0; }
+    #screen-online-game-over .reveal-li { min-height: 2.25rem; padding-top: 0.1875rem; padding-bottom: 0.1875rem; font-size: 1.15rem; }
+    #screen-online-game-over .reveal-li .avatar-wrap { width: 1.8125rem; height: 1.8125rem; }
+}

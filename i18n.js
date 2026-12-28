@@ -166,6 +166,15 @@ const I18N = {
         feedback_send: 'Enviar',
         feedback_failed: 'Não deu para abrir o Mail. Escreva para {email}.',
         feedback_subject: 'Feedback do Saloon',
+        stats_on: 'Estatísticas ligadas',
+        stats_off: 'Estatísticas desligadas',
+        stats_title: 'Ajudar a melhorar o Saloon?',
+        stats_text: 'O app pode enviar dados anônimos de cada partida, como país, horário, número de jogadores, expansões e duração. Nunca nomes. Dá para mudar no menu.',
+        stats_yes: 'Enviar',
+        stats_no: 'Não enviar',
+        privacy_policy: 'Política de privacidade',
+        rate_app: 'Avaliar o Saloon',
+        rate_help: 'Nos ajude avaliando o Saloon',
 
         // ---- Tutoriais ----
         // ---- Modo online (app e site) ----
@@ -205,11 +214,12 @@ const I18N = {
         leave_room_text_game: 'A partida fica esperando você. Para voltar, entre de novo com o mesmo nome e o código da sala.',
         fill_name: 'Preencha seu nome!',
         choose_mode: 'Como vão jogar?',
-        mode_offline: 'Pass and play',
-        mode_offline_sub: 'Um celular para todos',
+        mode_offline: 'Um só celular',
+        mode_offline_big: 'Um só aparelho',
         mode_online: 'Online',
         profile_title: 'Quem é você?',
         nickname_ph: 'Seu apelido...',
+        enter_room: 'Entrar na sala',
         continue_btn: 'Continuar',
         lobby_title: 'Lobby Online',
         join_existing: 'Entrar em sala existente',
@@ -247,8 +257,8 @@ const I18N = {
         invite_text: 'Vem jogar Saloon comigo! Sala {code}. Entre pelo app ou direto no site: {link}',
         invite_copied: 'Convite copiado! Cole no grupo dos amigos.',
         reconnecting: 'Sem conexão. Reconectando...',
-        avatar_prev: 'Avatar anterior',
-        avatar_next: 'Próximo avatar',
+        look_shuffle: 'Sortear personagem',
+        look_hat: 'Chapéu', look_hair: 'Cabelo', look_face: 'Rosto', look_outfit: 'Roupa', look_extra: 'Acessórios',
         expansions: 'Expansões',
         expansions_none: 'Nenhuma ligada',
         expansions_host_only: 'Só quem criou a sala escolhe as expansões.',
@@ -476,6 +486,15 @@ const I18N = {
         feedback_send: 'Send',
         feedback_failed: "Couldn't open Mail. Write to {email}.",
         feedback_subject: 'Saloon feedback',
+        stats_on: 'Stats on',
+        stats_off: 'Stats off',
+        stats_title: 'Help improve Saloon?',
+        stats_text: 'The app can send anonymous data about each game, such as country, time, number of players, expansions and length. Never names. You can change this in the menu.',
+        stats_yes: 'Send',
+        stats_no: 'Don\'t send',
+        privacy_policy: 'Privacy policy',
+        rate_app: 'Rate Saloon',
+        rate_help: 'Help us by rating Saloon',
 
         // ---- Modo online (app e site) ----
         no_connection: 'Can\'t reach the room. Check your internet and try again.',
@@ -515,10 +534,11 @@ const I18N = {
         fill_name: 'Enter your name!',
         choose_mode: 'How are you playing?',
         mode_offline: 'Pass and play',
-        mode_offline_sub: 'One phone for everyone',
+        mode_offline_big: 'Pass and play',
         mode_online: 'Online',
         profile_title: 'Who are you?',
         nickname_ph: 'Your nickname...',
+        enter_room: 'Join room',
         continue_btn: 'Continue',
         lobby_title: 'Online Lobby',
         join_existing: 'Join an existing room',
@@ -556,8 +576,8 @@ const I18N = {
         invite_text: 'Come play Saloon with me! Room {code}. Join in the app or right on the website: {link}',
         invite_copied: 'Invite copied! Paste it in your group chat.',
         reconnecting: 'No connection. Reconnecting...',
-        avatar_prev: 'Previous avatar',
-        avatar_next: 'Next avatar',
+        look_shuffle: 'Random character',
+        look_hat: 'Hat', look_hair: 'Hair', look_face: 'Face', look_outfit: 'Outfit', look_extra: 'Extras',
         expansions: 'Expansions',
         expansions_none: 'None on',
         expansions_host_only: 'Only the room host picks the expansions.',
@@ -785,6 +805,15 @@ const I18N = {
         feedback_send: 'Enviar',
         feedback_failed: 'No se pudo abrir Mail. Escribe a {email}.',
         feedback_subject: 'Comentarios sobre Saloon',
+        stats_on: 'Estadísticas activadas',
+        stats_off: 'Estadísticas desactivadas',
+        stats_title: '¿Ayudar a mejorar Saloon?',
+        stats_text: 'La app puede enviar datos anónimos de cada partida, como país, hora, número de jugadores, expansiones y duración. Nunca nombres. Puedes cambiarlo en el menú.',
+        stats_yes: 'Enviar',
+        stats_no: 'No enviar',
+        privacy_policy: 'Política de privacidad',
+        rate_app: 'Valorar Saloon',
+        rate_help: 'Ayúdanos valorando Saloon',
 
         // ---- Modo online (app e site) ----
         no_connection: 'No se pudo conectar con la sala. Revisa tu internet e inténtalo de nuevo.',
@@ -823,11 +852,12 @@ const I18N = {
         leave_room_text_game: 'La partida te esperará. Para volver, entra de nuevo con el mismo nombre y el código de la sala.',
         fill_name: '¡Escribe tu nombre!',
         choose_mode: '¿Cómo van a jugar?',
-        mode_offline: 'Pass and play',
-        mode_offline_sub: 'Un móvil para todos',
+        mode_offline: 'Un solo móvil',
+        mode_offline_big: 'Un solo dispositivo',
         mode_online: 'Online',
         profile_title: '¿Quién eres?',
         nickname_ph: 'Tu apodo...',
+        enter_room: 'Entrar en la sala',
         continue_btn: 'Continuar',
         lobby_title: 'Jugar online',
         join_existing: 'Entrar en una sala',
@@ -865,8 +895,8 @@ const I18N = {
         invite_text: '¡Ven a jugar Saloon conmigo! Sala {code}. Entra desde la app o directo en la web: {link}',
         invite_copied: '¡Invitación copiada! Pégala en el grupo de tus amigos.',
         reconnecting: 'Sin conexión. Reconectando...',
-        avatar_prev: 'Avatar anterior',
-        avatar_next: 'Siguiente avatar',
+        look_shuffle: 'Personaje al azar',
+        look_hat: 'Sombrero', look_hair: 'Pelo', look_face: 'Cara', look_outfit: 'Ropa', look_extra: 'Accesorios',
         expansions: 'Expansiones',
         expansions_none: 'Ninguna activada',
         expansions_host_only: 'Solo quien creó la sala elige las expansiones.',
@@ -1095,6 +1125,15 @@ const I18N = {
         feedback_send: 'Envoyer',
         feedback_failed: 'Impossible d\'ouvrir Mail. Écrivez à {email}.',
         feedback_subject: 'Avis sur Saloon',
+        stats_on: 'Statistiques activées',
+        stats_off: 'Statistiques désactivées',
+        stats_title: 'Aider à améliorer Saloon ?',
+        stats_text: 'L\'app peut envoyer des données anonymes sur chaque partie, comme le pays, l\'heure, le nombre de joueurs, les extensions et la durée. Jamais de noms. Vous pouvez changer d\'avis dans le menu.',
+        stats_yes: 'Envoyer',
+        stats_no: 'Ne pas envoyer',
+        privacy_policy: 'Politique de confidentialité',
+        rate_app: 'Noter Saloon',
+        rate_help: 'Aidez-nous en notant Saloon',
 
         // ---- Modo online (app e site) ----
         no_connection: 'Impossible de joindre le salon. Vérifiez votre connexion et réessayez.',
@@ -1133,11 +1172,12 @@ const I18N = {
         leave_room_text_game: 'La partie vous attendra. Pour revenir, rejoignez-la avec le même nom et le code du salon.',
         fill_name: 'Indiquez votre nom\u00a0!',
         choose_mode: 'Comment allez-vous jouer\u00a0?',
-        mode_offline: 'Pass and play',
-        mode_offline_sub: 'Un téléphone pour tous',
+        mode_offline: 'Un seul téléphone',
+        mode_offline_big: 'Un seul appareil',
         mode_online: 'Online',
         profile_title: 'Qui êtes-vous\u00a0?',
         nickname_ph: 'Votre pseudo...',
+        enter_room: 'Rejoindre la salle',
         continue_btn: 'Continuer',
         lobby_title: 'Jouer en ligne',
         join_existing: 'Rejoindre un salon',
@@ -1175,8 +1215,8 @@ const I18N = {
         invite_text: 'Viens jouer à Saloon avec moi\u00a0! Salon {code}. Rejoins la partie dans l\'app ou directement sur le site\u00a0: {link}',
         invite_copied: 'Invitation copiée\u00a0! Collez-la dans le groupe de vos amis.',
         reconnecting: 'Pas de connexion. Reconnexion...',
-        avatar_prev: 'Avatar précédent',
-        avatar_next: 'Avatar suivant',
+        look_shuffle: 'Personnage au hasard',
+        look_hat: 'Chapeau', look_hair: 'Cheveux', look_face: 'Visage', look_outfit: 'Tenue', look_extra: 'Accessoires',
         expansions: 'Extensions',
         expansions_none: 'Aucune activée',
         expansions_host_only: 'Seul l\'hôte du salon choisit les extensions.',
@@ -1404,6 +1444,15 @@ const I18N = {
         feedback_send: 'Senden',
         feedback_failed: 'Mail ließ sich nicht öffnen. Schreib an {email}.',
         feedback_subject: 'Feedback zu Saloon',
+        stats_on: 'Statistik an',
+        stats_off: 'Statistik aus',
+        stats_title: 'Hilfst du, Saloon zu verbessern?',
+        stats_text: 'Die App kann anonyme Daten zu jeder Partie senden, etwa Land, Uhrzeit, Spielerzahl, Erweiterungen und Dauer. Niemals Namen. Du kannst das im Menü ändern.',
+        stats_yes: 'Senden',
+        stats_no: 'Nicht senden',
+        privacy_policy: 'Datenschutzerklärung',
+        rate_app: 'Saloon bewerten',
+        rate_help: 'Hilf uns mit deiner Bewertung',
 
         // ---- Modo online (app e site) ----
         no_connection: 'Keine Verbindung zum Raum. Prüf deine Internetverbindung und versuch es noch mal.',
@@ -1442,11 +1491,12 @@ const I18N = {
         leave_room_text_game: 'Das Spiel wartet auf dich. Um zurückzukommen, tritt mit demselben Namen und dem Raumcode wieder bei.',
         fill_name: 'Gib deinen Namen ein!',
         choose_mode: 'Wie wollt ihr spielen?',
-        mode_offline: 'Pass and play',
-        mode_offline_sub: 'Ein Handy für alle',
+        mode_offline: 'Nur ein Handy',
+        mode_offline_big: 'Nur ein Gerät',
         mode_online: 'Online',
         profile_title: 'Wer bist du?',
         nickname_ph: 'Dein Spitzname...',
+        enter_room: 'Raum beitreten',
         continue_btn: 'Weiter',
         lobby_title: 'Online spielen',
         join_existing: 'Einem Raum beitreten',
@@ -1484,8 +1534,8 @@ const I18N = {
         invite_text: 'Spiel Saloon mit mir! Raum {code}. Mach mit in der App oder direkt auf der Website: {link}',
         invite_copied: 'Einladung kopiert! Füg sie in eure Gruppe ein.',
         reconnecting: 'Keine Verbindung. Verbinde neu...',
-        avatar_prev: 'Vorheriger Avatar',
-        avatar_next: 'Nächster Avatar',
+        look_shuffle: 'Zufällige Figur',
+        look_hat: 'Hut', look_hair: 'Haare', look_face: 'Gesicht', look_outfit: 'Outfit', look_extra: 'Extras',
         expansions: 'Erweiterungen',
         expansions_none: 'Keine aktiv',
         expansions_host_only: 'Nur wer den Raum erstellt hat, wählt die Erweiterungen.',
@@ -1588,6 +1638,28 @@ const BANDEIRAS = {
 function bandeiraSVG(cod) {
     return `<span class="bandeira"><svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${BANDEIRAS[cod] || ''}</svg></span>`;
 }
+
+// ── No iPad ─────────────────────────────────
+// O app põe a classe "ipad" no <html> antes de a página carregar. Ali quem
+// passa de mão em mão é o iPad, não "o celular"; e no online a mesa mistura
+// iPad com celular, então cada um joga "no seu aparelho".
+const NO_IPAD = document.documentElement.classList.contains('ipad');
+const PALAVRAS_DO_IPAD = {
+    pt: [['no seu celular', 'no seu aparelho'], ['celular', 'iPad']],
+    en: [['their own phone', 'their own device'], ['phone', 'iPad']],
+    es: [['su móvil', 'su dispositivo'], ['móvil', 'iPad']],
+    fr: [['son téléphone', 'son appareil'], ['le téléphone', "l'iPad"], ['téléphone', 'iPad']],
+    de: [['am eigenen Handy', 'am eigenen Gerät'], ['Handy', 'iPad']]
+};
+function falaDoIPad(textos, trocas) {
+    for (const k in textos) {
+        if (typeof textos[k] === 'object') falaDoIPad(textos[k], trocas);
+        else if (typeof textos[k] === 'string') {
+            trocas.forEach(([de, para]) => { textos[k] = textos[k].replace(new RegExp('\\b' + de + '\\b', 'g'), para); });
+        }
+    }
+}
+if (NO_IPAD) for (const lang in PALAVRAS_DO_IPAD) falaDoIPad(I18N[lang], PALAVRAS_DO_IPAD[lang]);
 
 // ── Estado do idioma ─────────────────────────
 // Na primeira abertura vale o idioma do aparelho, se for um dos cinco;

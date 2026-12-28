@@ -74,13 +74,14 @@ function updateTension(screenId) {
 // segura o celular: a carta é vista no mesmo fundo pela Lei e pela Fora da Lei.
 //   cidade → a cidade ao pôr do sol (menus, salas)
 //   hora   → a cidade com o céu da missão (tabuleiro e votação)
-//   noite  → a cidade mais escura (tudo que é secreto: carta, fichas, duelo)
+//   noite  → a cidade mais escura (tudo que é secreto: carta, fichas) e o
+//            duelo inteiro, que é na rua do começo ao fim
 //   salao  → o salão por dentro (resultados)
 //   fila   → as silhuetas contra o sol ("passe o celular")
 //   fim    → a cidade; em azul se a Lei vence, em vermelho se a Fora da Lei
 //            vence (ver CSS)
 const CENARIOS = {
-    'screen-splash': 'cidade', 'screen-mode-select': 'cidade', 'screen-setup-players': 'cidade',
+    'screen-mode-select': 'inicio', 'screen-setup-players': 'cidade',
     'screen-setup-advanced': 'cidade', 'screen-tutorial': 'cidade', 'screen-online-profile': 'cidade',
     'screen-online-lobby': 'cidade', 'screen-online-waiting': 'cidade',
     'screen-board': 'hora', 'screen-voting': 'hora', 'screen-duel-choose': 'hora',
@@ -88,10 +89,12 @@ const CENARIOS = {
     'screen-online-duel-choose': 'hora',
     'screen-duel-action': 'noite', 'screen-duel-suspense': 'noite', 'screen-boss-assassination': 'noite',
     'screen-online-reveal-wait': 'noite', 'screen-online-mission': 'noite', 'screen-online-duel-action': 'noite',
-    'screen-online-boss-assassination': 'noite',
-    'screen-mission-result': 'salao', 'screen-duel-result': 'salao', 'screen-duel-reveal': 'salao',
-    'screen-online-mission-result': 'salao', 'screen-online-duel-result': 'salao',
+    'screen-online-boss-assassination': 'noite', 'screen-phone-watch': 'noite',
+    'screen-mission-result': 'salao', 'screen-duel-result': 'noite', 'screen-duel-reveal': 'noite',
+    'screen-online-mission-result': 'salao', 'screen-online-duel-result': 'noite',
     'screen-pass-device': 'fila', 'screen-mesa': 'fila',
+    // o telão escolhe a cena de cada fase em montaTelao (screen.js)
+    'screen-screen-lobby': 'cidade', 'screen-screen-board': 'hora', 'screen-phone-summary': 'cidade',
     'screen-game-over': 'fim', 'screen-online-game-over': 'fim'
 };
 function cenaDaTela(screenId) { return CENARIOS[screenId] || 'cidade'; }
@@ -250,9 +253,10 @@ function ajustaCarta(faceEl) {
     const conteudoReal = faceEl.querySelector('.face-content');
     conteudoReal.style.removeProperty('--esc');
     const mesa = document.querySelector('#screen-mesa .act-table');
-    // .card3d.big { width: 80% }; na tela deitada ela tem tamanho próprio (web.css).
+    // .card3d.big { width: 80% }; no iPad (style.css) e na tela deitada do site
+    // (web.css) ela tem um tamanho próprio.
     const deitada = document.documentElement.classList.contains('larga');
-    const largura = !mesa ? 0 : deitada ? document.getElementById('reveal-card').offsetWidth : mesa.clientWidth * 0.8;
+    const largura = !mesa ? 0 : (deitada || NO_IPAD) ? document.getElementById('reveal-card').offsetWidth : mesa.clientWidth * 0.8;
     if (!largura) return;
     const chave = largura + '|' + faceEl.className + '|' + faceEl.innerHTML;
     let esc = _escCarta.get(chave);
@@ -299,8 +303,13 @@ function runRevealScene(roleData, targetName, onDone, opts = {}) {
     const card  = document.getElementById('reveal-card');
     const inner = document.getElementById('reveal-card-inner');
 
-    card.classList.remove('big');
+    card.classList.remove('big', 'dada');
     inner.classList.remove('flipped');
+    if (opts.direto && !REDUCED_MOTION) {
+        void card.offsetWidth;
+        card.classList.add('dada');
+        AudioManager.playSFX('card', 0.05);
+    }
 
     // Montar e medir a carta pesa no celular (travava a entrada da cena).
     // Ela só aparece quando a câmera desce até a mesa, então é montada
@@ -323,7 +332,7 @@ function runRevealScene(roleData, targetName, onDone, opts = {}) {
         prepara();
         const bFlip = mesaTrocaBotao('btn-flip-card');
         bFlip.innerText = t('reveal_card');
-        mesaMostrar('btn-flip-card');
+        setTimeout(() => mesaMostrar('btn-flip-card'), opts.direto ? mesaEspera(550) : 0);
 
         bFlip.onclick = () => {
             AudioManager.playSFX('card');
@@ -588,6 +597,7 @@ function playMissionResult(opts) {
             document.body.classList.add('bg-winner-outlaw');
         }
         loreEl.classList.add('on');
+        if (opts.aoVeredito) opts.aoVeredito();
     }, t);
 
     later(() => {

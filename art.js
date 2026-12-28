@@ -133,6 +133,8 @@ const SUIT_LETTER = { LAW: 'L', DELEGADO: 'D', ESCRIVAO: 'E', OUTLAW: 'F', BOSS:
 // ficha aparece várias vezes na tela. O relevo (a lateral da ficha) continua
 // no CSS: uma sombra sólida deslocada para baixo, com a espessura que cada
 // tela define em --chip-depth.
+// O desenho vai dentro de uma caixa (.chip-art), que é quem tem a sombra: na
+// própria <svg>, o WebKit do app cortava o relevo e o anel da missão da vez.
 
 const CHIP_ART = {
     lei:     { miolo: '#3F78B5', listra: '#FFF1D8', icone: 'estrela' },  // estrela de xerife, azul
@@ -179,8 +181,6 @@ function _fichaSVG(tipo) {
     }
     const meio = icone === 'estrela' ? _fichaEstrela(listra, miolo)
                : icone === 'caveira' ? _fichaCaveira(listra, miolo) : '';
-    // O desenho vai dentro de uma caixa (.chip-art), que é quem tem a sombra: na
-    // própria <svg>, o Safari cortava o relevo e o anel da missão da vez.
     return (_fichaPronta[tipo] = `<span class="chip-art ${tipo}"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
         + `<circle cx="50" cy="50" r="50" fill="${miolo}"/>`
         + `<g fill="${listra}">${listras}</g>`
@@ -238,6 +238,34 @@ function _revolverDesenho(corpo, detalhe) {
 function revolverSVG(corpo = '#E8B86A', detalhe = '#2A0B06') {
     return `<svg class="revolver" viewBox="4 4 42 40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
         + _revolverDesenho(corpo, detalhe) + `</svg>`;
+}
+
+// O revólver na mão de quem duela: com contorno, porque passa na frente do
+// retrato, e com o clarão e a fumaça que só aparecem no tiro (style.css).
+const CLARAO_DO_TIRO = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="#2A0B06" d="M47.0 1.0L17.6 7.3L25.7 28.0L6.5 15.7L-2.5 47.9L-7.7 18.5L-26.6 22.7L-16.6 6.9L-45.0 -1.9L-17.6 -7.3L-26.7 -31.1L-6.9 -16.6L-4.0 -46.8L7.7 -18.5L25.3 -25.6L15.7 -6.5z"/><path fill="#FF7A1F" d="M37.5 3.0L14.0 5.8L20.9 22.1L5.2 12.6L-2.8 38.3L-6.1 14.8L-18.4 21.1L-13.3 5.5L-36.0 0.2L-14.0 -5.8L-24.2 -22.1L-5.5 -13.3L0.3 -37.6L6.1 -14.8L20.6 -20.1L12.6 -5.2z"/><path fill="#FFF1D8" d="M23.4 -2.1L8.8 3.6L14.1 12.7L3.3 7.9L1.0 24.0L-3.8 9.2L-13.3 11.4L-8.3 3.4L-22.5 -1.1L-8.8 -3.6L-15.4 -13.6L-3.4 -8.3L1.3 -23.5L3.8 -9.2L11.9 -13.5L7.9 -3.3z"/></svg>`;
+const NUVEM_DO_TIRO = `<svg viewBox="-64 -48 128 88" aria-hidden="true"><g fill="#2A0B06"><circle cx="-41" cy="10" r="20"/><circle cx="-24" cy="-6" r="25"/><circle cx="0" cy="-17" r="29"/><circle cx="25" cy="-8" r="25"/><circle cx="43" cy="9" r="19"/><circle cx="18" cy="13" r="23"/><circle cx="-10" cy="15" r="25"/></g><g fill="#D79A5E"><circle cx="-41" cy="10" r="17"/><circle cx="-24" cy="-6" r="22"/><circle cx="0" cy="-17" r="26"/><circle cx="25" cy="-8" r="22"/><circle cx="43" cy="9" r="16"/><circle cx="18" cy="13" r="20"/><circle cx="-10" cy="15" r="22"/></g><g fill="#F6DDB4"><circle cx="2" cy="4" r="17"/><circle cx="-43" cy="6.5" r="12.5"/><circle cx="-26" cy="-9.5" r="17.5"/><circle cx="-2" cy="-20.5" r="21.5"/><circle cx="23" cy="-11.5" r="17.5"/><circle cx="41" cy="5.5" r="11.5"/><circle cx="16" cy="9.5" r="15.5"/><circle cx="-12" cy="11.5" r="17.5"/></g></svg>`;
+const FUMO_DO_TIRO = `<svg viewBox="-16 -64 34 66" aria-hidden="true"><g fill="none" stroke="#F6DDB4" stroke-linecap="round"><path stroke-width="5" d="M0 0C9-11-8-20 1-33"/><path stroke-width="3.6" d="M1-33C6-41-3-48 4-59"/><path stroke-width="3" d="M7-8C14-17 6-24 12-35"/></g></svg>`;
+function armaDoDuelo() {
+    // Em silhueta, como os personagens: o contorno claro é o que a desenha.
+    const corpo = _revolverDesenho('#2A0B06', '#E8501F');
+    const contorno = _revolverDesenho('#FFD9A0', '#FFD9A0').replace('<g fill="#FFD9A0">', '<g fill="#FFD9A0" stroke="#FFD9A0" stroke-width="2.6" stroke-linejoin="round">')
+        .replace('stroke-width="1.7"', 'stroke-width="4"').replace('stroke-width="1.5"', 'stroke-width="2.6"');
+    return `<span class="dc-arma" aria-hidden="true"><span class="dc-gira">`
+        + `<svg viewBox="2 2 46 42" xmlns="http://www.w3.org/2000/svg">${contorno}${corpo}</svg>`
+        + `<span class="dc-clarao">${CLARAO_DO_TIRO}</span><span class="dc-fumo">${FUMO_DO_TIRO}</span></span></span>`;
+}
+
+// Os dois do duelo, frente a frente. `cara` devolve o retrato de cada um (no
+// jogo de um celular só não há retrato: ficam as armas e os nomes). `fim` é o
+// desfecho: 'atiraram', 'baixaram' ou 'traicao' (sem dizer quem atirou).
+const FIM_DO_DUELO = { ambos_atiraram: 'atiraram', ambos_abaixaram: 'baixaram', traicao: 'traicao' };
+const _ladoDoDuelo = (nome, classe, cara, comNome = true) =>
+    `<div class="dc-lado ${classe}"><span class="dc-corpo">${cara ? `<span class="retrato">${cara(nome)}</span>` : ''}${armaDoDuelo()}</span>${comNome ? `<span class="sheriff-plaque">${escapaHtml(nome)}</span>` : ''}</div>`;
+// Quem tem o revólver, sozinho, enquanto escolhe o alvo.
+const donoDoRevolver = (nome, cara, comNome) => `<div class="duelo-cara so-um">${_ladoDoDuelo(nome, '', cara, comNome)}</div>`;
+function frenteAFrente(nome1, nome2, cara, fim = '') {
+    return `<div class="duelo-cara ${fim ? 'fim ' + fim : ''} ${cara ? '' : 'so-armas'}">${_ladoDoDuelo(nome1, '', cara)}<span class="dc-x">×</span>${_ladoDoDuelo(nome2, 'vira', cara)}`
+        + `<span class="dc-meio" aria-hidden="true"><span class="dc-clarao">${CLARAO_DO_TIRO}</span><span class="dc-nuvem">${NUVEM_DO_TIRO}</span></span></div>`;
 }
 
 // Desenha cada [data-arte="revolver"] da página (a mira do Chefe).

@@ -62,6 +62,10 @@ const Estatisticas = {
         document.getElementById('menu-estatisticas-btn').onclick = () => abreJanela('janela-estatisticas');
         document.getElementById('estatisticas-sim').onclick = () => this.responde(true);
         document.getElementById('estatisticas-nao').onclick = () => this.responde(false);
+        // A política está em português, com a versão em inglês na mesma página.
+        document.getElementById('estatisticas-politica').onclick = (ev) => {
+            ev.currentTarget.href = ev.currentTarget.href.split('#')[0] + (LANG === 'pt' ? '' : '#en');
+        };
 
         // Primeira abertura: pergunta quando a escolha de modo já está na tela.
         // Tocar fora da caixa não é resposta: pergunta de novo na próxima vez.

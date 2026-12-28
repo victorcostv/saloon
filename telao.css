@@ -1,0 +1,419 @@
+/* ════════════════════════════════════════════
+   SALOON — Modo Party: o telão e o celular fora da vez
+   ════════════════════════════════════════════
+   As peças (o papel, a trilha, o relógio, as fichas, os nomes) são as do
+   style.css. Aqui fica o que muda por serem vistas de longe, com o aparelho
+   no meio da mesa: tudo maior, o palco no meio da tela e a trilha no pé.
+   Em rem: 16px para uns 860 de altura em pé e 700 deitado. Quem acerta isso é
+   o app no iPad (saloonTela) e, no site, o ajustaTela. */
+
+body.is-screen { --coluna: 100vw; }
+
+/* Deitado, a cidade e o salão de ponta a ponta. */
+@media (orientation: landscape) {
+    html body.is-screen:is([data-cena="cidade"], [data-cena="hora"], [data-cena="noite"], [data-cena="fim"]) #cenario { background-image: url('images/cenarios/cidade-larga.jpg'); background-position: 50% 100%; }
+    html body.is-screen[data-cena="salao"] #cenario { background-image: url('images/cenarios/salao-larga.jpg'); background-position: 50% 60%; }
+    html body.is-screen.bg-winner-law[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade-larga-lei.jpg'); }
+    html body.is-screen.bg-winner-outlaw[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade-larga-fora.jpg'); }
+}
+/* No telão o texto fica no meio da tela, em cima do sol: a cidade escurece um
+   pouco por inteiro, e não só no topo e no pé. */
+body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
+    background: linear-gradient(180deg, rgba(74, 14, 4, 0.6) 0%, rgba(150, 34, 0, 0.34) 30%, rgba(136, 28, 2, 0.38) 60%, rgba(42, 11, 6, 0.82) 100%);
+}
+
+/* ── Textos soltos sobre a cena ── */
+.telao :is(.titulo-tela, .neon-text, .eyebrow, .aviso-espera) { margin: 0; }
+.tl-titulo { font-size: clamp(1.8rem, calc((100vw - 3rem) / (var(--l, 1) * 0.74)), var(--maior, 2.5rem)); line-height: 1.1; }
+.tl-titulo.menor { font-size: 2.1rem; line-height: 1.2; max-width: 36rem; }
+.tl-manchete { font-size: 3.1rem; line-height: 1.05; text-wrap: balance; }
+.telao .neon-text.tl-manchete { font-size: min(var(--manchete, 3.1rem), calc((100vw - 3rem) / (var(--l, 1) * 0.8))); margin-bottom: 0.5rem; }
+.tl-frase, .tl-dica {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1.35rem;
+    line-height: 1.35;
+    text-align: center;
+    text-transform: none;
+    letter-spacing: normal;
+    text-wrap: balance;
+    max-width: 38rem;
+    color: var(--creme);
+    text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.75), 0 0 0.875rem rgba(42, 11, 6, 0.55);
+}
+.telao .eyebrow { font-size: 1.2rem; }
+.telao .aviso-espera { font-size: 1.2rem; padding: 0.625rem 1.5rem; max-width: 40rem; text-wrap: balance; }
+.tl-conta {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.7rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--creme);
+    text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.75), 0 0 0.875rem rgba(42, 11, 6, 0.55);
+}
+
+/* ════════════════════════════════════════════
+   A ENTRADA DA SALA
+   ════════════════════════════════════════════ */
+#screen-screen-lobby { --qr: 17rem; }
+#screen-screen-lobby.active {
+    display: grid;
+    grid-template:
+        "qr      chamada" 1fr
+        "qr      senha"   auto
+        "gente   gente"   auto
+        "exp     exp"     auto
+        "botoes  botoes"  auto / var(--qr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto auto;
+    gap: 1rem 1.5rem;
+}
+.tl-chamada { grid-area: chamada; align-self: end; padding-top: 2.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.tl-chamada .tl-titulo { font-size: min(2rem, calc((100vw - 4rem - var(--qr)) / 9.6)); }
+.tl-chamada .tl-frase { font-size: 1.2rem; }
+.tl-qr { grid-area: qr; align-self: start; padding: 1.25rem 1.25rem 0.625rem; }
+#screen-qrcode { aspect-ratio: 1; }
+#screen-qrcode svg { display: block; width: 100%; height: 100%; fill: var(--silhueta); }
+.tl-qr-dica {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--rotulo);
+}
+.tl-senha { grid-area: senha; align-self: start; text-align: center; min-width: 0; }
+.tl-senha .codigo-sala { font-size: min(3.4rem, calc((100vw - 4rem - var(--qr)) / 5.2)); line-height: 1.15; letter-spacing: 0.25rem; margin-right: -0.25rem; white-space: nowrap; }
+
+#screen-lobby-players { grid-area: gente; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0.5rem 0.625rem; margin: 0; }
+.telao .jogador-sala { justify-content: flex-start; gap: 0.75rem; padding: 0.375rem 1.125rem 0.375rem 0.5rem; font-size: 1.7rem; }
+/* As vagas que faltam para dar jogo. */
+.list-group li.tl-vaga { min-height: 3.45rem; background: rgba(42, 11, 6, 0.22); box-shadow: none; border: 0.125rem dashed rgba(255, 241, 216, 0.5); }
+
+.tl-expansoes { grid-area: exp; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
+.tl-exp {
+    display: grid;
+    grid-template: "arte nome" 1fr "arte estado" 1fr / 3rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-radius: 1.25rem;
+    text-align: left;
+    cursor: pointer;
+    color: var(--silhueta);
+    background: var(--creme);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3);
+    transition: transform 0.1s, box-shadow 0.15s;
+}
+.tl-exp:active { transform: scale(0.98); }
+.tl-exp .rule-icon { grid-area: arte; align-self: center; width: 3rem; height: 3rem; }
+.tl-exp-nome { grid-area: nome; align-self: end; font-family: var(--font-display); font-weight: 700; font-size: clamp(0.9rem, calc(5.75rem / (var(--l, 1) * 0.56)), 1.2rem); line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; }
+.tl-exp-estado { grid-area: estado; font-family: var(--font-body); font-weight: 700; font-size: 0.9rem; line-height: 1.2; color: var(--tinta); text-transform: none; letter-spacing: normal; }
+.tl-exp.ligada { background: #FFD79A; box-shadow: inset 0 0 0 0.125rem var(--sol), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3); }
+.tl-exp.ligada .tl-exp-estado { color: var(--silhueta); }
+.tl-exp.falta > * { opacity: 0.55; }
+.tl-exp.shake-req { animation: shakeReq 0.5s ease; }
+
+.tl-botoes { grid-area: botoes; display: flex; gap: 0.75rem; }
+.tl-botoes .btn { min-height: 3.75rem; font-size: 1.25rem; }
+.tl-botoes .btn-primary { flex: 1; }
+
+/* ════════════════════════════════════════════
+   A PARTIDA — a moldura: topo, palco e trilha
+   ════════════════════════════════════════════ */
+/* A tela rola, então corta o que passa da borda: a folga em cima guarda o
+   relógio, que cresce e solta um anel nos últimos 10 segundos. */
+#screen-screen-board { margin-top: -1.75rem; padding-top: 1.75rem; }
+#screen-board-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tl-topo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 3.5rem; }
+.tl-codigo {
+    justify-self: start;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--creme);
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.8);
+}
+.tl-codigo b { font-size: 1.25rem; font-weight: 700; }
+#screen-relogio .phone-mini-timer { margin: 0; gap: 0.625rem; padding: 0.125rem 1.5rem 0.125rem 1.125rem; font-size: 2.4rem; line-height: 1.35; }
+#screen-relogio .phone-mini-timer svg { width: 2rem; height: 2rem; }
+
+/* Cada fase refaz o palco: ele entra subindo de leve, e o resto fica parado. */
+.tl-palco {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.5rem 0 1.25rem;
+    text-align: center;
+    animation: tlEntra 0.45s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+@keyframes tlEntra { from { opacity: 0; transform: translateY(1.25rem) scale(0.98); } }
+
+/* A trilha das missões e as rejeições, no pé da mesa. */
+.tl-trilha { --ficha: min(5.5rem, calc((100vw - 10rem) / 5)); width: 100%; margin: 0 0 0.5rem; padding: 1.25rem 1.5rem 1rem; }
+.tl-trilha .mission-track { gap: 1.125rem; margin-bottom: 2.25rem; padding: 0; }
+.tl-trilha .mission-bubble { width: var(--ficha); height: var(--ficha); container-type: inline-size; }
+.tl-trilha .mission-bubble .chip-num { font-size: 42cqw; }
+.tl-trilha .miss-sub { bottom: -1.6rem; font-size: 1rem; }
+.tl-trilha .mission-track:not(:has(.miss-sub)) { margin-bottom: 1.25rem; }
+.tl-trilha .reject-track { animation: none; }
+.tl-trilha .reject-track p { font-size: 1.15rem; }
+.tl-trilha .reject-track b { font-size: 1.35rem; color: var(--silhueta); }
+.tl-trilha .reject-track b.tem { color: var(--fora-tinta); }
+.tl-trilha .reject-dots { gap: 0.5rem; }
+.tl-trilha .reject-dot { width: 2rem; height: 2rem; }
+
+/* ── Os rostos da mesa ── */
+.tl-gente { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.875rem 0.75rem; }
+.tl-gente.pequena { --rosto: 3.5rem; --nome: 1.05rem; gap: 0.625rem; max-width: calc(var(--linha) * (var(--rosto) + 2rem)); }
+.tl-gente.media { --rosto: 4rem; --nome: 1.1rem; gap: 0.625rem 0.5rem; }
+.tl-gente.grande { --rosto: min(6.25rem, calc((100vw - 2.5rem) / var(--n) - 2.125rem)); --nome: 1.4rem; margin: 0.25rem 0; }
+.tl-gente.enorme, .tl-pessoa.enorme { --rosto: 8rem; --nome: 1.8rem; }
+.tl-gente.enorme { max-width: calc(var(--linha) * (var(--rosto) + 3.75rem)); margin-top: 0.5rem; }
+.tl-pessoa { width: calc(var(--rosto) + 1.375rem); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; min-width: 0; }
+.tl-pessoa.enorme, .enorme .tl-pessoa { width: calc(var(--rosto) + 3rem); }
+.tl-av { position: relative; width: var(--rosto); height: var(--rosto); }
+.tl-av img {
+    display: block;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 0.1875rem var(--creme), 0 0 0 0.3125rem var(--silhueta), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.4);
+    transition: filter 0.3s;
+}
+.tl-pessoa > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(0.85rem, calc((var(--rosto) + 1.375rem) / (var(--l, 1) * 0.56)), var(--nome));
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--creme);
+    text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.85), 0 0 0.75rem rgba(42, 11, 6, 0.6);
+    transition: opacity 0.3s;
+}
+.papel .tl-pessoa > span { color: var(--silhueta); text-shadow: none; }
+.papel .tl-av img { box-shadow: 0 0 0 0.125rem var(--silhueta); }
+
+/* Quem ainda deve a jogada fica apagado; quem já fez ganha o ✓. */
+.tl-espera .tl-pessoa:not(.feito) .tl-av img { filter: grayscale(0.7) brightness(0.6); }
+.tl-espera .tl-pessoa:not(.feito) > span { opacity: 0.7; }
+.tl-espera .tl-pessoa.feito .tl-av::after {
+    content: '';
+    position: absolute;
+    right: -0.25rem; bottom: -0.25rem;
+    width: 36%; height: 36%;
+    min-width: 1.5rem; min-height: 1.5rem;
+    border-radius: 50%;
+    background: var(--silhueta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF1D8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 62% no-repeat;
+    box-shadow: 0 0 0 0.125rem var(--creme);
+    animation: tlFeito 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes tlFeito { from { transform: scale(0); } }
+
+/* ── O xerife da rodada ── o nome em Ultra, como na vez de cada um. */
+.tl-xerife { --rosto: 11rem; width: auto; max-width: 100%; gap: 0.875rem; }
+.tl-xerife .tl-av img { box-shadow: 0 0 0 0.25rem var(--creme), 0 0 0 0.5rem var(--latao), 0 0 0 0.6875rem var(--silhueta), 0 0.75rem 2rem rgba(42, 11, 6, 0.45); }
+.tl-xerife > span {
+    overflow: visible;
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    font-size: min(4rem, calc((100vw - 4rem) / (var(--l, 6) * 0.92 + 0.2)));
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    -webkit-text-stroke: 0.08em var(--silhueta);
+    paint-order: stroke fill;
+    text-shadow: 0 0.06em 0 var(--silhueta);
+}
+
+/* ── Dois lados: a Lei e a Fora da Lei, quem aprovou e quem rejeitou ── */
+.tl-lados { display: flex; justify-content: center; gap: 1rem; width: 100%; max-width: 54rem; }
+.tl-lado { flex: 1 1 0; min-width: 13rem; padding: 1rem 1.125rem 1.25rem; }
+.tl-lado h3 { margin: 0 0 0.875rem; font-size: 1.6rem; line-height: 1.2; }
+.tl-lado.lei h3 { color: var(--lei-tinta); }
+.tl-lado.fora h3 { color: var(--fora-tinta); }
+.tl-ninguem { font-size: 1.6rem; color: var(--tinta); }
+.tl-papel {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.3125rem 0.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.45rem;
+    line-height: 1.15;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.tl-papel b { min-width: 2rem; text-align: right; }
+.tl-naipe { width: 2.5rem; height: 2.5rem; flex-shrink: 0; }
+.tl-naipe svg { display: block; width: 100%; height: 100%; }
+
+/* ── Resultado da missão ── as fichas numa linha só, bem maiores. */
+.tl-resultado { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+.tl-resultado .result-chip-row { flex-direction: row; justify-content: center; gap: 1.125rem; min-height: 6.5rem; }
+.tl-resultado .rc-linha { display: contents; }
+.tl-resultado .result-chip { width: 6.25rem; --chip-depth: 0.3125rem; }
+.tl-resultado .sabotage-board { margin: 0.5rem 0 0; gap: 0.875rem; padding: 0.625rem 1rem 0.625rem 1.75rem; }
+.tl-resultado .sb-label { font-size: 1.8rem; }
+.tl-resultado .sb-num { min-width: 3.75rem; height: 3.75rem; font-size: 1.5rem; }
+#screen-mr-outcome { min-height: 3.4rem; margin: 0.25rem 0 0; font-size: min(2.6rem, calc((100vw - 3rem) / 14)); line-height: 1.1; opacity: 0; }
+#screen-mr-outcome:not(:empty) { opacity: 1; }
+#screen-mr-outcome-lore { min-height: 1.9rem; font-size: 1.35rem; opacity: 0; transition: opacity 0.5s ease 0.15s; }
+#screen-mr-outcome-lore.on { opacity: 1; }
+
+/* ── Duelo e a última bala ── */
+.tl-duelo-topo { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.35rem; min-height: 6.5rem; }
+.tl-duelo { margin-top: 0.75rem; }
+.tl-duelo .duelo-cara { --dc: min(12.5rem, 29vh); gap: 3.5rem; }
+.tl-duelo .sheriff-plaque { margin-top: 1.1rem; font-size: 1.8rem; }
+.tl-duelo .dc-x { font-size: 3.4rem; margin-bottom: 7.5rem; }
+.depois-do-tiro { animation: chegaDepois 0.45s ease-out 0.95s both; }
+.tl-chefe { width: 11rem; height: 11rem; animation: tlPulsa 1.6s ease-in-out infinite; filter: drop-shadow(0 0.5rem 1rem rgba(20, 6, 4, 0.55)); }
+.tl-chefe svg { display: block; width: 100%; height: 100%; }
+@keyframes tlPulsa { 50% { transform: scale(1.08); } }
+
+/* ── Fim de jogo ── um time de cada lado. */
+.tl-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; width: 100%; max-width: 56rem; margin: 0.5rem 0; }
+.tl-time h3 { margin: 0 0 0.625rem; font-size: 1.6rem; line-height: 1.2; paint-order: stroke fill; text-shadow: none; }
+.tl-time .list-group { margin: 0; gap: 0.5rem; }
+.tl-time .jogador-sala { min-height: 3.375rem; padding: 0.25rem 0.625rem 0.25rem 0.5rem; gap: 0.625rem; font-size: 1.5rem; text-align: left; }
+.tl-time .tl-naipe { width: 2rem; height: 2rem; }
+.tl-time.lei h3 { -webkit-text-stroke: 0.14em var(--lei-tinta); }
+.tl-time.fora h3 { -webkit-text-stroke: 0.14em var(--fora-tinta); }
+.tl-time.lei li { --anel: var(--lei); --anel-w: 0.125rem; color: var(--lei-tinta); }
+.tl-time.fora li { --anel: var(--fora); --anel-w: 0.125rem; color: var(--fora-tinta); }
+.tl-quem { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.tl-quem .nome { flex: none; max-width: 100%; }
+.tl-cargo { flex-shrink: 0; font-size: 0.95rem; line-height: 1.1; opacity: 0.85; }
+.tl-palco .tl-botoes { width: 100%; max-width: 40rem; }
+
+/* ════════════════════════════════════════════
+   DEITADO — menos altura e muita largura
+   ════════════════════════════════════════════ */
+@media (orientation: landscape) {
+    #screen-screen-lobby.active {
+        grid-template:
+            "chamada chamada" auto
+            "qr      gente"   1fr
+            "senha   exp"     auto
+            "senha   botoes"  auto / 19rem minmax(0, 1fr);
+        gap: 1rem 2.25rem;
+    }
+    .tl-chamada { align-self: auto; padding: 0 3.5rem; }
+    .tl-chamada .tl-titulo { font-size: clamp(1.8rem, calc((100vw - 10rem) / (var(--l, 1) * 0.74)), 2.7rem); }
+    .tl-chamada .tl-frase { font-size: 1.35rem; }
+    .tl-senha { align-self: center; }
+    .tl-senha .codigo-sala { font-size: 3.4rem; }
+    .tl-qr { align-self: center; }
+    .telao { --maior: 2.7rem; --manchete: 3.6rem; }
+    .tl-titulo.menor { font-size: 2.3rem; max-width: 46rem; }
+    .tl-manchete { font-size: 3.1rem; }
+    .tl-frase { max-width: 54rem; }
+    .tl-quem { flex-direction: row; align-items: center; gap: 0.625rem; }
+    .tl-quem .nome { flex: 1; }
+    .tl-time .jogador-sala { font-size: 1.6rem; }
+    #screen-mr-outcome { font-size: 3.2rem; }
+
+    /* A trilha numa linha só: as fichas e, ao lado, as rejeições. */
+    .tl-trilha { --ficha: 5rem; display: grid; grid-template-columns: auto auto; align-items: center; width: fit-content; margin: 0 auto 0.25rem; padding: 1rem 2rem; column-gap: 2rem; }
+    .tl-trilha .mission-track, .tl-trilha .mission-track:not(:has(.miss-sub)) { margin: 0; gap: 1rem; }
+    .tl-trilha .mission-track:has(.miss-sub) { margin-bottom: 1.25rem; }
+    .tl-trilha .reject-track { flex-direction: column; gap: 0.5rem; padding: 0 0 0 2rem; border-top: 0; border-left: 0.0625rem solid rgba(201, 154, 82, 0.5); }
+    .tl-xerife { --rosto: 9rem; }
+    .tl-xerife > span { font-size: min(3.6rem, calc((100vw - 4rem) / (var(--l, 6) * 0.92 + 0.2))); }
+    .tl-gente.enorme, .tl-pessoa.enorme { --rosto: 7.5rem; }
+    .tl-gente.enorme { max-width: none; }
+    .enorme .tl-pessoa { width: calc(var(--rosto) + 2rem); }
+    .tl-gente.grande { --rosto: 5.75rem; }
+    /* Todos numa linha só, mesmo dez. */
+    .tl-gente.pequena { --rosto: 3.75rem; flex-wrap: nowrap; max-width: none; }
+    .tl-gente.pequena .tl-pessoa { flex: 0 1 auto; }
+    .tl-palco { gap: 0.875rem; padding: 0.25rem 0 0.875rem; }
+    .tl-resultado { gap: 0.75rem; }
+}
+
+/* iPad mini em pé: a mesma tela, um pouco mais estreita. Conta a proporção, e
+   não só a largura, porque no site a letra da raiz é que cresce com a janela. */
+@media (orientation: portrait) and (max-width: 620px), (orientation: portrait) and (max-aspect-ratio: 18/25) {
+    #screen-screen-lobby { --qr: 14.5rem; }
+    .tl-lado { min-width: 10rem; padding-left: 0.875rem; padding-right: 0.875rem; }
+    .tl-lado h3 { font-size: 1.4rem; }
+    .tl-papel { font-size: 1.15rem; gap: 0.5rem; }
+    .tl-papel b { min-width: 1.6rem; }
+    .tl-lado .tl-naipe { width: 2.125rem; height: 2.125rem; }
+    .tl-gente.media { --rosto: 3.375rem; }
+    .tl-gente.enorme { --rosto: 6.75rem; }
+}
+
+/* Numa janela estreita (dividindo a tela com outro app), tudo numa coluna. */
+@media (max-width: 500px) {
+    #screen-screen-lobby.active { grid-template: "chamada" auto "qr" auto "senha" auto "gente" auto "exp" auto "botoes" auto / minmax(0, 1fr); }
+    .tl-qr { justify-self: center; width: 14rem; }
+    .tl-exp { grid-template: "arte" auto "nome" auto "estado" auto / minmax(0, 1fr); justify-items: center; text-align: center; padding: 0.5rem 0.25rem; row-gap: 0.25rem; }
+    .tl-botoes .btn { font-size: 1.05rem; padding: 0 0.75rem; }
+    .telao { --maior: 2rem; --manchete: 2.2rem; }
+    .tl-manchete { font-size: 2.2rem; }
+    .tl-frase { font-size: 1.1rem; }
+    .tl-trilha { --ficha: 3.4rem; padding: 1rem; }
+    .tl-trilha .mission-track { gap: 0.625rem; margin-bottom: 1.75rem; }
+    .tl-trilha .miss-sub { bottom: -1.25rem; font-size: 0.75rem; }
+    .tl-trilha .reject-track p { font-size: 0.85rem; letter-spacing: 0.04em; }
+    .tl-trilha .reject-dot { width: 1.375rem; height: 1.375rem; }
+    .tl-xerife { --rosto: 8rem; }
+    .tl-gente.pequena { --rosto: 2.75rem; }
+    .tl-gente.grande { --rosto: 4rem; }
+    .tl-gente.media { --rosto: 3.25rem; }
+    .tl-gente.enorme, .tl-pessoa.enorme { --rosto: 5rem; --nome: 1.3rem; }
+    .tl-pessoa.enorme, .enorme .tl-pessoa { width: calc(var(--rosto) + 1.5rem); }
+    .tl-duelo .duelo-cara { --dc: 8.5rem; gap: 1.6rem; }
+    .tl-duelo .sheriff-plaque { font-size: 1.4rem; }
+    .tl-lado { min-width: 7rem; padding: 0.875rem 0.5rem; }
+    .tl-lado h3 { font-size: 1.15rem; letter-spacing: 0.02em; }
+    .tl-papel { font-size: 0.95rem; gap: 0.375rem; letter-spacing: 0.02em; }
+    .tl-senha .codigo-sala { font-size: 3rem; }
+    .tl-chamada .tl-titulo { font-size: 1.9rem; }
+    .tl-papel b { min-width: 1.4rem; }
+    .tl-lado .tl-naipe { width: 1.75rem; height: 1.75rem; }
+    .tl-resultado .result-chip { width: 3.75rem; }
+    #screen-mr-outcome { font-size: 1.9rem; }
+    .tl-times { gap: 0.625rem; }
+    .tl-time .jogador-sala { font-size: 1.15rem; gap: 0.375rem; }
+}
+
+/* ════════════════════════════════════════════
+   CELULAR — fora da vez: os papéis que estão em jogo
+   ════════════════════════════════════════════ */
+.tl-dica { font-size: 1.05rem; margin: 0 auto 0.75rem; max-width: 26rem; }
+#phone-roles-grid { margin: 0.5rem 0 1rem; gap: 0.5rem; }
+#phone-roles-grid li { justify-content: flex-start; gap: 0.75rem; padding: 0.5rem 0.875rem 0.5rem 0.625rem; font-size: 1.45rem; line-height: 1.2; }
+#phone-roles-grid .nome { flex: 1; min-width: 0; text-align: left; }
+#phone-roles-grid .info-btn { padding: 0; border: 0; background: var(--silhueta); color: var(--creme); justify-content: center; }
+#phone-roles-grid li.lei { --anel: var(--lei); --anel-w: 0.125rem; color: var(--lei-tinta); }
+#phone-roles-grid li.fora { --anel: var(--fora); --anel-w: 0.125rem; color: var(--fora-tinta); }
+/* Party e "Com tempo" dividem a linha da sala; o "i" fica dentro do botão. */
+.party-sala { position: relative; display: flex; }
+.linha-sala .party-sala .btn { flex: 1; min-width: 0; padding-right: 2.25rem; }
+.party-sala .info-btn { position: absolute; right: 0.625rem; top: 50%; margin-top: -0.75rem; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; font-size: 0.9rem; }
+.party-sala .info-btn:active { transform: scale(0.9); }
+/* Três botões na linha do "Pass and play". */
+#screen-setup-players .action-row:has(#btn-party-local:not(.hidden)) { gap: 0.5rem; }
+#screen-setup-players .action-row:has(#btn-party-local:not(.hidden)) .btn-ghost { font-size: 1.1rem; padding: 0 0.375rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    .tl-palco, .depois-do-tiro, .tl-chefe, .tl-espera .tl-pessoa.feito .tl-av::after { animation: none; }
+}

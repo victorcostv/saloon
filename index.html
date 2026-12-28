@@ -9,20 +9,23 @@
     <script>
         /* Tela deitada no computador e no tablet deitado; em pé no celular
            (deitado, ele é baixo demais e continua em pé). A letra da raiz
-           acompanha a janela: 16px para 700 de altura. O telão tem as
-           próprias medidas e fica fora disso. */
+           acompanha a janela: 16px para 700 de altura. O telão do Modo Party
+           enche a tela toda, deitado ou em pé (aí são 860 de altura). */
         window.ajustaTela = function () {
             const raiz = document.documentElement, l = window.innerWidth, a = window.innerHeight;
             const larga = l >= 860 && a >= 460 && l >= a * 1.15;
             const telao = !!document.body && document.body.classList.contains('is-screen');
+            const emPe = telao && a > l;
             raiz.classList.toggle('larga', larga);
-            raiz.style.fontSize = larga && !telao ? (16 * Math.min(a / 700, l / 933)).toFixed(2) + 'px' : '';
+            raiz.style.fontSize = larga || telao
+                ? (16 * Math.min(a / (emPe ? 860 : 700), l / (emPe ? 560 : 933))).toFixed(2) + 'px' : '';
         };
         ajustaTela();
         window.addEventListener('resize', ajustaTela);
     </script>
-    <link rel="stylesheet" href="style.css?v=my6t281i">
-    <link rel="stylesheet" href="web.css?v=my6t281i">
+    <link rel="stylesheet" href="style.css?v=my7lan2d">
+    <link rel="stylesheet" href="telao.css?v=my7lan2d">
+    <link rel="stylesheet" href="web.css?v=my7lan2d">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -35,9 +38,15 @@
     </style>
 </head>
 
-<body class="ab-inicio" data-cena="cidade">
+<body class="sl-abrindo" data-cena="inicio">
 <!-- CENÁRIO: a arte do trailer atrás de cada tela (a cena vem de ajustaCenario, em fx.js). -->
 <div id="cenario" aria-hidden="true"></div>
+<!-- INÍCIO: a primeira tela é o saloon por dentro (camadas montadas em inicio.js).
+     Abre no escuro, igual à splash nativa; a luz acende com a guitarra e, ao
+     escolher um modo, a câmera sai pela porta. A luz da rua (#salao-luz) fica
+     fora do salão porque ainda se apaga por cima da tela seguinte. -->
+<div id="salao" aria-hidden="true"></div>
+<div id="salao-luz" aria-hidden="true"></div>
 <!-- Clarão nas bordas da tela (sabotagem / missão cumprida). -->
 <div id="clarao" aria-hidden="true"></div>
 <div id="app-container">
@@ -93,15 +102,6 @@
         <a class="menu-politica" href="app/privacidade.html" target="_blank" rel="noopener" data-i18n="privacy_policy">Política de privacidade</a>
     </div>
 
-    <!-- ============================================
-         SPLASH
-         ============================================ -->
-    <section id="screen-splash" class="screen active" role="button">
-        <h1 class="splash-titulo">SALOON</h1>
-        <p class="marca-sub splash-sub" data-i18n="subtitle_tagline">Quem é o Fora da Lei?</p>
-        <p class="splash-cta" data-i18n="tap_start">Toque para jogar</p>
-    </section>
-
     <!-- ══════════════════════════════════════
          SETUP
          ══════════════════════════════════════ -->
@@ -113,9 +113,10 @@
         <ul id="player-setup-list" class="list-group cascata"></ul>
         <div class="setup-actions">
             <div id="setup-error-msg" class="error-msg"></div>
+            <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
             <div class="action-row">
-                <button onclick="showTutorial('GENERAL')" class="btn btn-ghost" data-i18n="how_to_play">Como jogar</button>
-                <!-- Só no site: em vez de passar o aparelho, ele vira o telão. -->
+                <button type="button" id="btn-back-from-players" class="btn btn-ghost" data-i18n="back">Voltar</button>
+                <!-- Em vez de passar o aparelho, ele vira o telão (celular não tem). -->
                 <button type="button" id="btn-party-local" class="btn btn-ghost hidden" data-i18n="party_mode_title">Modo Party</button>
                 <button id="btn-go-to-advanced" class="btn btn-primary" disabled data-i18n="next">Próximo</button>
             </div>
@@ -178,10 +179,10 @@
             </div>
         </div>
         <div class="setup-actions">
-            <button id="btn-start-game" class="btn btn-primary lg" data-som="arma" data-i18n="confirm">Abrir a mesa!</button>
+            <button type="button" id="btn-how-to-play" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
             <div class="action-row">
-                <button id="btn-how-to-play" onclick="showTutorial('GENERAL')" class="btn btn-ghost" data-i18n="how_to_play">Como jogar</button>
                 <button id="btn-back-to-players" class="btn btn-ghost" data-i18n="back">Voltar</button>
+                <button id="btn-start-game" class="btn btn-primary" data-som="arma" data-i18n="confirm">Abrir a mesa!</button>
             </div>
         </div>
     </section>
@@ -283,7 +284,7 @@
 
     <section id="screen-voting" class="screen">
         <h2 class="display" style="font-size:1.5rem;text-align:center;" data-i18n="team_vote_title">Votação da equipe</h2>
-        <p class="text-center"><span data-i18n="proposed_by">Equipe proposta por</span> <strong id="voting-sheriff-name" class="neon-text blue">Xerife</strong>:</p>
+        <p class="text-center"><span data-i18n="proposed_by">Equipe proposta por</span> <strong id="voting-sheriff-name" class="sheriff-plaque">Xerife</strong></p>
         <ul id="voting-team-preview" class="list-group cascata"></ul>
         <div class="card mission-card" id="voting-rules-card" data-i18n-html="voting_rules"></div>
         <div class="voting-actions acoes-fixas">
@@ -317,7 +318,7 @@
 
     <section id="screen-duel-choose" class="screen">
         <h2 class="display text-center" style="font-size:1.7rem;" data-i18n="duel_time">Hora do duelo</h2>
-        <h3 class="neon-text blue text-center" id="duel-owner-name">NOME</h3>
+        <h3 class="dono-revolver" id="duel-owner-name">NOME</h3>
         <p class="text-center" data-i18n="duel_choose">Você possui o revólver. Escolha alguém para duelar:</p>
         <div class="selectable-list cascata" id="duel-targets-list"></div>
         <div class="acoes-fixas">
@@ -329,39 +330,42 @@
     <section id="screen-duel-action" class="screen">
         <h2 class="display text-center" style="font-size:1.6rem;" id="duel-action-title">Suas ações</h2>
         <p class="text-center" data-i18n="duel_hold">Mantenha-se firme. Como você reage neste duelo?</p>
-        <div style="margin:auto 0;display:flex;flex-direction:column;gap:0.875rem;">
+        <span class="mira-duelo" data-arte="revolver"></span>
+        <div class="voting-actions acoes-fixas">
             <button id="btn-duel-shoot" class="btn btn-outlaw lg" data-i18n="shoot">ATIRAR</button>
             <button id="btn-duel-down" class="btn btn-law lg" data-i18n="lower_gun">ABAIXAR A ARMA</button>
         </div>
     </section>
 
-    <section id="screen-duel-suspense" class="screen">
-        <div class="pass-stage">
+    <section id="screen-duel-suspense" class="screen tela-duelo">
+        <div class="td-cima junto">
             <p class="scene-eyebrow" data-i18n="duel_gaze">Duelo de olhares</p>
             <h1 class="scene-name menor" data-i18n="dust_settling">A poeira está baixando...</h1>
-            <p class="scene-note" data-i18n="duel_decided">Os dois jogadores já tomaram suas decisões no duelo de olhares.</p>
         </div>
-        <div class="pass-acao">
-            <button id="btn-reveal-duel-result" class="btn btn-primary" data-i18n="see_duel_result">Ver resultado do duelo</button>
+        <div id="duel-suspense-cara" class="palco-duelo"></div>
+        <div class="td-baixo">
+            <p class="scene-note" data-i18n="duel_decided">Os dois jogadores já tomaram suas decisões no duelo de olhares.</p>
+            <button id="btn-reveal-duel-result" class="btn btn-primary lg" data-i18n="see_duel_result">Ver resultado do duelo</button>
         </div>
     </section>
 
-    <section id="screen-duel-result" class="screen">
-        <div class="pass-stage">
+    <section id="screen-duel-result" class="screen tela-duelo">
+        <div class="td-cima junto">
             <p class="scene-eyebrow" data-i18n="duel_result_title">Resultado do duelo</p>
             <h1 class="scene-name menor" id="duel-result-head"></h1>
-            <p class="scene-note" id="duel-result-text"></p>
         </div>
-        <div class="pass-acao">
-            <button id="btn-duel-result-next" class="btn btn-primary" data-i18n="continue_game">Continuar o jogo</button>
+        <div id="duel-result-cara" class="palco-duelo"></div>
+        <div class="td-baixo">
+            <p class="scene-note" id="duel-result-text"></p>
+            <button id="btn-duel-result-next" class="btn btn-primary lg" data-i18n="continue_game">Continuar o jogo</button>
         </div>
     </section>
 
     <section id="screen-duel-reveal" class="screen">
         <h2 class="display text-center" style="font-size:1.5rem;" data-i18n="intimidation_title">Intimidação bem-sucedida</h2>
-        <div style="margin:auto 0;text-align:center;">
+        <div class="card text-center" style="margin:auto 0;">
             <p data-i18n-html="belongs_team">O jogador <strong id="intimidated-name">NOME</strong> pertence ao time:</p>
-            <h1 id="intimidated-role" class="neon-text display" style="font-size:2rem;margin-top:0.75rem;">TIME</h1>
+            <h1 id="intimidated-role" class="neon-text display" style="font-size:1.8rem;margin:0.625rem 0 0;">TIME</h1>
         </div>
         <button id="btn-duel-understood" class="btn btn-primary lg mt-4" data-i18n="understood_hide">Entendi, esconder</button>
     </section>
@@ -405,24 +409,17 @@
     <!-- ══════════════════════════════════════
          ESCOLHA DE MODO
          ══════════════════════════════════════ -->
-    <section id="screen-mode-select" class="screen">
+    <section id="screen-mode-select" class="screen active">
         <div class="inicio-marca">
             <h1 class="marca">SALOON</h1>
-            <p class="marca-sub" data-i18n="subtitle_tagline">Quem é o Fora da Lei?</p>
         </div>
         <h2 class="sr-only" data-i18n="choose_mode">Como vão jogar?</h2>
-        <div class="modos cascata">
-            <button type="button" id="btn-mode-online" class="modo-card">
-                <span class="modo-titulo" data-i18n="mode_online">Online</span>
-                <span class="modo-sub" data-i18n="mode_online_sub">Cada um no seu celular</span>
-            </button>
-            <button type="button" id="btn-mode-offline" class="modo-card">
-                <span class="modo-titulo" data-i18n="mode_offline">Pass and play</span>
-                <span class="modo-sub" data-i18n="mode_offline_sub">Um celular para todos</span>
-            </button>
-        </div>
         <div class="setup-actions">
-            <button type="button" onclick="showTutorial('GENERAL')" class="btn btn-ghost" data-i18n="how_to_play">Como jogar</button>
+            <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
+            <div class="modos">
+                <button type="button" id="btn-mode-online" class="modo-card" data-i18n="mode_online">Online</button>
+                <button type="button" id="btn-mode-offline" class="modo-card"><span class="no-celular" data-i18n="mode_offline">Um só celular</span><span class="no-grande" data-i18n="mode_offline_big">Um só aparelho</span></button>
+            </div>
         </div>
     </section>
 
@@ -431,17 +428,31 @@
          ══════════════════════════════════════ -->
     <section id="screen-online-profile" class="screen">
         <h2 class="titulo-tela" data-i18n="profile_title">Quem é você?</h2>
-        <div class="avatar-carousel">
-            <button type="button" class="arrow-btn" id="avatar-prev" aria-label="Avatar anterior" data-i18n-aria="avatar_prev"><i class="seta-esq"></i></button>
-            <div class="avatar-display"><img id="avatar-img" src="avatars/avatar1.png" alt=""></div>
-            <button type="button" class="arrow-btn" id="avatar-next" aria-label="Próximo avatar" data-i18n-aria="avatar_next"><i class="seta-dir"></i></button>
+        <!-- O personagem (personagem.js): a figura, o dado que sorteia e as cinco escolhas. -->
+        <div class="perfil-eu">
+            <div class="perfil-figura">
+                <canvas id="perfil-figura" width="512" height="512" aria-hidden="true"></canvas>
+                <button type="button" class="arrow-btn" id="perfil-sorteia" aria-label="Sortear personagem" data-i18n-aria="look_shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g></svg></button>
+            </div>
+            <form id="online-profile-form" class="perfil-form">
+                <input type="text" id="online-name-input" data-i18n-placeholder="nickname_ph" placeholder="Seu apelido..." autocomplete="off" autocorrect="off" spellcheck="false" maxlength="15" enterkeyhint="done">
+            </form>
         </div>
-        <form id="online-profile-form" class="perfil-form">
-            <input type="text" id="online-name-input" data-i18n-placeholder="nickname_ph" placeholder="Seu apelido..." autocomplete="off" autocorrect="off" spellcheck="false" maxlength="15" enterkeyhint="go">
-            <button type="submit" class="btn btn-primary lg" data-i18n="continue_btn">Continuar</button>
-        </form>
+        <div class="editor">
+            <div class="editor-abas" id="editor-abas" role="tablist">
+                <button type="button" role="tab" data-parte="0" data-i18n="look_face">Rosto</button>
+                <button type="button" role="tab" data-parte="1" data-i18n="look_hair">Cabelo</button>
+                <button type="button" role="tab" data-parte="2" data-i18n="look_hat">Chapéu</button>
+                <button type="button" role="tab" data-parte="3" data-i18n="look_outfit">Roupa</button>
+                <button type="button" role="tab" data-parte="4" data-i18n="look_extra">Acessórios</button>
+            </div>
+            <div class="editor-opcoes" id="editor-opcoes" role="radiogroup"></div>
+        </div>
         <div class="setup-actions">
-            <button type="button" id="btn-back-from-profile" class="btn btn-ghost" data-i18n="back">Voltar</button>
+            <div class="action-row">
+                <button type="button" id="btn-back-from-profile" class="btn btn-ghost" data-i18n="back">Voltar</button>
+                <button type="button" id="btn-perfil-pronto" class="btn btn-primary" data-i18n="continue_btn">Continuar</button>
+            </div>
         </div>
     </section>
 
@@ -452,10 +463,11 @@
             <input type="text" id="room-code-input" data-i18n-placeholder="room_code_ph" placeholder="Código da sala" maxlength="6" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="go">
             <button id="btn-join-room" class="btn btn-primary lg" data-i18n="enter">Entrar</button>
         </div>
-        <p class="lobby-ou" data-i18n="or">ou</p>
-        <button id="btn-create-room" class="btn lg" data-i18n="create_room">Criar nova sala</button>
         <div class="setup-actions">
-            <button type="button" id="btn-back-to-mode" class="btn btn-ghost" data-i18n="back">Voltar</button>
+            <div class="action-row">
+                <button type="button" id="btn-back-to-mode" class="btn btn-ghost" data-i18n="back">Voltar</button>
+                <button id="btn-create-room" class="btn btn-primary" data-i18n="create_room">Criar nova sala</button>
+            </div>
         </div>
     </section>
 
@@ -473,12 +485,11 @@
         <ul id="waiting-players-list" class="list-group"></ul>
 
         <div class="setup-actions">
-            <p id="online-waiting-host" class="aviso-espera hidden"></p>
-            <button id="btn-start-online-game" class="btn btn-primary lg hidden" data-som="arma">Iniciar partida!</button>
+            <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
             <!-- As expansões ficam numa janela; o botão mostra as que estão ligadas.
                  "Com tempo" explica as regras e, para o anfitrião, liga e desliga.
-                 O Modo Party só existe no site (com o screen.js), e só o anfitrião
-                 o vê: ligado, este aparelho vira o telão. -->
+                 "Modo Party" só o anfitrião vê, e não no celular: ligado, este
+                 aparelho vira o telão da mesa. -->
             <div class="linha-sala">
                 <button type="button" id="btn-expansoes" class="btn botao-expansoes" aria-haspopup="dialog">
                     <span data-i18n="expansions">Expansões</span>
@@ -495,7 +506,12 @@
                     </button>
                     <button type="button" class="info-btn" data-i18n-aria="more_info" onclick="showTutorial('PARTY')">i</button>
                 </div>
+            </div>
+            <div class="action-row">
                 <button id="btn-leave-room" class="btn btn-ghost" data-i18n="leave_room">Sair da sala</button>
+                <button id="btn-start-online-game" class="btn btn-primary hidden" data-som="arma">Iniciar partida!</button>
+                <!-- Quem não é o anfitrião lê aqui por quem espera. -->
+                <p id="online-waiting-host" class="aviso-espera hidden"></p>
             </div>
         </div>
     </section>
@@ -509,7 +525,7 @@
             <p class="scene-eyebrow" data-i18n="ready_title">Tudo certo!</p>
             <h1 id="online-ready-count" class="scene-name">—</h1>
             <p class="scene-note" data-i18n="ready_note">Esperando os outros jogadores verem as cartas.</p>
-            <p id="online-ready-faltam" class="faltam"></p>
+            <ul id="online-ready-mesa" class="mesa-rostos"></ul>
         </div>
         <div class="pass-acao">
             <button id="online-btn-review-card" class="btn" data-i18n="review_card_short">Ver minha carta</button>
@@ -540,6 +556,7 @@
             </div>
         </div>
         <div id="online-waiting-area" class="hidden">
+            <span class="retrato" id="online-waiting-cara"></span>
             <p id="online-waiting-text" class="aviso-espera"></p>
         </div>
     </section>
@@ -550,9 +567,11 @@
     <section id="screen-online-voting" class="screen">
         <h2 class="display" style="font-size:1.5rem;text-align:center;" data-i18n="team_vote_title">Votação da equipe</h2>
         <p class="text-center" data-i18n="proposed_team">Equipe proposta:</p>
-        <ul id="online-voting-team" class="list-group cascata"></ul>
-        <p id="online-votes-count" class="contagem-votos">0/0</p>
-        <p id="online-votes-faltam" class="faltam"></p>
+        <ul id="online-voting-team" class="equipe-rostos cascata"></ul>
+        <div class="quem-votou">
+            <p id="online-votes-count" class="contagem-votos">0/0</p>
+            <ul id="online-votes-mesa" class="mesa-rostos"></ul>
+        </div>
         <div id="online-vote-area" class="voting-actions acoes-fixas">
             <button id="online-btn-vote-yes" class="btn btn-law lg" data-i18n="approve">Aprovar</button>
             <button id="online-btn-vote-no" class="btn btn-outlaw lg" data-i18n="reject">Rejeitar</button>
@@ -587,7 +606,7 @@
             <p class="scene-eyebrow" data-i18n="mission_wait_title">Missão em andamento</p>
             <h1 class="scene-name" id="online-mission-wait-num">Missão</h1>
             <p id="online-mission-waiting-text" class="scene-note"></p>
-            <p id="online-mission-faltam" class="faltam"></p>
+            <ul id="online-mission-mesa" class="mesa-rostos"></ul>
         </div>
     </section>
 
@@ -612,7 +631,7 @@
          ══════════════════════════════════════ -->
     <section id="screen-online-duel-choose" class="screen">
         <h2 class="display text-center" style="font-size:1.7rem;" data-i18n="duel_time">Hora do duelo</h2>
-        <h3 id="online-duel-owner-name" class="neon-text blue text-center"></h3>
+        <h3 id="online-duel-owner-name" class="dono-revolver"></h3>
         <div id="online-duel-owner-area" class="hidden">
             <p class="text-center" data-i18n="duel_choose_target">Escolha um jogador para duelar:</p>
             <div id="online-duel-targets-list" class="selectable-list cascata"></div>
@@ -621,36 +640,46 @@
                 <button id="online-btn-skip-duel" class="btn btn-ghost" data-i18n="skip_duel">Pular duelo</button>
             </div>
         </div>
-        <div id="online-duel-waiting-area" class="hidden" style="margin:auto 0;">
+        <div id="online-duel-waiting-area" class="hidden">
+            <div id="online-duel-dono-cara"></div>
             <p class="aviso-espera" data-i18n="owner_choosing">O dono do revólver está escolhendo um alvo...</p>
         </div>
     </section>
 
-    <section id="screen-online-duel-action" class="screen">
-        <h2 class="display text-center" style="font-size:1.6rem;" data-i18n="duel_gaze">Duelo de olhares</h2>
-        <h3 id="online-duel-action-title" class="text-center"></h3>
-        <div id="online-duel-action-area" style="margin:auto 0;display:flex;flex-direction:column;gap:0.875rem;">
-            <p class="text-center" data-i18n="secret_choice">Sua escolha é SECRETA. Ninguém verá sua decisão.</p>
-            <button id="online-btn-duel-shoot" class="btn btn-outlaw lg" data-i18n="shoot">ATIRAR</button>
-            <button id="online-btn-duel-down" class="btn btn-law lg" data-i18n="lower_gun">ABAIXAR A ARMA</button>
+    <section id="screen-online-duel-action" class="screen tela-duelo">
+        <div class="td-cima">
+            <h2 class="titulo-tela" data-i18n="duel_gaze">Duelo de olhares</h2>
+            <h3 id="online-duel-action-title" class="text-center"></h3>
         </div>
-        <div id="online-duel-action-waiting" class="hidden" style="margin:auto 0;">
-            <p class="aviso-espera" data-i18n="waiting_duel_actions">Aguardando as ações do duelo...</p>
+        <div id="online-duel-cara" class="palco-duelo"></div>
+        <div class="td-baixo pe-duplo">
+            <div id="online-duel-action-area" class="voting-actions acoes-fixas">
+                <p class="text-center" data-i18n="secret_choice">Sua escolha é SECRETA. Ninguém verá sua decisão.</p>
+                <button id="online-btn-duel-shoot" class="btn btn-outlaw lg" data-i18n="shoot">ATIRAR</button>
+                <button id="online-btn-duel-down" class="btn btn-law lg" data-i18n="lower_gun">ABAIXAR A ARMA</button>
+            </div>
+            <div id="online-duel-action-waiting" class="hidden">
+                <p class="aviso-espera" data-i18n="waiting_duel_actions">Aguardando as ações do duelo...</p>
+            </div>
         </div>
     </section>
 
-    <section id="screen-online-duel-result" class="screen">
-        <h2 class="display text-center" style="font-size:1.6rem;" data-i18n="duel_result_title">Resultado do duelo</h2>
-        <p id="online-duel-result-text" class="lore-text" style="font-size:1.25rem;margin:1.125rem 0;"></p>
-        <div id="online-duel-intimidation-area" class="hidden">
-            <div class="card text-center">
+    <section id="screen-online-duel-result" class="screen tela-duelo">
+        <div class="td-cima junto">
+            <p class="scene-eyebrow" data-i18n="duel_result_title">Resultado do duelo</p>
+            <h1 class="scene-name menor" id="online-duel-result-head"></h1>
+        </div>
+        <div id="online-duel-result-cara" class="palco-duelo"></div>
+        <div class="td-baixo">
+            <p class="scene-note" id="online-duel-result-text"></p>
+            <div id="online-duel-intimidation-area" class="card text-center hidden">
                 <p data-i18n-html="belongs_team_online">O jogador <strong id="online-intimidated-name">NOME</strong> pertence ao time:</p>
-                <h1 id="online-intimidated-role" class="neon-text display" style="margin:0.625rem 0;font-size:1.6rem;">TIME</h1>
+                <h1 id="online-intimidated-role" class="neon-text display">TIME</h1>
                 <p class="nota-carta" data-i18n="only_you_see">Apenas você está vendo isso.</p>
             </div>
+            <p id="online-duel-result-waiting" class="aviso-espera hidden"></p>
+            <button id="online-btn-duel-result-next" class="btn btn-primary lg" data-i18n="continue_game">Continuar o jogo</button>
         </div>
-        <p id="online-duel-result-waiting" class="aviso-espera hidden" style="margin-top:auto;"></p>
-        <button id="online-btn-duel-result-next" class="btn btn-primary lg" style="margin-top:auto;" data-i18n="continue_game">Continuar o jogo</button>
     </section>
 
     <!-- ══════════════════════════════════════
@@ -680,13 +709,13 @@
         <p id="online-game-over-reason" class="lore-text"></p>
         <div class="roles-reveal-final">
             <h3 class="time-lei" data-i18n="team_law">Equipe da Lei</h3>
-            <ul id="online-final-law-list" class="list-group"></ul>
+            <ul id="online-final-law-list" class="list-group cascata"></ul>
             <h3 class="time-fora" data-i18n="team_outlaws">Fora da Lei</h3>
-            <ul id="online-final-outlaw-list" class="list-group"></ul>
+            <ul id="online-final-outlaw-list" class="list-group cascata"></ul>
         </div>
         <div class="acoes-fixas">
-            <button id="online-btn-play-again" class="btn btn-primary lg" data-i18n="play_again">Jogar novamente</button>
             <button id="online-btn-back-menu" class="btn btn-ghost" data-i18n="back_menu">Voltar ao menu</button>
+            <button id="online-btn-play-again" class="btn btn-primary" data-i18n="play_again">Jogar novamente</button>
         </div>
     </section>
 
@@ -778,46 +807,40 @@
         </div>
     </div>
 
-    <!-- ####################################################
-         ##   SÓ NO SITE: telas do telão (Modo Party)       ##
-         ##   (scripts/build-web.js injeta este arquivo)    ##
-         #################################################### -->
-
     <!-- ══════════════════════════════════════
-         MODO PARTY — TELÃO E CELULARES
+         MODO PARTY — O TELÃO
+         (as telas de partida são montadas pelo screen.js)
          ══════════════════════════════════════ -->
-    <section id="screen-screen-lobby" class="screen screen-tela">
-        <div class="tela-top">
-            <div class="tela-brand">★ SALOON ★</div>
-            <div class="tela-code"><span data-i18n="screen_room">SALA</span> <span id="screen-room-code">----</span></div>
+    <section id="screen-screen-lobby" class="screen telao">
+        <div class="tl-chamada">
+            <h1 class="titulo-tela tl-titulo" data-i18n="screen_join_title">Entrem pelo celular</h1>
+            <p class="tl-frase" data-i18n="screen_join_sub_qr">Escaneiem o QR code ou entrem com o código da sala.</p>
         </div>
-        <h1 class="tela-h1" data-i18n="screen_join_title">Entrem pelo celular</h1>
-        <p class="tela-sub" data-i18n="screen_join_sub_qr">Escaneiem o QR code ou entrem com o código da sala.</p>
-        <div class="tela-join-row">
-            <div class="tela-qr-box">
-                <div id="screen-qrcode"></div>
-                <span class="tela-qr-label" data-i18n="screen_scan_to_join">Aponte a câmera</span>
-            </div>
-            <div class="tela-lobby-players" id="screen-lobby-players"></div>
+        <div class="papel tl-qr">
+            <div id="screen-qrcode"></div>
+            <p class="tl-qr-dica" data-i18n="screen_scan_to_join">Aponte a câmera</p>
         </div>
-        <div class="tela-expansions" id="screen-lobby-expansions"></div>
-        <div class="tela-bottom">
-            <button id="btn-screen-start" class="btn btn-primary lg hidden" data-i18n="screen_start">Começar a partida</button>
-            <p id="screen-min-players" class="tela-hint" data-i18n="screen_need_players">Aguardando jogadores (mínimo 5)</p>
-            <button id="btn-screen-leave" class="btn btn-ghost mt-2" data-i18n="close_room">Encerrar sala</button>
+        <div class="tl-senha">
+            <p class="eyebrow" data-i18n="room_code_ph">Código da sala</p>
+            <p id="screen-room-code" class="neon-text codigo-sala">-----</p>
+        </div>
+        <ul id="screen-lobby-players" class="list-group"></ul>
+        <div id="screen-lobby-expansions" class="tl-expansoes"></div>
+        <div class="tl-botoes">
+            <button type="button" id="btn-screen-leave" class="btn btn-ghost" data-i18n="close_room">Encerrar sala</button>
+            <button type="button" id="btn-screen-start" class="btn btn-primary lg" data-som="arma" disabled>Iniciar partida!</button>
         </div>
     </section>
 
-    <!-- Tabuleiro do telão (conteúdo montado pelo screen.js) -->
-    <section id="screen-screen-board" class="screen screen-tela">
+    <section id="screen-screen-board" class="screen telao">
         <div id="screen-board-content"></div>
     </section>
 
     <!-- Celular fora da vez, no Modo Party -->
     <section id="screen-phone-summary" class="screen">
         <h2 class="titulo-tela" data-i18n="phone_summary_eyebrow">A mesa de Red Rock</h2>
-        <p class="nota-tela" data-i18n="phone_watch_hint">Acompanhe pelo telão. Seu celular avisa quando for sua vez.</p>
-        <div class="roles-grid cascata" id="phone-roles-grid"></div>
+        <p class="tl-dica" data-i18n="phone_watch_hint">Acompanhe pelo telão. Seu celular avisa quando for sua vez.</p>
+        <ul id="phone-roles-grid" class="list-group cascata"></ul>
         <div class="setup-actions">
             <button id="btn-phone-review-card" class="btn btn-primary lg" data-i18n="phone_review_card">Rever minha carta</button>
         </div>
@@ -831,18 +854,20 @@
         </div>
     </section>
 
-
 </div>
 
-<script src="i18n.js?v=my6t281i"></script>
-<script src="i18n-web.js?v=my6t281i"></script>
-<script src="art.js?v=my6t281i"></script>
-<script src="fx.js?v=my6t281i"></script>
-<script src="app.js?v=my6t281i"></script>
-<script src="firebase-init.js?v=my6t281i"></script>
-<script src="estatisticas.js?v=my6t281i"></script>
-<script src="online.js?v=my6t281i"></script>
-<script src="qrcode.js?v=my6t281i"></script>
-<script src="screen.js?v=my6t281i"></script>
+<script src="i18n.js?v=my7lan2d"></script>
+<script src="i18n-telao.js?v=my7lan2d"></script>
+<script src="i18n-web.js?v=my7lan2d"></script>
+<script src="art.js?v=my7lan2d"></script>
+<script src="fx.js?v=my7lan2d"></script>
+<script src="inicio.js?v=my7lan2d"></script>
+<script src="app.js?v=my7lan2d"></script>
+<script src="firebase-init.js?v=my7lan2d"></script>
+<script src="estatisticas.js?v=my7lan2d"></script>
+<script src="personagem.js?v=my7lan2d"></script>
+<script src="online.js?v=my7lan2d"></script>
+<script src="qrcode.js?v=my7lan2d"></script>
+<script src="screen.js?v=my7lan2d"></script>
 </body>
 </html>

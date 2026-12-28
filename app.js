@@ -91,6 +91,7 @@ const SideMenu = {
 // ============================================
 
 const AudioAssets = {
+    abertura: 'sounds/abertura.m4a',   // a primeira a carregar
     bgm:     'sounds/bgm.m4a',
     click:   'sounds/click.mp3',
     success: 'sounds/success.mp3',
@@ -99,7 +100,12 @@ const AudioAssets = {
     card:    'sounds/card.wav',
     chip:    'sounds/chip.wav',
     suspense:'sounds/suspense.wav',
-    thud:    'sounds/thud.wav'
+    thud:    'sounds/thud.wav',
+    tique:   'sounds/tique.wav',
+    taque:   'sounds/taque.wav',
+    despertador: 'sounds/despertador.wav',
+    porta:   'sounds/porta.m4a',
+    portaVolta: 'sounds/porta-volta.m4a'
 };
 
 // O áudio vai pelo Web Audio (AudioContext), não por <audio>: o iPhone trata
@@ -157,8 +163,42 @@ const AudioManager = {
         src.buffer = this.buffers.bgm;
         src.loop = true;
         src.connect(this.bgmGain);
+        // Entra subindo, para emendar com a guitarra da abertura.
+        const g = this.bgmGain.gain, agora = this.ctx.currentTime;
+        g.setValueAtTime(0.0001, agora);
+        g.exponentialRampToValueAtTime(0.3, agora + 1.2);
         src.start();
         this.bgmSource = src;
+    },
+
+    // A guitarra da abertura toca antes de qualquer toque na tela, e isso só o
+    // app deixa (o navegador, quase nunca). Diz, dentro do prazo, se vai dar.
+    preparaAbertura(prazo) {
+        if (!this.ctx || this.isMuted) return Promise.resolve(false);
+        const pronta = () => this.ctx.state === 'running' && !!this.buffers.abertura;
+        this.ctx.resume().catch(() => {});
+        return new Promise(ok => {
+            const fim = Date.now() + prazo;
+            const olha = () => (pronta() ? ok(true) : Date.now() > fim ? ok(false) : setTimeout(olha, 15));
+            olha();
+        });
+    },
+    tocaAbertura(espera = 0) {
+        const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+        src.buffer = this.buffers.abertura;
+        src.connect(g);
+        g.connect(this.ctx.destination);
+        src.start(this.ctx.currentTime + espera);
+        this._abertura = { src, g };
+    },
+    // Quem escolhe antes do fim não espera a guitarra: ela sai de cena.
+    paraAbertura() {
+        if (!this._abertura) return;
+        const { src, g } = this._abertura, agora = this.ctx.currentTime;
+        this._abertura = null;
+        g.gain.setValueAtTime(g.gain.value, agora);
+        g.gain.linearRampToValueAtTime(0, agora + 0.35);
+        src.stop(agora + 0.4);
     },
 
     // O iPhone só deixa o som começar num toque; cada toque tenta de novo.
@@ -215,7 +255,8 @@ const AudioManager = {
             .catch(() => document.addEventListener('pointerdown', () => this._liga(), { once: true }));
     },
 
-    playSFX(type) {
+    // `espera` (em segundos) marca o som para daqui a pouco, no relógio do áudio.
+    playSFX(type, espera = 0) {
         if (this.isMuted || !this.ctx) return;
         const buffer = this.buffers[type];
         if (!buffer) return;
@@ -223,14 +264,14 @@ const AudioManager = {
         const src = this.ctx.createBufferSource();
         src.buffer = buffer;
         src.connect(this.sfxGain);
-        // Vitória e derrota abaixam a música enquanto tocam.
-        if (type === 'success' || type === 'fail') {
-            const g = this.bgmGain.gain, agora = this.ctx.currentTime;
+        // Vitória, derrota e o despertador abaixam a música enquanto tocam.
+        if (type === 'success' || type === 'fail' || type === 'despertador') {
+            const g = this.bgmGain.gain, agora = this.ctx.currentTime + espera;
             g.cancelScheduledValues(agora);
             g.setTargetAtTime(0.05, agora, 0.05);
             g.setTargetAtTime(0.3, agora + buffer.duration, 0.3);
         }
-        src.start();
+        src.start(this.ctx.currentTime + espera);
     }
 };
 
@@ -291,18 +332,24 @@ function initNative() {
     const plugins = window.Capacitor && window.Capacitor.Plugins;
     if (!plugins) return;
 
+    // Só no app: os links "Avaliar o Saloon", que abrem a App Store.
+    document.querySelectorAll('.so-no-app').forEach(e => e.classList.remove('hidden'));
+
     if (plugins.StatusBar) {
         // 'DARK' no Capacitor = feito para fundo escuro, ou seja, texto CLARO.
         // O topo das telas é o céu vermelho do pôr do sol (e o laranja queimado do jogo).
         plugins.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
         plugins.StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
     }
-    // A splash nativa é a mesma cidade da tela inicial, sem as nuvens.
-    // Só some depois do 'load' (camadas e fontes prontas), senão pisca a cor
-    // lisa entre as duas.
+    // A splash nativa é o escuro em que a primeira tela começa (inicio.js).
+    // Só some depois do 'load', e a abertura espera por ela (saloonSplash).
     // Teclado: sem redimensionar a página nem rolá-la (capacitor.config.json);
     // aqui só pegamos a altura para colar a barra de nomes em cima dele.
-    if (plugins.Keyboard) {
+    // No iPad quem mede é o app (SaloonViewController): a página é ampliada e
+    // o teclado pode flutuar, então a altura do plugin não serve.
+    if (NO_IPAD) {
+        window.saloonTeclado = (altura) => { Teclado.altura = altura; _posicionaBarra(); _marcaTeclado(); };
+    } else if (plugins.Keyboard) {
         plugins.Keyboard.addListener('keyboardWillShow', (info) => {
             Teclado.altura = info.keyboardHeight;
             _posicionaBarra();
@@ -311,9 +358,11 @@ function initNative() {
         plugins.Keyboard.addListener('keyboardWillHide', () => { Teclado.altura = 0; _marcaTeclado(); });
     }
     if (plugins.SplashScreen) {
-        const hide = () => plugins.SplashScreen.hide().catch(() => {});
-        if (document.readyState === 'complete') hide();
-        else window.addEventListener('load', hide, { once: true });
+        window.saloonSplash = new Promise(ok => {
+            const hide = () => plugins.SplashScreen.hide().catch(() => {}).then(ok);
+            if (document.readyState === 'complete') hide();
+            else window.addEventListener('load', hide, { once: true });
+        });
     }
 }
 
@@ -327,7 +376,7 @@ const TELAS_DE_DESFECHO = ['screen-mesa', 'screen-mission-result', 'screen-game-
 
 // direcao 'volta' faz a tela entrar pela esquerda (botões de voltar).
 function showScreen(screenId, direcao) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active', 'da-rua'));
     const target = document.getElementById(screenId);
     if (target) {
         target.classList.toggle('volta', direcao === 'volta');
@@ -340,6 +389,7 @@ function showScreen(screenId, direcao) {
     document.body.classList.toggle('scene-mode', screenId === 'screen-mesa');
     updateTension(screenId);
     ajustaCenario(screenId);
+    if (screenId === 'screen-mode-select') Inicio.mostra();
     SideMenu.close();
 }
 
@@ -394,12 +444,10 @@ function showParede(o) {
     setTimeout(() => btn.classList.remove('surgindo'), REDUCED_MOTION ? 0 : (o.espera || 2000));
 }
 
-// Tela inicial do jogo: a escolha de modo (um celular para todos ou cada um
-// no seu). Sem ela na página, vai direto aos jogadores.
-function irParaInicio(direcao) {
-    if (document.getElementById('screen-mode-select')) return showScreen('screen-mode-select', direcao);
-    updateSetupUI();
-    showScreen('screen-setup-players', direcao);
+// Tela inicial do jogo: a escolha de modo (um celular para todos ou cada um no
+// seu). A câmera entra de volta no salão pela porta (inicio.js).
+function irParaInicio() {
+    Inicio.volta(() => showScreen('screen-mode-select'));
 }
 
 function showPassConfirm(targetName, titleKey, onYes) {
@@ -464,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sim: t('leave_game_yes'), nao: t('leave_game_no')
         }))) return;
         resetGameState();
-        irParaInicio('volta');
+        irParaInicio();
     };
 
     // Música para quando o app sai da tela. visibilitychange cobre o WebView;
@@ -516,25 +564,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, true);
 
-    showScreen('screen-splash');
-
-    // ---- Abertura: as nuvens chegam quando as camadas e as fontes estão prontas ----
-    // Antes disso a tela é só a cidade sem nuvens, igual à splash nativa. Sem esperar
-    // a decodificação, os primeiros quadros travam e a entrada passa sem
-    // ninguém ver.
-    let entrou = false;
-    const entra = () => {
-        if (entrou) return;
-        entrou = true;
-        const tira = () => document.body.classList.remove('ab-inicio');
-        // No site não há abertura: o título e o convite aparecem sem esperar quadro.
-        if (!document.getElementById('abertura')) return tira();
-        requestAnimationFrame(() => requestAnimationFrame(tira));
-    };
-    const imagens = [...document.querySelectorAll('#abertura img')];
-    const fontes = document.fonts ? document.fonts.ready.catch(() => {}) : null;
-    Promise.all([fontes, ...imagens.map(i => i.decode ? i.decode().catch(() => {}) : null)]).then(entra);
-    setTimeout(entra, 2500);
+    // ---- A primeira tela ----
+    // A música espera o primeiro toque; antes dele, só a guitarra da abertura.
+    document.addEventListener('click', () => { AudioManager.paraAbertura(); AudioManager.startBGM(); }, { once: true, capture: true });
+    showScreen('screen-mode-select');
+    showHamburger();
+    Inicio.abre();
 
     // As imagens da mesa (cartas) são decodificadas enquanto a pessoa
     // digita os nomes; decodificar na primeira vez que aparecem travava a
@@ -547,52 +582,24 @@ document.addEventListener('DOMContentLoaded', () => {
              : ['fila', 'salao', 'cidade-lei', 'cidade-fora']).map(n => `cenarios/${n}.jpg`)]
             .forEach(nome => {
                 const img = new Image();
-                img.src = 'images/' + nome;
+                // no iPad, a mesma arte em alta
+                img.src = 'images/' + (NO_IPAD ? 'ipad/' + nome.replace('cenarios/', '') : nome);
                 if (img.decode) img.decode().catch(() => {});
             });
     }, 3000);
 
-    // ---- Splash: primeiro toque inicia BGM e abre direto o setup ----
-    // As nuvens vão embora e a cidade em camadas se apaga sobre a mesma cidade
-    // do #cenario, que fica no lugar; a escolha de modo entra por cima.
-    // No site não há abertura: vai direto.
-    let saindo = false;
-    document.getElementById('screen-splash').onclick = (e) => {
-        if (saindo) return;
-        saindo = true;
-        AudioManager.startBGM();
-        Haptics.select();
-        const abertura = document.getElementById('abertura');
-        const segue = () => {
-            showHamburger();
-            irParaInicio();
-            // O modo online espera este aviso para oferecer a volta a uma sala.
-            document.dispatchEvent(new Event('saloon:inicio'));
-        };
-        if (!abertura) return segue();
-        document.body.classList.remove('ab-inicio');
-        document.body.classList.add('ab-saindo');
-        setTimeout(segue, 650);
-        // Aos 900 ms a cidade em camadas já se apagou e só sobra o #cenario,
-        // a mesma arte: a camada some sem ninguém notar.
-        setTimeout(() => abertura.classList.add('some'), 900);
-        setTimeout(() => {
-            abertura.remove();
-            document.body.classList.remove('ab-saindo');
-        }, 1200);
-    };
-
     // ---- Navegação de telas ----
     // "Um celular para todos": o jogo passado de mão em mão.
     const offline = document.getElementById('btn-mode-offline');
-    if (offline) offline.onclick = () => {
+    offline.onclick = () => Inicio.sai(offline, () => {
         updateSetupUI();
         showScreen('screen-setup-players');
-    };
+    });
     document.getElementById('btn-go-to-advanced').onclick  = () => {
         refreshExtraCards();
         showScreen('screen-setup-advanced');
     };
+    document.getElementById('btn-back-from-players').onclick = irParaInicio;
     document.getElementById('btn-back-to-players').onclick = () => showScreen('screen-setup-players', 'volta');
 });
 
@@ -837,6 +844,7 @@ function _sincronizaSetup() {
     if (repetido)           showError(t('name_exists'));
     else if (n > 0 && n < 5) showError(t('min_players'));
     else                     showError('');
+    _mostraLinhaEditada();   // o aviso some ou aparece e as linhas mudam de altura
 }
 
 // Monta a lista inteira a partir de state.players (ao entrar na tela).
@@ -862,6 +870,22 @@ function _posicionaBarra() {
     else if (window.visualViewport) base = visualViewport.offsetTop + visualViewport.height;
     else                            base = window.innerHeight;
     barra.style.setProperty('--barra-y', (base - barra.offsetHeight) + 'px');
+    _mostraLinhaEditada();
+}
+
+// iPad deitado: o teclado toma quase metade da tela. A tela do setup sobe o
+// que faltar (--sobe, no style.css) para a linha digitada ficar acima da barra.
+// offsetTop não muda com a subida, então a conta vale no meio do movimento.
+function _mostraLinhaEditada() {
+    if (!NO_IPAD) return;
+    const barra = barraNome();
+    let sobe = 0;
+    if (linhaEditada && barra.classList.contains('aberta')) {
+        let pe = linhaEditada.offsetHeight + 12;
+        for (let e = linhaEditada; e; e = e.offsetParent) pe += e.offsetTop;
+        sobe = Math.max(0, pe - (parseFloat(barra.style.getPropertyValue('--barra-y')) || Infinity));
+    }
+    document.getElementById('screen-setup-players').style.setProperty('--sobe', sobe + 'px');
 }
 
 // Altura do teclado em --teclado: a janela de feedback sobe para o campo
@@ -893,6 +917,8 @@ function editarLinha(li) {
         barra.classList.add('aberta');
         _posicionaBarra();
     }
+    _mostraLinhaEditada();
+    setTimeout(_mostraLinhaEditada, 340);   // a linha nova termina de nascer
     campo.focus();   // precisa acontecer dentro do toque, senão o iOS não abre o teclado
 }
 
@@ -915,6 +941,7 @@ function fecharBarraNome() {
     _confirmaLinha();
     const barra = barraNome();
     if (barra) barra.classList.remove('aberta');
+    if (barra) _mostraLinhaEditada();
 }
 
 // Com a barra aberta, tocar noutra linha não pode tirar o foco do campo —
@@ -1401,7 +1428,7 @@ function processMission() {
 function startDuelChoosePhase() {
     state.duel.shooterIndex = state.revolverOwnerIndex;
     showScreen('screen-duel-choose');
-    document.getElementById('duel-owner-name').innerText = t('duel_owner_has', { name: state.players[state.duel.shooterIndex].name });
+    document.getElementById('duel-owner-name').innerHTML = t('duel_owner_has', { name: `<span class="sheriff-plaque">${escapaHtml(state.players[state.duel.shooterIndex].name)}</span>` });
 
     const targetsList = document.getElementById('duel-targets-list');
     targetsList.innerHTML = '';
@@ -1465,27 +1492,47 @@ function submitDuelAction(isShooter, didShoot) {
 
 function showDuelSuspense() {
     showScreen('screen-duel-suspense');
+    const nome = (i) => state.players[i].name;
+    document.getElementById('duel-suspense-cara').innerHTML = frenteAFrente(nome(state.duel.shooterIndex), nome(state.duel.targetIndex), null);
+    AudioManager.playSFX('click', 1.3);   // os dois sacam
     document.getElementById('btn-reveal-duel-result').onclick = () => processDuelResult();
 }
 
+// O resultado é a manchete da tela; a outra frase explica. Quando um atirou e
+// o outro não, a manchete é a traição.
+function frasesDoDuelo(chave) {
+    const [frase1, frase2 = ''] = t(chave).split('<br>');
+    return chave === 'duel_mixed' ? [frase2, frase1] : [frase1, frase2];
+}
+function mostraDesfecho(chave, idManchete, idTexto) {
+    const [titulo, texto] = frasesDoDuelo(chave);
+    const manchete = document.getElementById(idManchete);
+    manchete.textContent = titulo;
+    carimba(manchete, 900);   // depois do tiro
+    document.getElementById(idTexto).textContent = texto;
+}
+
+// O tiro toca junto com o clarão da cena (os tempos são os do style.css).
+function somDoDuelo(fim) {
+    const tiros = { atiraram: [0.5, 0.68], traicao: [0.5] }[fim];
+    if (!tiros) return AudioManager.playSFX('click', 0.55);
+    tiros.forEach(s => {
+        AudioManager.playSFX('shot', s);
+        setTimeout(() => Haptics.thud(), s * 1000);
+    });
+}
+
 function processDuelResult() {
-    if (state.duel.shooterAction || state.duel.targetAction) {
-        AudioManager.playSFX('shot'); // momento público: o resultado revela quem atirou
-        Haptics.thud();
-    }
     showScreen('screen-duel-result');
     const sShoot = state.duel.shooterAction;
     const tShoot = state.duel.targetAction;
-    // O resultado é a manchete da tela; a outra frase explica. Quando um
-    // atirou e o outro não, a manchete é a traição.
     const chave = sShoot && tShoot ? 'duel_both_shot' : (!sShoot && !tShoot ? 'duel_both_down' : 'duel_mixed');
-    const [frase1, frase2 = ''] = t(chave).split('<br>');
-    const traicao = chave === 'duel_mixed';
-    const manchete = document.getElementById('duel-result-head');
-    manchete.textContent = traicao ? frase2 : frase1;
-    carimba(manchete, 150);
-    document.getElementById('duel-result-text').textContent = traicao ? frase1 : frase2;
-    const hasIntimidation = !traicao;
+    mostraDesfecho(chave, 'duel-result-head', 'duel-result-text');
+    const fim = { duel_both_shot: 'atiraram', duel_both_down: 'baixaram', duel_mixed: 'traicao' }[chave];
+    const nome = (i) => state.players[i].name;
+    document.getElementById('duel-result-cara').innerHTML = frenteAFrente(nome(state.duel.shooterIndex), nome(state.duel.targetIndex), null, fim);
+    somDoDuelo(fim);
+    const hasIntimidation = chave !== 'duel_mixed';
 
     document.getElementById('btn-duel-result-next').onclick = () => {
         if (hasIntimidation) {
@@ -1570,19 +1617,36 @@ function showBossAssassination() {
 // FIM DE JOGO
 // ============================================
 
-// Pede avaliação na App Store em alguns fins de partida. Quem decide se o
-// aviso aparece é a Apple (no máximo 3 vezes por ano); no site não há plugin
-// e nada acontece. Espera a tela de fim assentar para não cobrir o resultado.
-const PEDE_AVALIACAO_NA_PARTIDA = [2, 5, 10, 20, 40];
-function contaPartidaEPedeAvaliacao() {
-    let n;
+// Pede avaliação na App Store no fim da partida: nunca na primeira do
+// aparelho e no máximo uma vez por semana. Quem decide se o aviso aparece é
+// a Apple (no máximo 3 vezes por ano); no site não há plugin e nada
+// acontece. Fora do aviso, há o link "Avaliar o Saloon" no menu e nas telas
+// de fim (.so-no-app), que a pessoa toca se quiser: a Apple não deixa o jogo
+// ter uma janela própria pedindo avaliação. Espera a tela de fim assentar para não cobrir o resultado,
+// e desiste se a pessoa já saiu dela.
+// `chave` vem do modo online, onde a tela de fim pode ser refeita (o app
+// reabre, a conexão volta): cada partida conta uma vez só.
+const INTERVALO_AVALIACAO = 7 * 24 * 60 * 60 * 1000;
+function contaPartidaEPedeAvaliacao(chave) {
+    let n, ultimo;
     try {
+        if (chave) {
+            if (localStorage.getItem('saloon_ultima_online') === chave) return;
+            localStorage.setItem('saloon_ultima_online', chave);
+        }
         n = (parseInt(localStorage.getItem('saloon_partidas'), 10) || 0) + 1;
         localStorage.setItem('saloon_partidas', String(n));
+        ultimo = parseInt(localStorage.getItem('saloon_avaliacao'), 10) || 0;
     } catch (e) { return; }
     const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview;
-    if (!plugin || !PEDE_AVALIACAO_NA_PARTIDA.includes(n)) return;
-    setTimeout(() => { try { plugin.requestReview().catch(() => {}); } catch (e) { /* nada */ } }, REDUCED_MOTION ? 0 : 2500);
+    if (!plugin || n < 2 || Date.now() - ultimo < INTERVALO_AVALIACAO) return;
+    setTimeout(() => {
+        if (!document.querySelector('#screen-game-over.active, #screen-online-game-over.active')) return;
+        try {
+            localStorage.setItem('saloon_avaliacao', String(Date.now()));
+            plugin.requestReview().catch(() => {});
+        } catch (e) { /* nada */ }
+    }, REDUCED_MOTION ? 0 : 2500);
 }
 
 function endGame(reason, winner) {
@@ -1635,7 +1699,7 @@ function endGame(reason, winner) {
 // TUTORIAL
 // ============================================
 
-let lastScreenId = 'screen-splash';
+let lastScreenId = 'screen-mode-select';
 
 function toggleExtra(nome) {
     const chk = document.getElementById('chk-' + nome);
