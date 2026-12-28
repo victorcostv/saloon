@@ -39,7 +39,7 @@ const AVATARES = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `avatars/avatar${n}.png`);
 const MAX_ONLINE = 10;
 // Tempos da partida (ms). No Modo Party quem conta é o telão (screen.js); na
 // sala "com tempo", os celulares (ver COM TEMPO).
-const TEMPOS = { escolha: 90000, votacao: 60000, resultadoVotacao: 4000, resultadoMissao: 3500, votacaoFechada: 6000 };
+const TEMPOS = { escolha: 60000, votacao: 60000, resultadoVotacao: 4000, resultadoMissao: 3500, votacaoFechada: 6000 };
 
 // Avisos na janela do jogo (em vez do alert() do navegador).
 const avisar = (texto) => perguntar({ titulo: texto, sim: 'OK' });
