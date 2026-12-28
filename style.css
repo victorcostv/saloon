@@ -132,6 +132,9 @@
     --font-serif:   'Barlow Condensed', sans-serif;
     --font-body:    'Barlow', sans-serif;
     --font-titulo:  'Ultra', serif;
+
+    /* A coluna do jogo: a tela inteira no celular; no meio dela numa janela larga. */
+    --coluna: min(100vw, calc(100dvh * 9 / 16));
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -202,33 +205,6 @@ body[data-cena="salao"] #cenario::after {
     background: linear-gradient(180deg, rgba(30, 7, 5, 0.65) 0%, rgba(30, 7, 5, 0.55) 45%, rgba(22, 5, 3, 0.9) 100%);
 }
 body[data-cena="fila"] #cenario { background-image: url('images/cenarios/fila.jpg'); }
-/* Janela larga (site no computador): a arte vertical fica inteira no meio,
-   e as bordas dela se apagam na cor de silhueta. */
-@media (min-aspect-ratio: 3/4) {
-    #cenario { background-size: auto 100%; }
-    body[data-cena="noite"] #cenario::after,
-    body[data-cena="salao"] #cenario::after {
-        background:
-            linear-gradient(90deg, var(--silhueta) calc(50% - 50dvh * 9 / 16), rgba(42, 11, 6, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(42, 11, 6, 0) calc(50% + 50dvh * 9 / 16 - 12vh), var(--silhueta) calc(50% + 50dvh * 9 / 16)),
-            linear-gradient(180deg, rgba(20, 6, 10, 0.55) 0%, rgba(20, 6, 10, 0.45) 45%, rgba(14, 4, 6, 0.85) 100%);
-    }
-    #cenario::after {
-        background:
-            linear-gradient(90deg, var(--silhueta) calc(50% - 50dvh * 9 / 16), rgba(42, 11, 6, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(42, 11, 6, 0) calc(50% + 50dvh * 9 / 16 - 12vh), var(--silhueta) calc(50% + 50dvh * 9 / 16)),
-            linear-gradient(180deg, rgba(42, 11, 6, 0.45) 0%, rgba(42, 11, 6, 0) 24%, rgba(42, 11, 6, 0) 55%, rgba(42, 11, 6, 0.78) 100%);
-    }
-    body.bg-winner-outlaw[data-cena="fim"] #cenario::after {
-        background:
-            linear-gradient(90deg, #140306 calc(50% - 50dvh * 9 / 16), rgba(20, 3, 6, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(20, 3, 6, 0) calc(50% + 50dvh * 9 / 16 - 12vh), #140306 calc(50% + 50dvh * 9 / 16)),
-            linear-gradient(180deg, rgba(48, 5, 7, 0.42) 0%, rgba(70, 7, 9, 0.2) 26%, rgba(70, 7, 9, 0.28) 55%, rgba(26, 4, 5, 0.76) 100%);
-    }
-    body.bg-winner-law[data-cena="fim"] #cenario::after {
-        background:
-            linear-gradient(90deg, #080B1C calc(50% - 50dvh * 9 / 16), rgba(8, 11, 28, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(8, 11, 28, 0) calc(50% + 50dvh * 9 / 16 - 12vh), #080B1C calc(50% + 50dvh * 9 / 16)),
-            linear-gradient(180deg, rgba(8, 18, 48, 0.42) 0%, rgba(8, 24, 64, 0.22) 26%, rgba(8, 24, 64, 0.3) 55%, rgba(8, 11, 28, 0.76) 100%);
-    }
-}
-
 /* Overlay de vitória/derrota — brilho nas BORDAS, por cima do cenário e atrás
    do conteúdo (z-index 1; o conteúdo fica em z-index 2 e nunca é coberto) */
 body::before {
@@ -253,13 +229,13 @@ body.bg-winner-outlaw::before {
     position: relative;
     z-index: 2;
     height: 100dvh;
-    width: min(100vw, calc(100dvh * 9 / 16));
+    width: var(--coluna);
     /* Topo soma (não max): o botão de menu fica a safe-area + 14px, então o
        conteúdo precisa da mesma folga extra, senão o botão invade o que está
        no canto superior direito em aparelhos com notch/Dynamic Island. */
     /* Embaixo, 10px da folga passam para dentro da .screen (ver lá). */
-    padding: calc(env(safe-area-inset-top) + 20px) max(20px, env(safe-area-inset-right))
-             max(10px, calc(env(safe-area-inset-bottom) - 10px)) max(20px, env(safe-area-inset-left));
+    padding: calc(env(safe-area-inset-top) + 1.25rem) max(1.25rem, env(safe-area-inset-right))
+             max(0.625rem, calc(env(safe-area-inset-bottom) - 0.625rem)) max(1.25rem, env(safe-area-inset-left));
     overflow: hidden;
 }
 
@@ -277,7 +253,7 @@ body.bg-winner-outlaw::before {
     /* A tela rola, então corta o que passa da borda — inclusive o degrau
        3D (sombra de 5–8px) dos botões do rodapé. Esta folga guarda o
        degrau; o #app-container tira os mesmos 10px, então nada sobe. */
-    padding-bottom: 10px;
+    padding-bottom: 0.625rem;
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
     animation: telaEntra 0.38s cubic-bezier(0.2, 0.8, 0.25, 1);
@@ -291,11 +267,11 @@ body.bg-winner-outlaw::before {
 .screen.volta { animation-name: telaVolta; }
 
 @keyframes telaEntra {
-    from { opacity: 0; transform: translateX(32px); }
+    from { opacity: 0; transform: translateX(2rem); }
     to   { opacity: 1; transform: none; }
 }
 @keyframes telaVolta {
-    from { opacity: 0; transform: translateX(-32px); }
+    from { opacity: 0; transform: translateX(-2rem); }
     to   { opacity: 1; transform: none; }
 }
 
@@ -313,8 +289,8 @@ body.bg-winner-outlaw::before {
 .screen.active .cascata > *:nth-child(9)  { animation-delay: 0.32s; }
 .screen.active .cascata > *:nth-child(n+10) { animation-delay: 0.36s; }
 @keyframes itemSobe {
-    from { opacity: 0; transform: translateY(18px) scale(0.94); }
-    60%  { opacity: 1; transform: translateY(-2px) scale(1.01); }
+    from { opacity: 0; transform: translateY(1.125rem) scale(0.94); }
+    60%  { opacity: 1; transform: translateY(-0.125rem) scale(1.01); }
     to   { opacity: 1; transform: none; }
 }
 
@@ -340,9 +316,9 @@ body.bg-winner-outlaw::before {
 h1, h2, h3 {
     font-family: var(--font-display);
     font-weight: 700;
-    margin-bottom: 16px;
+    margin-bottom: 1rem;
     color: var(--creme);
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -378,8 +354,8 @@ h1, h2, h3 {
 .screen > h1:first-child,
 .screen > h2:first-child,
 .screen > .titulo-tela:first-child {
-    padding-left: 54px;
-    padding-right: 54px;
+    padding-left: 3.375rem;
+    padding-right: 3.375rem;
 }
 
 /* Título de tela, solto sobre o cenário: Ultra em caixa natural, creme com
@@ -394,7 +370,7 @@ h1, h2, h3 {
     text-align: center;
     font-size: 1.6rem;
     line-height: 1.2;
-    margin-bottom: 12px;
+    margin-bottom: 0.75rem;
     text-transform: none;
     letter-spacing: 0.01em;
 }
@@ -405,7 +381,7 @@ h1, h2, h3 {
     font-weight: 600;
     font-size: 1rem;
     color: var(--creme);
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
     text-align: center;
     text-transform: uppercase;
     letter-spacing: 0.22em;
@@ -433,7 +409,7 @@ h1, h2, h3 {
 .screen > div:not([class]) > p,
 #online-duel-owner-area > p, #online-duel-action-area > p, #online-boss-action-area > p {
     color: var(--creme);
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
 }
 
 p { font-family: var(--font-body); font-weight: 500; text-transform: none; letter-spacing: normal; }
@@ -450,12 +426,12 @@ p { font-family: var(--font-body); font-weight: 500; text-transform: none; lette
 .error-msg {
     color: var(--creme);
     background: var(--fora);
-    border-radius: 14px;
-    padding: 2px 12px;
+    border-radius: 0.875rem;
+    padding: 0.125rem 0.75rem;
     font-family: var(--font-body);
     font-size: 0.95rem;
-    margin-top: 10px;
-    min-height: 22px;
+    margin-top: 0.625rem;
+    min-height: 1.375rem;
     font-weight: 800;
     text-align: center;
     display: none;
@@ -471,31 +447,31 @@ p { font-family: var(--font-body); font-weight: 500; text-transform: none; lette
 /* Some da tela, mas o leitor de tela continua lendo. */
 .sr-only {
     position: absolute !important;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    margin: -0.0625rem;
     padding: 0;
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
     border: 0;
 }
-.mt-4 { margin-top: 20px; }
-.mt-2 { margin-top: 10px; }
+.mt-4 { margin-top: 1.25rem; }
+.mt-2 { margin-top: 0.625rem; }
 .text-center { text-align: center; }
 
-:focus-visible { outline: 3px solid var(--sol); outline-offset: 2px; }
+:focus-visible { outline: 0.1875rem solid var(--sol); outline-offset: 0.125rem; }
 
 /* ════════════════════════════════════════════
    FORMULÁRIOS
    ════════════════════════════════════════════ */
 input[type="text"] {
     width: 100%;
-    padding: 15px 25px;
+    padding: 0.9375rem 1.5625rem;
     background: var(--creme);
     border: 0;
-    border-radius: 16px;
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 8px 20px rgba(42, 11, 6, 0.3);
+    border-radius: 1rem;
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3);
     color: var(--silhueta);
     font-size: 1.8rem;
     font-weight: 700;
@@ -509,7 +485,7 @@ input[type="text"] {
 input[type="text"]::placeholder { color: rgba(42, 11, 6, 0.45); }
 /* Foco: anel de 2 px em sol. */
 input[type="text"]:focus {
-    box-shadow: inset 0 0 0 2px var(--sol), 0 8px 20px rgba(42, 11, 6, 0.3);
+    box-shadow: inset 0 0 0 0.125rem var(--sol), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3);
 }
 
 /* ════════════════════════════════════════════
@@ -517,10 +493,10 @@ input[type="text"]:focus {
    papel creme. Sem o degrau 3D antigo: ao tocar, desce 2 px.
    ════════════════════════════════════════════ */
 .btn {
-    min-height: 52px;
-    padding: 0 24px;
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
     border: 0;
-    border-radius: 16px;
+    border-radius: 1rem;
     font-family: var(--font-display);
     font-size: 1.1rem;
     font-weight: 700;
@@ -530,7 +506,7 @@ input[type="text"]:focus {
     text-align: center;
     color: var(--silhueta);
     background: var(--creme);
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 8px 20px rgba(42, 11, 6, 0.3);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -540,8 +516,8 @@ input[type="text"]:focus {
     letter-spacing: 0.12em;
 }
 .btn:active {
-    transform: translateY(2px);
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 4px 10px rgba(42, 11, 6, 0.3);
+    transform: translateY(0.125rem);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.3);
 }
 
 /* Desabilitado: o mesmo botão esmaecido, mas opaco — no rodapé fixo a lista
@@ -549,25 +525,25 @@ input[type="text"]:focus {
 .btn:disabled {
     background: #D9C7A8;
     color: rgba(42, 11, 6, 0.45);
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.5) !important;
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.5) !important;
     pointer-events: none;
 }
 .btn-primary:disabled {
     background: #3A1F17;
     color: rgba(255, 241, 216, 0.42);
-    box-shadow: 0 0 0 1.5px rgba(201, 154, 82, 0.35) !important;
+    box-shadow: 0 0 0 0.09375rem rgba(201, 154, 82, 0.35) !important;
 }
-.btn.lg { width: 100%; min-height: 60px; font-size: 1.3rem; }
+.btn.lg { width: 100%; min-height: 3.75rem; font-size: 1.3rem; }
 
 /* Ação principal da tela: silhueta com aro de latão. */
 .btn-primary {
-    min-height: 60px;
+    min-height: 3.75rem;
     font-size: 1.3rem;
     background: linear-gradient(180deg, #4A1A0E, var(--silhueta));
     color: var(--creme);
-    box-shadow: inset 0 1px 0 rgba(255, 241, 216, 0.2), 0 0 0 1.5px var(--latao), 0 12px 28px rgba(42, 11, 6, 0.45);
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.2), 0 0 0 0.09375rem var(--latao), 0 0.75rem 1.75rem rgba(42, 11, 6, 0.45);
 }
-.btn-primary:active { box-shadow: inset 0 1px 0 rgba(255, 241, 216, 0.2), 0 0 0 1.5px var(--latao), 0 6px 14px rgba(42, 11, 6, 0.45); }
+.btn-primary:active { box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.2), 0 0 0 0.09375rem var(--latao), 0 0.375rem 0.875rem rgba(42, 11, 6, 0.45); }
 
 /* Escolhas binárias (votar, duelar): as cores dos dois times.
    O jogador já associa azul = Lei e vermelho = Fora-da-Lei pelas fichas e cartas. */
@@ -576,19 +552,19 @@ input[type="text"]:focus {
 }
 .btn-law {
     background: var(--lei);
-    box-shadow: inset 0 0 0 1px rgba(255, 241, 216, 0.35), 0 0 0 1.5px var(--silhueta), 0 10px 24px rgba(42, 11, 6, 0.35);
+    box-shadow: inset 0 0 0 0.0625rem rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--silhueta), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
 }
 .btn-outlaw {
     background: var(--fora);
-    box-shadow: inset 0 0 0 1px rgba(255, 241, 216, 0.35), 0 0 0 1.5px var(--silhueta), 0 10px 24px rgba(42, 11, 6, 0.35);
+    box-shadow: inset 0 0 0 0.0625rem rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--silhueta), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
 }
-.btn-law:active, .btn-outlaw:active { box-shadow: inset 0 0 0 1px rgba(255, 241, 216, 0.35), 0 0 0 1.5px var(--silhueta), 0 4px 10px rgba(42, 11, 6, 0.35); }
+.btn-law:active, .btn-outlaw:active { box-shadow: inset 0 0 0 0.0625rem rgba(255, 241, 216, 0.35), 0 0 0 0.09375rem var(--silhueta), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.35); }
 
 /* Secundários: o visual do .btn. */
 .btn-ghost, .btn-secondary {
-    min-height: 52px;
+    min-height: 3.25rem;
     font-size: 1.1rem;
-    padding: 0 24px;
+    padding: 0 1.5rem;
 }
 
 /* ════════════════════════════════════════════
@@ -599,10 +575,10 @@ input[type="text"]:focus {
     background: var(--creme);
     color: var(--silhueta);
     border: 0;
-    border-radius: 20px;
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 0 0 0 5px var(--creme), inset 0 0 0 6px rgba(201, 154, 82, 0.45), 0 14px 34px rgba(42, 11, 6, 0.38);
+    border-radius: 1.25rem;
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
 }
-.card, .setup-extras, .board-status { padding: 20px; margin-bottom: 20px; }
+.card, .setup-extras, .board-status { padding: 1.25rem; margin-bottom: 1.25rem; }
 .card h3, .card p { color: var(--silhueta); }
 .papel .text-muted, .card .text-muted, .board-status .text-muted { color: var(--tinta); }
 
@@ -611,13 +587,13 @@ input[type="text"]:focus {
    ════════════════════════════════════════════ */
 .list-group {
     list-style: none;
-    margin: 16px 0;
+    margin: 1rem 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.75rem;
 }
 .list-group li {
-    padding: 10px 25px;
+    padding: 0.625rem 1.5625rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -627,10 +603,10 @@ input[type="text"]:focus {
     color: var(--silhueta);
     background: var(--creme);
     border: 0;
-    border-radius: 16px;
+    border-radius: 1rem;
     /* Pílula de papel: o anel interno é fino e de latão; estados e listas de
        time trocam só --anel (cor) e --anel-w (espessura). */
-    box-shadow: inset 0 0 0 var(--anel-w, 1px) var(--anel, rgba(201, 154, 82, 0.7)), 0 8px 18px var(--sombra-papel, rgba(42, 11, 6, 0.28));
+    box-shadow: inset 0 0 0 var(--anel-w, 0.0625rem) var(--anel, rgba(201, 154, 82, 0.7)), 0 0.5rem 1.125rem var(--sombra-papel, rgba(42, 11, 6, 0.28));
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -639,7 +615,7 @@ input[type="text"]:focus {
     color: var(--fora);
     cursor: pointer;
     display: flex; align-items: center;
-    padding: 4px;
+    padding: 0.25rem;
     transition: transform 0.15s;
 }
 .list-group li button:hover { transform: scale(1.15); }
@@ -647,20 +623,20 @@ input[type="text"]:focus {
 /* Escolher jogadores (equipe, alvo do duelo, alvo do Chefe): grade de
    duas colunas, para até 10 nomes caberem sem rolar até o botão. */
 .selectable-list {
-    margin: 14px 0;
+    margin: 0.875rem 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 0.625rem;
 }
 /* Pílula de papel com o nome à esquerda e a marca à direita (prancha, quadro
    Equipe). O recuo da direita é o da marca, para o nome cortar antes dela;
    no iPhone SE, com 10 nomes longos, sobram ~10 letras por pílula. */
 .selectable-item {
     position: relative;
-    min-height: 52px;
-    padding: 0 42px 0 16px;
+    min-height: 3.25rem;
+    padding: 0 2.625rem 0 1rem;
     font-size: 1.2rem;
-    line-height: 52px;
+    line-height: 3.25rem;
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -670,8 +646,8 @@ input[type="text"]:focus {
     text-align: left;
     background: var(--creme);
     border: 0;
-    border-radius: 16px;
-    box-shadow: inset 0 0 0 var(--anel-w, 1px) var(--anel, rgba(201, 154, 82, 0.7)), 0 8px 18px rgba(42, 11, 6, 0.28);
+    border-radius: 1rem;
+    box-shadow: inset 0 0 0 var(--anel-w, 0.0625rem) var(--anel, rgba(201, 154, 82, 0.7)), 0 0.5rem 1.125rem rgba(42, 11, 6, 0.28);
     color: var(--silhueta);
     cursor: pointer;
     transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
@@ -685,27 +661,27 @@ input[type="text"]:focus {
 .selectable-item::after {
     content: '';
     position: absolute;
-    right: 12px; top: 50%;
-    width: 24px; height: 24px;
-    margin-top: -12px;
+    right: 0.75rem; top: 50%;
+    width: 1.5rem; height: 1.5rem;
+    margin-top: -0.75rem;
     box-sizing: border-box;
     border-radius: 50%;
-    border: 1.5px solid rgba(42, 11, 6, 0.3);
+    border: 0.09375rem solid rgba(42, 11, 6, 0.3);
 }
 .selectable-item.selected {
     background: #FFD79A;
     --anel: var(--sol);
-    --anel-w: 2px;
+    --anel-w: 0.125rem;
 }
 .selectable-item.selected::after {
     border: 0;
-    background: var(--silhueta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF1D8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat;
+    background: var(--silhueta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF1D8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 0.8125rem no-repeat;
 }
 
 /* ════════════════════════════════════════════
    HUD — FICHAS DE POKER
    ════════════════════════════════════════════ */
-.board-status { margin-top: 56px; padding: 16px; }
+.board-status { margin-top: 3.5rem; padding: 1rem; }
 
 /* .miss-sub ("2 sabotagens") é absoluto a -17px da ficha;
    a margem precisa acomodá-lo sem encostar na linha de rejeições. */
@@ -713,9 +689,9 @@ input[type="text"]:focus {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 9px;
-    margin-bottom: 32px;
-    padding: 0 4px;
+    gap: 0.5625rem;
+    margin-bottom: 2rem;
+    padding: 0 0.25rem;
 }
 
 /* ════════════════════════════════════════════
@@ -728,7 +704,7 @@ input[type="text"]:focus {
     display: block;
     width: 100%; height: 100%;
     border-radius: 50%;
-    box-shadow: 0 var(--chip-depth, 3px) 0 var(--chip-side, var(--silhueta));
+    box-shadow: 0 var(--chip-depth, 0.1875rem) 0 var(--chip-side, var(--silhueta));
     -webkit-user-drag: none;
     user-select: none;
     pointer-events: none;
@@ -754,11 +730,11 @@ input[type="text"]:focus {
 }
 
 .mission-bubble {
-    --chip-depth: 3px;
-    width: 52px; height: 52px;
+    --chip-depth: 0.1875rem;
+    width: 3.25rem; height: 3.25rem;
     flex-shrink: 0;
     position: relative;
-    perspective: 500px;
+    perspective: 31.25rem;
     transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 .mission-bubble .mb-inner {
@@ -774,11 +750,11 @@ input[type="text"]:focus {
 }
 .mission-bubble .mb-front { transform: rotateY(180deg); }
 /* A missão da vez: a ficha sobe um pouco e ganha o anel de sol da prancha. */
-.mission-bubble.current { transform: translateY(-3px); }
-.mission-bubble.current .chip-art { box-shadow: 0 0 0 3px var(--creme), 0 0 0 5px var(--sol), 0 0 18px rgba(234, 122, 28, 0.6); }
+.mission-bubble.current { transform: translateY(-0.1875rem); }
+.mission-bubble.current .chip-art { box-shadow: 0 0 0 0.1875rem var(--creme), 0 0 0 0.3125rem var(--sol), 0 0 1.125rem rgba(234, 122, 28, 0.6); }
 .miss-sub {
     position: absolute;
-    bottom: -17px; left: 50%;
+    bottom: -1.0625rem; left: 50%;
     transform: translateX(-50%);
     font-family: var(--font-body);
     font-size: 0.6rem;
@@ -792,16 +768,16 @@ input[type="text"]:focus {
 
 /* Sem rejeições o placar some (ver updateBoardUI); o vão que o separava
    das fichas encolhe, deixando só o espaço do "2 sabotagens". */
-.board-status:has(.reject-track.hidden) .mission-track { margin-bottom: 14px; }
+.board-status:has(.reject-track.hidden) .mission-track { margin-bottom: 0.875rem; }
 /* Rejeições numa linha sob a trilha, como na prancha: o placar à esquerda,
    as cinco mini-fichas à direita, separados das fichas por um filete. */
 .reject-track {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    border-top: 1px solid rgba(201, 154, 82, 0.5);
-    padding-top: 12px;
+    gap: 0.625rem;
+    border-top: 0.0625rem solid rgba(201, 154, 82, 0.5);
+    padding-top: 0.75rem;
     animation: itemSobe 0.42s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
 }
 .reject-track p { color: var(--tinta); font-size: 0.85rem; text-align: left; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
@@ -810,12 +786,12 @@ input[type="text"]:focus {
 .reject-dots {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 0.375rem;
     flex-shrink: 0;
 }
 .reject-dot {
-    --chip-depth: 2px;
-    width: 20px; height: 20px;
+    --chip-depth: 0.125rem;
+    width: 1.25rem; height: 1.25rem;
     flex-shrink: 0;
     transition: transform 0.25s;
 }
@@ -828,10 +804,10 @@ input[type="text"]:focus {
     font-family: var(--font-display);
     color: var(--silhueta);
     background: var(--creme);
-    border-radius: 999px;
-    padding: 0 14px;
+    border-radius: 62.4375rem;
+    padding: 0 0.875rem;
     line-height: 1.5;
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 6px 16px rgba(42, 11, 6, 0.3);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.375rem 1rem rgba(42, 11, 6, 0.3);
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -845,7 +821,7 @@ input[type="text"]:focus {
    descida, o padrão rola junto e dá a sensação de movimento.
    ════════════════════════════════════════════ */
 .scene-screen {
-    --sw: min(100vw, calc(100dvh * 9 / 16));
+    --sw: var(--coluna);
     padding: 0;
     overflow: hidden;
 }
@@ -894,8 +870,8 @@ input[type="text"]:focus {
     justify-content: center;
     align-items: center;
     text-align: center;
-    gap: 4px;
-    padding: 0 24px 22%;
+    gap: 0.25rem;
+    padding: 0 1.5rem 22%;
 }
 .act-table { top: 100dvh; height: 100dvh; }
 
@@ -906,7 +882,7 @@ input[type="text"]:focus {
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--creme);
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
 }
 /* O nome da vez, em Ultra, como o SALOON da abertura. --letras (marcaLetras,
    em fx.js) é a palavra mais longa: cada letra ocupa ~0,92 da altura da
@@ -916,7 +892,7 @@ input[type="text"]:focus {
     --letras: 6;
     font-family: var(--font-titulo);
     font-weight: 400;
-    font-size: min(clamp(2.4rem, 12vw, 3.6rem), calc((min(100vw, 100dvh * 9 / 16) - 56px) / (var(--letras) * 0.92 + 0.2)));
+    font-size: min(clamp(2.4rem, 12vw, 3.6rem), calc((var(--coluna) - 3.5rem) / (var(--letras) * 0.92 + 0.2)));
     word-break: keep-all;
     line-height: 1.05;
     color: var(--creme);
@@ -931,7 +907,7 @@ input[type="text"]:focus {
 /* Frases de manchete (resultado do duelo) são mais longas que um nome. */
 .scene-name.menor { font-size: clamp(1.8rem, 8.5vw, 2.5rem); text-transform: none; text-wrap: balance; }
 .scene-note {
-    margin-top: 10px;
+    margin-top: 0.625rem;
     max-width: 24ch;
     font-family: var(--font-body);
     font-weight: 500;
@@ -947,7 +923,7 @@ input[type="text"]:focus {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 64px 22px calc(14px + env(safe-area-inset-bottom));
+    padding: 4rem 1.375rem calc(0.875rem + env(safe-area-inset-bottom));
     pointer-events: none;
 }
 .scene-hud > * { pointer-events: auto; }
@@ -984,8 +960,8 @@ body.scene-mode #btn-hamburger { display: none !important; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
-    padding: 0 18px;
+    gap: 1rem;
+    padding: 0 1.125rem;
 }
 
 /* ── A CARTA ─────────────────────────────────
@@ -1002,7 +978,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
        zoom, que a placa de vídeo faz sem redesenhar a carta a cada quadro
        (animar a largura travava no celular). */
     transform: translate(-50%, -50%) translateY(-1dvh) rotate(-8deg) scale(0.475);
-    perspective: 1400px;
+    perspective: 87.5rem;
     transition: transform 0.62s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
 .card3d.big {
@@ -1023,7 +999,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     overflow: hidden;
-    box-shadow: 0 10px 22px rgba(42, 11, 6, 0.35), 0 2px 5px rgba(42, 11, 6, 0.3);
+    box-shadow: 0 0.625rem 1.375rem rgba(42, 11, 6, 0.35), 0 0.125rem 0.3125rem rgba(42, 11, 6, 0.3);
 }
 
 /* Verso: o mesmo para todo mundo — verso por time entregaria a identidade. */
@@ -1069,13 +1045,13 @@ body.scene-mode #btn-hamburger { display: none !important; }
 }
 .face-content::-webkit-scrollbar { display: none; }
 
-.face-suit { width: 3.125em; height: 3.125em; flex-shrink: 0; margin-bottom: 6px; }
+.face-suit { width: 3.125em; height: 3.125em; flex-shrink: 0; margin-bottom: 0.375rem; }
 .face-suit svg { display: block; width: 100%; height: 100%; }
 
 .face-role-name {
     font-family: var(--font-display);
     font-size: 2.1em;
-    margin-bottom: 6px;
+    margin-bottom: 0.375rem;
     line-height: 1.1;
     color: var(--suit-color);
     text-shadow: none;   /* o h1 solto na cena tem sombra; na carta clara ela borrava o nome */
@@ -1096,11 +1072,11 @@ body.scene-mode #btn-hamburger { display: none !important; }
    Contraste garantido: texto escuro sobre faixa clara */
 .face-extra {
     width: 100%;
-    margin-top: 10px;
-    padding: 8px 10px;
+    margin-top: 0.625rem;
+    padding: 0.5rem 0.625rem;
     background: #fdf3df;
-    border: 2px dashed var(--latao);
-    border-radius: 12px;
+    border: 0.125rem dashed var(--latao);
+    border-radius: 0.75rem;
     font-family: var(--font-body);
     font-size: 0.88em;
     font-weight: 800;
@@ -1113,7 +1089,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     font-size: 1.19em;
     color: var(--silhueta);
     text-shadow: none;
-    margin-bottom: 3px;
+    margin-bottom: 0.1875rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -1137,7 +1113,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 0.5rem;
     color: var(--silhueta);
 }
 .face-extra.revolver-line svg { width: 2em; height: 2em; flex-shrink: 0; }
@@ -1153,11 +1129,11 @@ body.scene-mode #btn-hamburger { display: none !important; }
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 4px;
+    gap: 0.25rem;
     text-align: center;
     padding-bottom: 12%;
 }
-.pass-acao { padding-bottom: 6px; }
+.pass-acao { padding-bottom: 0.375rem; }
 .pass-acao .btn { width: 100%; transition: transform 0.1s, box-shadow 0.1s, opacity 0.45s ease; }
 /* Aparece depois, igual ao botão da mesa. */
 .btn.surgindo { visibility: hidden; opacity: 0; }
@@ -1167,23 +1143,23 @@ body.scene-mode #btn-hamburger { display: none !important; }
    ════════════════════════════════════════════ */
 #btn-hamburger {
     position: fixed;
-    top: calc(14px + env(safe-area-inset-top));
-    right: calc(14px + env(safe-area-inset-right));
+    top: calc(0.875rem + env(safe-area-inset-top));
+    right: calc(0.875rem + env(safe-area-inset-right));
     z-index: 1300;
-    width: 44px; height: 44px;
+    width: 2.75rem; height: 2.75rem;
     border-radius: 50%;
-    padding: 5px;
+    padding: 0.3125rem;
     display: none;
     align-items: center;
     justify-content: center;
     background: var(--creme);
     color: var(--silhueta);
     border: 0;
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 6px 16px rgba(42, 11, 6, 0.3);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.375rem 1rem rgba(42, 11, 6, 0.3);
     cursor: pointer;
     transition: transform 0.12s;
 }
-#btn-hamburger:active { transform: translateY(2px); }
+#btn-hamburger:active { transform: translateY(0.125rem); }
 #btn-hamburger svg { width: 100%; height: 100%; }
 
 #side-menu-overlay {
@@ -1197,19 +1173,19 @@ body.scene-mode #btn-hamburger { display: none !important; }
     top: 0; right: 0;
     /* Desliza com transform (a placa de vídeo move sem recalcular a
        página); animar o "right" pesava no celular. */
-    transform: translateX(330px);
-    width: 290px; height: 100%;
+    transform: translateX(20.625rem);
+    width: 18.125rem; height: 100%;
     background: var(--creme);
     color: var(--silhueta);
-    border-radius: 20px 0 0 20px;
+    border-radius: 1.25rem 0 0 1.25rem;
     z-index: 1200;
     display: flex;
     flex-direction: column;
-    padding: calc(76px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
-    gap: 12px;
+    padding: calc(4.75rem + env(safe-area-inset-top)) 1.25rem calc(1.75rem + env(safe-area-inset-bottom));
+    gap: 0.75rem;
     transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.05);
     /* o filete do papel, só do lado de dentro da tela */
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 5px 0 0 0 var(--creme), inset 6px 0 0 0 rgba(201, 154, 82, 0.45), -14px 0 34px rgba(42, 11, 6, 0.38);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0.3125rem 0 0 0 var(--creme), inset 0.375rem 0 0 0 rgba(201, 154, 82, 0.45), -0.875rem 0 2.125rem rgba(42, 11, 6, 0.38);
 }
 #side-menu-panel.open { transform: none; }
 
@@ -1220,9 +1196,9 @@ body.scene-mode #btn-hamburger { display: none !important; }
     font-weight: 400;
     font-size: 1.7rem;
     text-align: center;
-    border-bottom: 1px solid rgba(201, 154, 82, 0.55);
-    padding-bottom: 10px;
-    margin-bottom: 6px;
+    border-bottom: 0.0625rem solid rgba(201, 154, 82, 0.55);
+    padding-bottom: 0.625rem;
+    margin-bottom: 0.375rem;
     text-transform: uppercase;   /* a marca é sempre SALOON */
     letter-spacing: 0.01em;
 }
@@ -1230,10 +1206,10 @@ body.scene-mode #btn-hamburger { display: none !important; }
 /* Linhas do menu: sem fundo próprio, separadas por um filete de latão. */
 .menu-btn {
     justify-content: flex-start;
-    min-height: 52px;
-    padding: 8px 6px;
+    min-height: 3.25rem;
+    padding: 0.5rem 0.375rem;
     border: 0;
-    border-bottom: 1px solid rgba(201, 154, 82, 0.55);
+    border-bottom: 0.0625rem solid rgba(201, 154, 82, 0.55);
     border-radius: 0;
     font-family: var(--font-display);
     font-weight: 700;
@@ -1245,7 +1221,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     text-align: left;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 0.75rem;
     transition: opacity 0.1s;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -1253,14 +1229,14 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .menu-btn:active { opacity: 0.6; }
 /* Ícone à esquerda, sempre do mesmo tamanho; o texto ocupa o resto. */
 .menu-ico {
-    flex: 0 0 32px;
-    width: 32px; height: 32px;
+    flex: 0 0 2rem;
+    width: 2rem; height: 2rem;
     display: flex;
     align-items: center;
     justify-content: center;
 }
-.menu-ico svg { width: 30px; height: 30px; }
-.menu-txt { flex: 1; min-width: 0; padding-top: 2px; }
+.menu-ico svg { width: 1.875rem; height: 1.875rem; }
+.menu-txt { flex: 1; min-width: 0; padding-top: 0.125rem; }
 /* Som: alto-falante com ondas; desligado, sem ondas e riscado. */
 .menu-btn .ico-risco { display: none; }
 .menu-btn.mudo .ico-risco { display: inline; }
@@ -1269,10 +1245,10 @@ body.scene-mode #btn-hamburger { display: none !important; }
 /* Bandeiras (SVG 3:2) com cantos arredondados e o contorno de silhueta. */
 .bandeira {
     display: block;
-    width: 30px; height: 20px;
-    border-radius: 4px;
+    width: 1.875rem; height: 1.25rem;
+    border-radius: 0.25rem;
     overflow: hidden;
-    box-shadow: 0 0 0 1.5px var(--silhueta);
+    box-shadow: 0 0 0 0.09375rem var(--silhueta);
 }
 .bandeira svg { display: block; width: 100%; height: 100%; }
 
@@ -1281,19 +1257,19 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .lista-idiomas {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin: 8px 0 16px;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1rem;
 }
 .lang-opt {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-height: 48px;
-    padding: 10px 14px;
+    gap: 0.875rem;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
     border: 0;
-    border-radius: 16px;
+    border-radius: 1rem;
     background: var(--creme);
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9);
     color: var(--silhueta);
     font-family: var(--font-body);
     font-weight: 600;
@@ -1304,24 +1280,24 @@ body.scene-mode #btn-hamburger { display: none !important; }
     text-transform: none;
     letter-spacing: normal;
 }
-.lang-opt.active { background: rgba(234, 122, 28, 0.15); box-shadow: inset 0 0 0 2px var(--sol); }
-.lang-bandeira { flex: 0 0 30px; }
+.lang-opt.active { background: rgba(234, 122, 28, 0.15); box-shadow: inset 0 0 0 0.125rem var(--sol); }
+.lang-bandeira { flex: 0 0 1.875rem; }
 
 /* Feedback: sobe junto com o teclado (--teclado vem do app.js). */
-#janela-feedback { padding-bottom: calc(24px + var(--teclado, 0px)); }
-#janela-feedback .confirma-caixa p { margin-bottom: 12px; }
+#janela-feedback { padding-bottom: calc(1.5rem + var(--teclado, 0rem)); }
+#janela-feedback .confirma-caixa p { margin-bottom: 0.75rem; }
 #feedback-texto {
     display: block;
     width: 100%;
-    min-height: 120px;
+    min-height: 7.5rem;
     max-height: 30dvh;
     resize: none;
-    padding: 10px 12px;
-    margin-bottom: 14px;
+    padding: 0.625rem 0.75rem;
+    margin-bottom: 0.875rem;
     border: 0;
-    border-radius: 16px;
+    border-radius: 1rem;
     background: var(--creme);
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9);
     color: var(--silhueta);
     font-family: var(--font-body);
     font-weight: 700;
@@ -1335,7 +1311,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
 }
 #feedback-texto::placeholder { color: rgba(42, 11, 6, 0.35); }
 #janela-feedback .feedback-aviso {
-    margin: -4px 0 14px;
+    margin: -0.25rem 0 0.875rem;
     color: var(--fora);
     -webkit-user-select: text;
     user-select: text;
@@ -1352,26 +1328,26 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .setup-actions {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 0.625rem;
     margin-top: auto;
-    padding-top: 16px;
+    padding-top: 1rem;
 }
 .action-row {
     display: flex;
-    gap: 10px;
+    gap: 0.625rem;
 }
 .action-row .btn {
     flex: 1;
     min-width: 0;
     font-size: 1.15rem;
-    padding: 11px 10px;
-    letter-spacing: 0.5px;
+    padding: 0.6875rem 0.625rem;
+    letter-spacing: 0.03125rem;
 }
 
 .advanced-cards-container {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 0.875rem;
 }
 
 /* Lista de jogadores do setup: mais compacta que as listas de resultado,
@@ -1385,14 +1361,14 @@ body.scene-mode #btn-hamburger { display: none !important; }
 #screen-setup-players .titulo-tela {
     font-size: 1.15rem;
     line-height: 1.2;
-    letter-spacing: 0.5px;   /* com 1px a 2ª linha quebra num iPhone de 375pt */
-    margin: 0 0 10px;
+    letter-spacing: 0.03125rem;   /* com 1px a 2ª linha quebra num iPhone de 375pt */
+    margin: 0 0 0.625rem;
 }
 #player-setup-list {
     flex: 1;
     min-height: 0;
     margin: 0;
-    gap: 6px;
+    gap: 0.375rem;
     container-type: size;
     overflow-y: auto;          /* só num aparelho muito baixo, como o SE */
     scrollbar-width: none;
@@ -1403,13 +1379,13 @@ body.scene-mode #btn-hamburger { display: none !important; }
 #player-setup-list li {
     position: relative;
     flex-shrink: 0;
-    height: 50px;
-    height: min(60px, max(38px, calc((100cqh - 60px) / 10)));
+    height: 3.125rem;
+    height: min(3.75rem, max(2.375rem, calc((100cqh - 3.75rem) / 10)));
     font-size: 1.6rem;
-    font-size: min(1.95rem, max(1.2rem, calc((100cqh - 60px) / 10 * 0.52)));
+    font-size: min(1.95rem, max(1.2rem, calc((100cqh - 3.75rem) / 10 * 0.52)));
     padding: 0;
     /* sombra curta: a lista rola e cortaria uma sombra longa nas bordas */
-    box-shadow: inset 0 0 0 var(--anel-w, 1px) var(--anel, rgba(201, 154, 82, 0.7)), 0 3px 8px rgba(42, 11, 6, 0.25);
+    box-shadow: inset 0 0 0 var(--anel-w, 0.0625rem) var(--anel, rgba(201, 154, 82, 0.7)), 0 0.1875rem 0.5rem rgba(42, 11, 6, 0.25);
     cursor: pointer;
     transition: box-shadow 0.15s, background-color 0.15s;
 }
@@ -1418,19 +1394,19 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .linha-jogador .nome {
     flex: 1;
     min-width: 0;
-    padding: 0 54px;
+    padding: 0 3.375rem;
     text-align: center;
-    letter-spacing: 1px;
+    letter-spacing: 0.0625rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 .linha-jogador .lixeira {
     position: absolute;
-    right: 10px;
+    right: 0.625rem;
     top: 0;
     bottom: 0;
-    padding: 0 6px;
+    padding: 0 0.375rem;
     color: var(--silhueta);
 }
 .linha-jogador .lixeira:hover  { transform: none; }
@@ -1439,7 +1415,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
    (o "lugar livre" da prancha). */
 #player-setup-list li.vazia {
     background: rgba(255, 241, 216, 0.72);
-    border: 1.5px dashed rgba(42, 11, 6, 0.25);
+    border: 0.09375rem dashed rgba(42, 11, 6, 0.25);
     box-shadow: none;
     color: rgba(42, 11, 6, 0.5);
 }
@@ -1452,41 +1428,41 @@ body.scene-mode #btn-hamburger { display: none !important; }
     border: 0;
     color: var(--silhueta);
     --anel: var(--sol);
-    --anel-w: 3px;
-    box-shadow: inset 0 0 0 var(--anel-w) var(--anel), 0 3px 8px rgba(42, 11, 6, 0.25);
+    --anel-w: 0.1875rem;
+    box-shadow: inset 0 0 0 var(--anel-w) var(--anel), 0 0.1875rem 0.5rem rgba(42, 11, 6, 0.25);
 }
 .linha-jogador.editando .nome::after {
     content: '';
     display: inline-block;
-    width: 3px;
+    width: 0.1875rem;
     height: 0.8em;
-    margin-left: 3px;
+    margin-left: 0.1875rem;
     vertical-align: -0.06em;
     background: var(--silhueta);
     animation: cursorPisca 1s steps(1) infinite;
 }
 @keyframes cursorPisca { 50% { opacity: 0; } }
 /* Nome repetido: anel vermelho nas duas linhas até alguém corrigir. */
-#player-setup-list li.repetido { --anel: var(--fora); --anel-w: 2px; }
+#player-setup-list li.repetido { --anel: var(--fora); --anel-w: 0.125rem; }
 /* A linha nova desce de trás da anterior e empurra o resto com suavidade;
    a que sai encolhe de volta. A margem negativa é a altura da linha + vão. */
 #player-setup-list li.nasce { animation: linhaNasce 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
 #player-setup-list li.some  { animation: linhaSome 0.22s ease-in forwards; pointer-events: none; }
 @keyframes linhaNasce {
-    from { opacity: 0; margin-top: -56px; margin-top: calc(-1 * min(60px, max(38px, calc((100cqh - 60px) / 10))) - 6px); transform: scale(0.96); }
+    from { opacity: 0; margin-top: -3.5rem; margin-top: calc(-1 * min(3.75rem, max(2.375rem, calc((100cqh - 3.75rem) / 10))) - 0.375rem); transform: scale(0.96); }
     to   { opacity: 1; margin-top: 0; transform: none; }
 }
 @keyframes linhaSome {
-    to   { opacity: 0; margin-top: -56px; margin-top: calc(-1 * min(60px, max(38px, calc((100cqh - 60px) / 10))) - 6px); transform: scale(0.96); }
+    to   { opacity: 0; margin-top: -3.5rem; margin-top: calc(-1 * min(3.75rem, max(2.375rem, calc((100cqh - 3.75rem) / 10))) - 0.375rem); transform: scale(0.96); }
 }
 
 /* Rodapé do setup: "Como jogar" e "Próximo" lado a lado, para sobrar
    altura para a lista. O aviso de erro entra em cima deles. */
-#screen-setup-players .setup-actions { padding-top: 12px; gap: 8px; }
+#screen-setup-players .setup-actions { padding-top: 0.75rem; gap: 0.5rem; }
 #screen-setup-players .setup-actions .error-msg { margin-top: 0; }
 #screen-setup-players .action-row .btn {
     font-size: 1.1rem;
-    padding: 0 10px;
+    padding: 0 0.625rem;
 }
 #btn-go-to-advanced { flex: 1.4; }
 
@@ -1498,14 +1474,14 @@ body.scene-mode #btn-hamburger { display: none !important; }
     top: 0;
     left: 50%;
     z-index: 60;
-    width: min(100vw, calc(100dvh * 9 / 16));
+    width: var(--coluna);
     display: none;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
     background: #fff7ec;
-    border-top: 3px solid var(--latao);
-    box-shadow: 0 -6px 16px rgba(42, 11, 6, 0.18);
+    border-top: 0.1875rem solid var(--latao);
+    box-shadow: 0 -0.375rem 1rem rgba(42, 11, 6, 0.18);
     transform: translate(-50%, var(--barra-y, 100dvh));
     transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1523,21 +1499,21 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .barra-nome input[type="text"] {
     flex: 1;
     min-width: 0;
-    height: 46px;
-    padding: 0 14px;
+    height: 2.875rem;
+    padding: 0 0.875rem;
     border: 0;
-    border-radius: 16px;
+    border-radius: 1rem;
     background: var(--creme);
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9);
     font-size: 1.5rem;
     text-align: left;
 }
-.barra-nome input[type="text"]:focus { box-shadow: inset 0 0 0 2px var(--sol); }
+.barra-nome input[type="text"]:focus { box-shadow: inset 0 0 0 0.125rem var(--sol); }
 .barra-nome input:focus-visible { outline: none; }
 .barra-nome button {
     background: none;
     border: 0;
-    padding: 8px 6px;
+    padding: 0.5rem 0.375rem;
     font-family: var(--font-display);
     font-size: 1.5rem;
     color: var(--silhueta);
@@ -1552,29 +1528,29 @@ body.scene-mode #btn-hamburger { display: none !important; }
     position: relative;
     background: var(--creme);
     border: 0;
-    border-radius: 20px;
-    padding: 14px 16px;
+    border-radius: 1.25rem;
+    padding: 0.875rem 1rem;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 0.875rem;
     cursor: pointer;
     transition: transform 0.1s, box-shadow 0.15s;
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 0 0 0 5px var(--creme), inset 0 0 0 6px rgba(201, 154, 82, 0.45), 0 14px 34px rgba(42, 11, 6, 0.38);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
 }
 .mode-card:active { transform: scale(0.98); }
 .mode-card.selected {
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 0 0 0 5px var(--creme), inset 0 0 0 6px rgba(201, 154, 82, 0.45), 0 0 0 2px var(--sol), 0 14px 34px rgba(42, 11, 6, 0.38);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45), 0 0 0 0.125rem var(--sol), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
 }
 
 .card-icon-container {
-    width: 62px; height: 62px;
+    width: 3.875rem; height: 3.875rem;
     display: flex;
     justify-content: center;
     align-items: center;
     flex-shrink: 0;
 }
 /* Medalhas ilustradas dos extras: redondas, com um filete escuro e sombra curta. */
-.rule-icon { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(42, 11, 6, 0.6), 0 4px 10px rgba(42, 11, 6, 0.35); }
+.rule-icon { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 0.0625rem rgba(42, 11, 6, 0.6), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.35); }
 .card-content { flex: 1; min-width: 0; }
 .rule-title {
     font-family: var(--font-display);
@@ -1590,9 +1566,9 @@ body.scene-mode #btn-hamburger { display: none !important; }
 /* Interruptor: trilho escuro translúcido com a bolinha creme; ligado, o
    trilho fica --sol e a bolinha corre para a direita. */
 .custom-checkbox {
-    width: 52px; height: 32px;
+    width: 3.25rem; height: 2rem;
     border: 0;
-    border-radius: 999px;
+    border-radius: 62.4375rem;
     display: block;
     background: rgba(42, 11, 6, 0.16);
     position: relative;
@@ -1601,11 +1577,11 @@ body.scene-mode #btn-hamburger { display: none !important; }
 .custom-checkbox::after {
     content: '';
     position: absolute;
-    top: 4px; left: 4px;
-    width: 24px; height: 24px;
+    top: 0.25rem; left: 0.25rem;
+    width: 1.5rem; height: 1.5rem;
     border-radius: 50%;
     background: var(--creme);
-    box-shadow: 0 1px 3px rgba(42, 11, 6, 0.35);
+    box-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.35);
     transition: transform 0.15s;
 }
 .hidden-check { display: none; }
@@ -1613,14 +1589,14 @@ body.scene-mode #btn-hamburger { display: none !important; }
     background: var(--sol);
 }
 .hidden-check:checked + .custom-checkbox::after, .custom-checkbox.checked-visual::after {
-    transform: translateX(20px);
-    box-shadow: 0 1px 3px rgba(42, 11, 6, 0.4);
+    transform: translateX(1.25rem);
+    box-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.4);
 }
 
 /* No fluxo, à direita do texto: encostado no canto arredondado
    o círculo ficava cortado pela borda do card. */
 .info-btn {
-    width: 28px; height: 28px;
+    width: 1.75rem; height: 1.75rem;
     flex-shrink: 0;
     background: var(--silhueta);
     color: var(--creme);
@@ -1644,38 +1620,38 @@ body.scene-mode #btn-hamburger { display: none !important; }
 /* padding-bottom reserva a altura do botão fixo, senão os últimos
    nomes da lista ficam escondidos atrás dele. */
 .roles-reveal-final {
-    margin-top: 16px;
-    padding-bottom: 88px;
+    margin-top: 1rem;
+    padding-bottom: 5.5rem;
 }
 .roles-reveal-final h3 {
     font-family: var(--font-display);
     font-size: 1.3rem;
     color: var(--creme);
     paint-order: stroke fill;
-    margin: 0 0 8px;
+    margin: 0 0 0.5rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
 .roles-reveal-final h3.time-lei  { -webkit-text-stroke: 0.07em var(--lei-tinta); }
-.roles-reveal-final h3.time-fora { -webkit-text-stroke: 0.07em var(--fora-tinta); margin-top: 20px; }
+.roles-reveal-final h3.time-fora { -webkit-text-stroke: 0.07em var(--fora-tinta); margin-top: 1.25rem; }
 .roles-reveal-final .list-group { margin: 0; }
 
 /* Cada lista carrega a cor do seu time, como as fichas e as cartas. */
-#final-law-list li, #online-final-law-list li { --anel: var(--lei); --anel-w: 2px; color: var(--lei-tinta); }
-#final-outlaw-list li, #online-final-outlaw-list li { --anel: var(--fora); --anel-w: 2px; color: var(--fora-tinta); }
+#final-law-list li, #online-final-law-list li { --anel: var(--lei); --anel-w: 0.125rem; color: var(--lei-tinta); }
+#final-outlaw-list li, #online-final-outlaw-list li { --anel: var(--fora); --anel-w: 0.125rem; color: var(--fora-tinta); }
 
 /* Lista compacta: ícone do papel (o mesmo da carta), nome e cargo. */
-#final-law-list, #final-outlaw-list { gap: 6px; }
+#final-law-list, #final-outlaw-list { gap: 0.375rem; }
 .roles-reveal-final .final-li {
     justify-content: flex-start;
-    gap: 10px;
-    padding: 5px 16px 5px 8px;
+    gap: 0.625rem;
+    padding: 0.3125rem 1rem 0.3125rem 0.5rem;
     font-size: 1.35rem;
 }
-.final-li .final-icone { width: 30px; height: 30px; flex-shrink: 0; }
+.final-li .final-icone { width: 1.875rem; height: 1.875rem; flex-shrink: 0; }
 .final-li .final-icone svg { display: block; width: 100%; height: 100%; }
 .final-li .final-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.final-li .final-cargo { font-size: 0.85rem; letter-spacing: 1px; opacity: 0.85; }
+.final-li .final-cargo { font-size: 0.85rem; letter-spacing: 0.0625rem; opacity: 0.85; }
 
 /* Lista longa (até 10 jogadores) não pode empurrar o botão para fora da tela. */
 #btn-play-again {
@@ -1689,12 +1665,12 @@ body.scene-mode #btn-hamburger { display: none !important; }
 @media (max-height: 760px) {
     #screen-game-over #game-over-title { font-size: 1.7rem !important; }
     #screen-game-over #game-over-reason { font-size: 0.95rem; line-height: 1.35; margin-bottom: 0; }
-    .roles-reveal-final { margin-top: 6px; }
-    .roles-reveal-final h3 { font-size: 1.1rem; margin-bottom: 4px; }
-    .roles-reveal-final h3.time-fora { margin-top: 10px; }
-    #final-law-list, #final-outlaw-list { gap: 4px; }
-    .roles-reveal-final .final-li { padding: 2px 14px 2px 6px; font-size: 1.15rem; }
-    .final-li .final-icone { width: 24px; height: 24px; }
+    .roles-reveal-final { margin-top: 0.375rem; }
+    .roles-reveal-final h3 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+    .roles-reveal-final h3.time-fora { margin-top: 0.625rem; }
+    #final-law-list, #final-outlaw-list { gap: 0.25rem; }
+    .roles-reveal-final .final-li { padding: 0.125rem 0.875rem 0.125rem 0.375rem; font-size: 1.15rem; }
+    .final-li .final-icone { width: 1.5rem; height: 1.5rem; }
 }
 
 /* ════════════════════════════════════════════
@@ -1747,20 +1723,20 @@ body.scene-mode #btn-hamburger { display: none !important; }
 /* "Quem é o Fora da Lei?" logo abaixo de SALOON. */
 #screen-splash .splash-sub {
     position: absolute;
-    top: calc(26dvh + min(14.2vw, 6.6dvh) + 14px);
+    top: calc(26dvh + min(14.2vw, 6.6dvh) + 0.875rem);
     left: 0; right: 0;
     pointer-events: none;
     transition: opacity 0.9s ease 0.35s;
 }
 .splash-cta {
     position: absolute;
-    bottom: calc(env(safe-area-inset-bottom) + 34px);
+    bottom: calc(env(safe-area-inset-bottom) + 2.125rem);
     left: 0; right: 0;
     text-align: center;
     font-family: var(--font-display);
     font-size: 1.7rem;
     color: var(--creme);
-    text-shadow: -1.5px -1.5px 0 var(--silhueta), 1.5px -1.5px 0 var(--silhueta), -1.5px 1.5px 0 var(--silhueta), 1.5px 1.5px 0 var(--silhueta), 0 3px 0 var(--silhueta);
+    text-shadow: -0.09375rem -0.09375rem 0 var(--silhueta), 0.09375rem -0.09375rem 0 var(--silhueta), -0.09375rem 0.09375rem 0 var(--silhueta), 0.09375rem 0.09375rem 0 var(--silhueta), 0 0.1875rem 0 var(--silhueta);
     animation: splashBreath 2s ease-in-out infinite;
     transition: opacity 0.6s ease 1.2s;
     text-transform: uppercase;
@@ -1871,20 +1847,20 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 .tut-area { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tut-rolar {
     position: absolute;
-    left: 50%; bottom: 10px;
+    left: 50%; bottom: 0.625rem;
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px 16px 9px 18px;
+    gap: 0.5625rem;
+    padding: 0.5625rem 1rem 0.5625rem 1.125rem;
     border: 0;
-    border-radius: 999px;
+    border-radius: 62.4375rem;
     background: var(--creme);
     color: var(--silhueta);
     font-family: var(--font-display);
     font-size: 1.1rem;
     white-space: nowrap;
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 8px 18px rgba(42, 11, 6, 0.3);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.5rem 1.125rem rgba(42, 11, 6, 0.3);
     cursor: pointer;
     transform: translateX(-50%);
     animation: rolarPula 1.6s ease-in-out infinite;
@@ -1893,43 +1869,43 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     letter-spacing: 0.06em;
 }
 .tut-rolar .seta {
-    width: 9px; height: 9px;
-    border-right: 3px solid currentColor;
-    border-bottom: 3px solid currentColor;
-    transform: translateY(-3px) rotate(45deg);
+    width: 0.5625rem; height: 0.5625rem;
+    border-right: 0.1875rem solid currentColor;
+    border-bottom: 0.1875rem solid currentColor;
+    transform: translateY(-0.1875rem) rotate(45deg);
 }
 .tut-rolar.escondida { opacity: 0; visibility: hidden; pointer-events: none; }
 @keyframes rolarPula {
     0%, 100% { transform: translateX(-50%) translateY(0); }
-    50%      { transform: translateX(-50%) translateY(5px); }
+    50%      { transform: translateX(-50%) translateY(0.3125rem); }
 }
 .tut-scroll::-webkit-scrollbar { display: none; width: 0; }
 
-.tut-scroll .card { padding: 16px 18px; margin-bottom: 14px; }
+.tut-scroll .card { padding: 1rem 1.125rem; margin-bottom: 0.875rem; }
 .tut-scroll .card h2 {
     font-family: var(--font-display);
     font-size: 1.6rem;
     color: var(--silhueta);
     line-height: 1;
-    margin-bottom: 10px;
+    margin-bottom: 0.625rem;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.5rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
 .tut-scroll .card p { font-size: 0.92rem; color: var(--tinta); line-height: 1.45; font-family: var(--font-body); text-transform: none; letter-spacing: normal; }
 .tut-scroll .card p strong { color: var(--silhueta); }
-.tut-scroll .card p + p { margin-top: 8px; }
+.tut-scroll .card p + p { margin-top: 0.5rem; }
 /* Frase de abertura do "Como jogar", solta sobre o cenário. */
 .tut-sub {
     text-align: center;
     color: var(--creme);
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
     font-family: var(--font-body);
     font-weight: 600;
     font-size: 0.95rem;
-    margin: 0 0 12px;
+    margin: 0 0 0.75rem;
     text-transform: none;
     letter-spacing: normal;
 }
@@ -1939,14 +1915,14 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
    Mesma montagem da carta da mesa: a FRENTE é a face girada e o miolo fica
    em 180° no estado final. Com o verso girado, o Safari do iPhone deixava
    o texto da frente vazar por trás. */
-.teams { display: flex; gap: 14px; justify-content: center; margin: 12px 0 16px; }
+.teams { display: flex; gap: 0.875rem; justify-content: center; margin: 0.75rem 0 1rem; }
 .mini-card {
     --giro: -3deg;
     flex: 1;
-    max-width: 148px;
+    max-width: 9.25rem;
     aspect-ratio: 5 / 7;
     position: relative;
-    perspective: 800px;
+    perspective: 50rem;
     transform: rotate(var(--giro));
 }
 .mini-card.team-outlaw { --giro: 3deg; }
@@ -1961,7 +1937,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     border-radius: 5% / 3.6%;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    box-shadow: 0 6px 14px rgba(42, 11, 6, 0.28), 0 1px 3px rgba(42, 11, 6, 0.25);
+    box-shadow: 0 0.375rem 0.875rem rgba(42, 11, 6, 0.28), 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.25);
 }
 .mini-frente {
     transform: rotateY(180deg);
@@ -1975,7 +1951,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 }
 .mini-frente > :not(.face-frame) { position: relative; z-index: 1; }
 .mini-verso { background: url('images/card-back.jpg') center / 100% 100% no-repeat; }
-.mini-card .mini-icone { width: 32px; height: 32px; flex-shrink: 0; }
+.mini-card .mini-icone { width: 2rem; height: 2rem; flex-shrink: 0; }
 .mini-card .mini-icone svg { display: block; width: 100%; height: 100%; }
 .mini-card .nome {
     font-family: var(--font-display);
@@ -1983,7 +1959,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     line-height: 1;
     text-wrap: balance;
     color: var(--suit-color);
-    margin-top: 5px;
+    margin-top: 0.3125rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -1993,20 +1969,20 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     font-weight: 800;
     color: var(--tinta);
     line-height: 1.25;
-    margin-top: 4px;
+    margin-top: 0.25rem;
     text-transform: none;
     letter-spacing: normal;
 }
 
 /* Fichas ilustrativas: as mesmas PNG do tabuleiro. As de missões já
    jogadas têm o verso numerado e a frente com o resultado. */
-.chips-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 12px 0 10px; }
+.chips-row { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin: 0.75rem 0 0.625rem; }
 .tut-ficha {
-    --chip-depth: 3px;
+    --chip-depth: 0.1875rem;
     position: relative;
-    width: 44px; height: 44px;
+    width: 2.75rem; height: 2.75rem;
     flex-shrink: 0;
-    perspective: 400px;
+    perspective: 25rem;
 }
 .tut-ficha .chip-num { font-size: 1.05rem; }
 .tf-inner { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -2016,32 +1992,32 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     -webkit-backface-visibility: hidden;
 }
 .tf-frente { transform: rotateY(180deg); }
-.tut-h2-img { display: inline-block; width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
-.chip-legenda { display: flex; justify-content: center; gap: 18px; font-family: var(--font-body); font-size: 0.74rem; font-weight: 800; color: var(--tinta); text-transform: none; letter-spacing: normal; }
+.tut-h2-img { display: inline-block; width: 1.875rem; height: 1.875rem; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+.chip-legenda { display: flex; justify-content: center; gap: 1.125rem; font-family: var(--font-body); font-size: 0.74rem; font-weight: 800; color: var(--tinta); text-transform: none; letter-spacing: normal; }
 .chip-legenda i { font-style: normal; }
-.chip-legenda .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.chip-legenda .dot { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.25rem; vertical-align: -0.0625rem; }
 
 /* Trilha da rodada */
-.trilha { position: relative; padding-left: 56px; margin-top: 8px; }
+.trilha { position: relative; padding-left: 3.5rem; margin-top: 0.5rem; }
 .trilha::before {
     content: '';
     position: absolute;
-    left: 22px; top: 20px; bottom: 20px;
-    border-left: 4px dashed var(--latao);
+    left: 1.375rem; top: 1.25rem; bottom: 1.25rem;
+    border-left: 0.25rem dashed var(--latao);
     opacity: 0.45;
 }
-.passo { position: relative; padding: 2px 0 18px; }
+.passo { position: relative; padding: 0.125rem 0 1.125rem; }
 .passo:last-child { padding-bottom: 0; }
 .passo .num {
     position: absolute;
-    left: -56px; top: 0;
-    width: 46px; height: 46px;
+    left: -3.5rem; top: 0;
+    width: 2.875rem; height: 2.875rem;
     border-radius: 50%;
-    border: 2px solid var(--latao);
+    border: 0.125rem solid var(--latao);
     background:
         radial-gradient(circle, var(--creme) 0 61%, transparent 61.5%),
         repeating-conic-gradient(from -7.5deg, var(--sol) 0deg 15deg, var(--creme) 15deg 45deg);
-    box-shadow: 0 0 0 1px rgba(42, 11, 6, 0.25), 0 4px 10px rgba(42, 11, 6, 0.25);
+    box-shadow: 0 0 0 0.0625rem rgba(42, 11, 6, 0.25), 0 0.25rem 0.625rem rgba(42, 11, 6, 0.25);
 }
 .passo .num span {
     position: absolute; inset: 0;
@@ -2049,7 +2025,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     font-family: var(--font-display);
     font-size: 1.4rem;
     color: var(--silhueta);
-    padding-top: 2px;
+    padding-top: 0.125rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -2060,8 +2036,8 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     line-height: 1.1;
     display: flex;
     align-items: center;
-    gap: 7px;
-    margin-bottom: 2px;
+    gap: 0.4375rem;
+    margin-bottom: 0.125rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -2071,16 +2047,16 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 /* Alertas e notas */
 .alerta {
     background: rgba(196, 50, 31, 0.07);
-    border: 1.5px dashed var(--fora);
-    border-radius: 12px;
-    padding: 10px 12px;
+    border: 0.09375rem dashed var(--fora);
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.75rem;
     font-family: var(--font-body);
     font-size: 0.85rem;
     font-weight: 800;
     color: var(--silhueta);
-    margin-top: 14px;
+    margin-top: 0.875rem;
     display: flex;
-    gap: 8px;
+    gap: 0.5rem;
     align-items: flex-start;
     text-transform: none;
     letter-spacing: normal;
@@ -2088,12 +2064,12 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 .alerta .bang { font-family: var(--font-display); font-size: 1.5rem; color: var(--fora); line-height: 1; text-transform: uppercase; letter-spacing: 0.06em; }
 .alerta strong { color: var(--fora); }
 .nota {
-    border-radius: 12px;
-    padding: 8px 12px;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.75rem;
     font-family: var(--font-body);
     font-size: 0.82rem;
     font-weight: 800;
-    margin-top: 10px;
+    margin-top: 0.625rem;
     text-transform: none;
     letter-spacing: normal;
 }
@@ -2106,8 +2082,8 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
    escalona o que entra junto. */
 .tut-scroll {
     /* As bordas da rolagem somem num degradê, em vez de cortar seco. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1rem, #000 calc(100% - 1.5rem), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 1rem, #000 calc(100% - 1.5rem), transparent 100%);
 }
 .tut-scroll .revela {
     transition: opacity 0.5s ease var(--atraso, 0s),
@@ -2115,7 +2091,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 }
 
 /* Blocos: sobem e aparecem. */
-.tut-scroll > .revela:not(.visivel) { opacity: 0; transform: translateY(28px) scale(0.97); }
+.tut-scroll > .revela:not(.visivel) { opacity: 0; transform: translateY(1.75rem) scale(0.97); }
 .tut-scroll .alerta.revela:not(.visivel),
 .tut-scroll .nota.revela:not(.visivel) { opacity: 0; transform: scale(0.94); }
 
@@ -2127,7 +2103,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 .teams.visivel .mini-card + .mini-card { animation-delay: 2.3s; }
 @keyframes miniFlutua {
     0%, 100% { transform: rotate(var(--giro)) translateY(0); }
-    50%      { transform: rotate(calc(var(--giro) * 0.3)) translateY(-5px); }
+    50%      { transform: rotate(calc(var(--giro) * 0.3)) translateY(-0.3125rem); }
 }
 
 /* Fichas: caem na mesa uma a uma; as das missões jogadas viram para o
@@ -2136,7 +2112,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     transition: opacity 0.3s ease calc(var(--atraso, 0s) + var(--i) * 0.12s),
                 transform 0.55s cubic-bezier(0.3, 1.45, 0.5, 1) calc(var(--atraso, 0s) + var(--i) * 0.12s);
 }
-.chips-row.revela:not(.visivel) .tut-ficha { opacity: 0; transform: translateY(-30px) scale(1.2); }
+.chips-row.revela:not(.visivel) .tut-ficha { opacity: 0; transform: translateY(-1.875rem) scale(1.2); }
 .tut-ficha.resolvida .tf-inner {
     transform: rotateY(180deg);
     transition: transform 0.6s cubic-bezier(0.3, 0.85, 0.3, 1) calc(var(--atraso, 0s) + 0.9s + var(--i) * 0.25s);
@@ -2145,7 +2121,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 .chips-row.visivel .tut-ficha.atual { animation: fichaAtual 1.8s ease-in-out 2s infinite; }
 @keyframes fichaAtual {
     0%, 100% { transform: none; filter: none; }
-    50%      { transform: translateY(-3px) scale(1.1); filter: drop-shadow(0 0 6px var(--sol)); }
+    50%      { transform: translateY(-0.1875rem) scale(1.1); filter: drop-shadow(0 0 0.375rem var(--sol)); }
 }
 .tut-scroll .chip-legenda.revela { transition-delay: calc(var(--atraso, 0s) + 1.4s); }
 .tut-scroll .chip-legenda.revela:not(.visivel) { opacity: 0; }
@@ -2154,7 +2130,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
    número gira como uma ficha. */
 .trilha.revela::before { transform-origin: top; transition: transform 1.4s ease 0.2s; }
 .trilha.revela:not(.visivel)::before { transform: scaleY(0); }
-.tut-scroll .passo.revela:not(.visivel) { opacity: 0; transform: translateX(-16px); }
+.tut-scroll .passo.revela:not(.visivel) { opacity: 0; transform: translateX(-1rem); }
 .passo.visivel .num { animation: numGira 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) var(--atraso, 0s) backwards; }
 @keyframes numGira { from { transform: rotate(-200deg) scale(0.4); } }
 
@@ -2168,7 +2144,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 }
 .card.visivel .tut-h2-img { animation: coice 0.6s ease calc(var(--atraso, 0s) + 0.5s); }
 @keyframes coice {
-    30% { transform: rotate(-20deg) translateX(-3px); }
+    30% { transform: rotate(-20deg) translateX(-0.1875rem); }
     60% { transform: rotate(5deg); }
 }
 
@@ -2188,20 +2164,20 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     font-weight: 800;
     font-size: 0.9rem;
     color: var(--creme);
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
-    margin-top: 8px;
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
+    margin-top: 0.5rem;
     text-transform: none;
     letter-spacing: normal;
 }
-.chip-row { display: flex; gap: 24px; align-items: flex-start; justify-content: center; }
-.chip-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.chip-row { display: flex; gap: 1.5rem; align-items: flex-start; justify-content: center; }
+.chip-col { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
 
 .decision-chip {
-    --chip-depth: 5px;
-    width: min(34vw, 138px);
+    --chip-depth: 0.3125rem;
+    width: min(34vw, 8.625rem);
     aspect-ratio: 1;
     position: relative;
-    perspective: 800px;
+    perspective: 50rem;
     opacity: 0;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -2210,8 +2186,8 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 .decision-chip.thrown { animation: dcThrow 0.62s cubic-bezier(0.16,0.9,0.28,1) forwards; }
 @keyframes dcThrow {
     0%   { opacity: 0; transform: translate(80vw, 55vh) rotate(440deg) scale(0.4); }
-    65%  { opacity: 1; transform: translate(-3px,-3px) rotate(-10deg) scale(1.06); }
-    82%  { transform: translate(1px,1px) rotate(3deg) scale(0.98); }
+    65%  { opacity: 1; transform: translate(-0.1875rem,-0.1875rem) rotate(-10deg) scale(1.06); }
+    82%  { transform: translate(0.0625rem,0.0625rem) rotate(3deg) scale(0.98); }
     100% { opacity: 1; transform: translate(0,0) rotate(0deg) scale(1); }
 }
 .decision-chip .dc-inner {
@@ -2235,7 +2211,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     font-size: 1.5rem;
     color: var(--creme);
     line-height: 1;
-    text-shadow: -1.5px -1.5px 0 var(--silhueta), 1.5px -1.5px 0 var(--silhueta), -1.5px 1.5px 0 var(--silhueta), 1.5px 1.5px 0 var(--silhueta), 0 3px 0 var(--silhueta);
+    text-shadow: -0.09375rem -0.09375rem 0 var(--silhueta), 0.09375rem -0.09375rem 0 var(--silhueta), -0.09375rem 0.09375rem 0 var(--silhueta), 0.09375rem 0.09375rem 0 var(--silhueta), 0 0.1875rem 0 var(--silhueta);
     transition: opacity 0.3s;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -2243,26 +2219,26 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 .chip-col.some .chip-rotulo { opacity: 0; }
 
 /* recolhimento sigiloso ao centro */
-.decision-chip.recolhe-esq { translate: calc(50% + 12px) 0; scale: 0.92; z-index: 1; }
-.decision-chip.recolhe-dir { translate: calc(-50% - 12px) 0; scale: 0.92; rotate: 8deg; z-index: 2; }
+.decision-chip.recolhe-esq { translate: calc(50% + 0.75rem) 0; scale: 0.92; z-index: 1; }
+.decision-chip.recolhe-dir { translate: calc(-50% - 0.75rem) 0; scale: 0.92; rotate: 8deg; z-index: 2; }
 
 .decision-chip.nega .dc-inner { animation: dcNega 0.4s ease; }
 @keyframes dcNega {
     0%,100% { transform: translateX(0); }
-    25% { transform: translateX(-9px); }
-    50% { transform: translateX(9px); }
-    75% { transform: translateX(-5px); }
+    25% { transform: translateX(-0.5625rem); }
+    50% { transform: translateX(0.5625rem); }
+    75% { transform: translateX(-0.3125rem); }
 }
 .aviso-lei {
-    margin-top: 18px;
+    margin-top: 1.125rem;
     text-align: center;
     font-family: var(--font-body);
     font-weight: 900;
     font-size: 0.9rem;
     color: var(--creme);
     background: var(--fora);
-    border-radius: 14px;
-    padding: 6px 14px;
+    border-radius: 0.875rem;
+    padding: 0.375rem 0.875rem;
     opacity: 0;
     transition: opacity 0.25s;
     text-transform: none;
@@ -2271,12 +2247,12 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 .aviso-lei.on { opacity: 1; animation: aLei 0.7s ease; }
 @keyframes aLei { 0%,100% { transform: scale(1); } 30% { transform: scale(1.1); } }
 .chip-confirm {
-    margin-top: 20px;
+    margin-top: 1.25rem;
     text-align: center;
     font-family: var(--font-display);
     font-size: 1.7rem;
     color: var(--creme);
-    text-shadow: -1.5px -1.5px 0 var(--silhueta), 1.5px -1.5px 0 var(--silhueta), -1.5px 1.5px 0 var(--silhueta), 1.5px 1.5px 0 var(--silhueta), 0 3px 0 var(--silhueta);
+    text-shadow: -0.09375rem -0.09375rem 0 var(--silhueta), 0.09375rem -0.09375rem 0 var(--silhueta), -0.09375rem 0.09375rem 0 var(--silhueta), 0.09375rem 0.09375rem 0 var(--silhueta), 0 0.1875rem 0 var(--silhueta);
     opacity: 0;
     transform: scale(0.7);
     transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2,1.4,0.4,1);
@@ -2298,7 +2274,7 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     font-family: var(--font-body);
     font-weight: 800;
     font-size: 0.88rem;
-    margin: 4px 0 6px;
+    margin: 0.25rem 0 0.375rem;
     text-transform: none;
     letter-spacing: normal;
 }
@@ -2315,16 +2291,16 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 0.75rem;
 }
 .rc-linha {
     display: flex;
     justify-content: center;
-    gap: 12px;
+    gap: 0.75rem;
 }
 .result-chip {
-    --chip-depth: 3px;
-    width: min(17vw, 66px);
+    --chip-depth: 0.1875rem;
+    width: min(17vw, 4.125rem);
     aspect-ratio: 1;
     flex-shrink: 0;
     rotate: var(--rot, 0deg);
@@ -2332,55 +2308,55 @@ body.ab-saindo .ab-cena { animation: apagaCena 0.45s ease-in 0.45s both; }
 .result-chip.thrown { animation: rcThrow 0.6s cubic-bezier(0.16,0.9,0.28,1) forwards; }
 @keyframes rcThrow {
     0%   { opacity: 0; transform: translate(85vw, 60vh) rotate(480deg) scale(0.4); }
-    65%  { opacity: 1; transform: translate(-3px,-3px) rotate(-12deg) scale(1.07); }
-    82%  { transform: translate(1px,1px) rotate(4deg) scale(0.98); }
+    65%  { opacity: 1; transform: translate(-0.1875rem,-0.1875rem) rotate(-12deg) scale(1.07); }
+    82%  { transform: translate(0.0625rem,0.0625rem) rotate(4deg) scale(0.98); }
     100% { opacity: 1; transform: translate(0,0) rotate(0deg) scale(1); }
 }
 .result-chip.slam { animation: rcSlam 0.5s cubic-bezier(0.5,0,0.7,0.4) forwards; }
 @keyframes rcSlam {
     0%   { opacity: 0; transform: translateY(-70vh) rotate(-260deg) scale(1.9); }
     70%  { opacity: 1; transform: translateY(0) rotate(8deg) scale(1.18); }
-    85%  { transform: translateY(-6px) rotate(-3deg) scale(1.05); }
+    85%  { transform: translateY(-0.375rem) rotate(-3deg) scale(1.05); }
     100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
 }
 .result-chip.slam-blue { animation: rcSlam 0.5s cubic-bezier(0.4,0,0.6,1) forwards; }
 
 /* Placar de sabotagens */
 .sabotage-board {
-    margin: 18px auto 0;
+    margin: 1.125rem auto 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    border-radius: 999px;
-    padding: 8px 22px;
+    gap: 0.625rem;
+    border-radius: 62.4375rem;
+    padding: 0.5rem 1.375rem;
     width: fit-content;
     opacity: 0;
     transform: scale(0.7);
     transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2,1.4,0.4,1);
 }
 .sabotage-board.on { opacity: 1; transform: scale(1); }
-.sabotage-board .sb-label { font-family: var(--font-display); font-size: 1.3rem; color: var(--silhueta); padding-top: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+.sabotage-board .sb-label { font-family: var(--font-display); font-size: 1.3rem; color: var(--silhueta); padding-top: 0.125rem; text-transform: uppercase; letter-spacing: 0.06em; }
 /* O número numa ficha de pôquer como as do art.js: 8 listras creme e o
    miolo com aro; vermelha com sabotagem, azul sem nenhuma. */
 .sabotage-board .sb-num {
     --cor-ficha: var(--fora);
     --lado-ficha: var(--fora-tinta);
-    min-width: 46px; height: 46px;
+    min-width: 2.875rem; height: 2.875rem;
     border-radius: 50%;
     background:
         radial-gradient(circle, var(--cor-ficha) 0 56%, rgba(255, 241, 216, 0.7) 56.5% 60%, var(--cor-ficha) 60.5% 67%, transparent 67.5%),
         repeating-conic-gradient(from -7.5deg, var(--creme) 0deg 15deg, var(--cor-ficha) 15deg 45deg);
     display: flex; align-items: center; justify-content: center;
     font-family: var(--font-titulo); font-weight: 400; font-size: 1.15rem; color: var(--creme);
-    box-shadow: 0 0 0 1.5px rgba(42, 11, 6, 0.35), 0 3px 0 var(--lado-ficha);
+    box-shadow: 0 0 0 0.09375rem rgba(42, 11, 6, 0.35), 0 0.1875rem 0 var(--lado-ficha);
 }
 .sabotage-board.zero .sb-num { --cor-ficha: var(--lei); --lado-ficha: var(--lei-tinta); }
 
 /* Vazio fica invisível; com texto entra carimbado (ver .carimbo). */
 #mission-outcome {
-    margin-top: 16px;
+    margin-top: 1rem;
     font-size: 2.3rem;
-    letter-spacing: 2px;
+    letter-spacing: 0.125rem;
     line-height: 1;
     opacity: 0;
 }
@@ -2402,10 +2378,10 @@ body.suspense-dim::after {
 #app-container.result-shake { animation: resultShake 0.35s ease; }
 @keyframes resultShake {
     0%,100% { transform: translate(0,0); }
-    20% { transform: translate(-7px, 3px); }
-    40% { transform: translate(6px, -4px); }
-    60% { transform: translate(-4px, 2px); }
-    80% { transform: translate(3px, -2px); }
+    20% { transform: translate(-0.4375rem, 0.1875rem); }
+    40% { transform: translate(0.375rem, -0.25rem); }
+    60% { transform: translate(-0.25rem, 0.125rem); }
+    80% { transform: translate(0.1875rem, -0.125rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2423,16 +2399,16 @@ body.suspense-dim::after {
     font-weight: 800;
     color: var(--silhueta);
     opacity: 0.75;
-    margin-top: 2px;
+    margin-top: 0.125rem;
     text-transform: none;
     letter-spacing: normal;
 }
 .mode-card.shake-req { animation: shakeReq 0.5s ease; }
 @keyframes shakeReq {
     0%,100% { transform: translateX(0); }
-    25% { transform: translateX(-8px); }
-    50% { transform: translateX(8px); }
-    75% { transform: translateX(-5px); }
+    25% { transform: translateX(-0.5rem); }
+    50% { transform: translateX(0.5rem); }
+    75% { transform: translateX(-0.3125rem); }
 }
 
 /* Card de expansão desabilitada (Farsante sem Distintivo) */
@@ -2449,7 +2425,7 @@ body.suspense-dim::after {
     font-size: 0.78rem;
     font-weight: 700;
     color: var(--tinta);
-    margin-top: 2px;
+    margin-top: 0.125rem;
     line-height: 1.2;
     text-transform: none;
     letter-spacing: normal;
@@ -2467,10 +2443,10 @@ body.suspense-dim::after {
     bottom: 0;
     z-index: 3;
     margin-top: auto;
-    padding-top: 12px;
+    padding-top: 0.75rem;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 0.625rem;
 }
 .acoes-fixas .btn { width: 100%; }
 
@@ -2484,11 +2460,11 @@ body.suspense-dim::after {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    margin: 12px 0 14px;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0.875rem;
 }
 #voting-team-preview li {
-    padding: 6px 18px;
+    padding: 0.375rem 1.125rem;
     font-size: 1.5rem;
 }
 /* Número em destaque dentro de cartão branco (o amarelo sumia no branco). */
@@ -2508,15 +2484,15 @@ body.suspense-dim::after {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 1.5rem;
     background: rgba(20, 6, 4, 0.6);
     animation: confirmaEntra 0.2s ease;
 }
 .confirma.hidden { display: none !important; }
 .confirma-caixa {
-    width: min(100%, 340px);
-    border-radius: 24px;
-    padding: 22px 20px 20px;
+    width: min(100%, 21.25rem);
+    border-radius: 1.5rem;
+    padding: 1.375rem 1.25rem 1.25rem;
     text-align: center;
     animation: confirmaCaixa 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
@@ -2526,7 +2502,7 @@ body.suspense-dim::after {
     font-size: 1.5rem;
     line-height: 1.2;
     color: var(--silhueta);
-    margin-bottom: 8px;
+    margin-bottom: 0.5rem;
     text-transform: none;
     letter-spacing: 0.01em;
 }
@@ -2535,12 +2511,12 @@ body.suspense-dim::after {
     font-weight: 700;
     font-size: 0.95rem;
     color: var(--tinta);
-    margin-bottom: 18px;
+    margin-bottom: 1.125rem;
     text-transform: none;
     letter-spacing: normal;
 }
-.confirma-botoes { display: flex; gap: 10px; }
-.confirma-botoes .btn { flex: 1; font-size: 1.3rem; padding: 11px 8px; }
+.confirma-botoes { display: flex; gap: 0.625rem; }
+.confirma-botoes .btn { flex: 1; font-size: 1.3rem; padding: 0.6875rem 0.5rem; }
 @keyframes confirmaEntra { from { opacity: 0; } }
 @keyframes confirmaCaixa { from { transform: scale(0.85); opacity: 0; } }
 
@@ -2579,10 +2555,10 @@ body.suspense-dim::after {
                tremeTitulo 0.4s ease 0.45s;
 }
 @keyframes tremeTitulo {
-    20% { translate: -6px 0; }
-    40% { translate: 5px 0; }
-    60% { translate: -3px 0; }
-    80% { translate: 2px 0; }
+    20% { translate: -0.375rem 0; }
+    40% { translate: 0.3125rem 0; }
+    60% { translate: -0.1875rem 0; }
+    80% { translate: 0.125rem 0; }
 }
 
 /* A carta de costas respira sobre o feltro até alguém tocar em "Revelar".
@@ -2590,7 +2566,7 @@ body.suspense-dim::after {
 .card3d:not(.big) { animation: cartaFlutua 3.4s ease-in-out infinite; }
 @keyframes cartaFlutua {
     0%, 100% { translate: 0 0; rotate: 0deg; }
-    50%      { translate: 0 -6px; rotate: 1.5deg; }
+    50%      { translate: 0 -0.375rem; rotate: 1.5deg; }
 }
 /* Ao virar, um brilho passa uma vez pela frente, como reflexo numa carta
    nova. Fica parado fora da carta (à esquerda) até a virada; a carta corta
@@ -2618,7 +2594,7 @@ body.suspense-dim::after {
 .chip-col + .chip-col .decision-chip.thrown:not(.virada):not(.nega) .dc-inner { animation-delay: 2s; }
 @keyframes fichaBalanca {
     0%, 100% { translate: 0 0; rotate: 0deg; }
-    50%      { translate: 0 -5px; rotate: -3deg; }
+    50%      { translate: 0 -0.3125rem; rotate: -3deg; }
 }
 
 /* Nome escolhido para a equipe (ou alvo) pula ao ficar dourado. A entrada
@@ -2637,7 +2613,7 @@ body.suspense-dim::after {
 .mission-bubble.virando { animation: bolhaPula 0.65s cubic-bezier(0.3, 0.7, 0.4, 1) 0.25s; }
 @keyframes bolhaPula {
     0%, 100% { translate: 0 0; }
-    45%      { translate: 0 -12px; }
+    45%      { translate: 0 -0.75rem; }
 }
 
 /* Clarão nas bordas: vermelho quando a sabotagem cai, azul na missão cumprida. */
@@ -2687,7 +2663,7 @@ body.suspense-dim::after {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 0.875rem;
     text-align: center;
 }
 .marca {
@@ -2708,7 +2684,7 @@ body.suspense-dim::after {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 0.75rem;
     margin: 0;
     font-family: var(--font-display);
     font-weight: 700;
@@ -2717,42 +2693,42 @@ body.suspense-dim::after {
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--creme);
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.6);
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.6);
 }
 .marca-sub::before, .marca-sub::after {
     content: '';
     flex: none;
-    width: 28px;
-    height: 1px;
+    width: 1.75rem;
+    height: 0.0625rem;
     background: rgba(255, 241, 216, 0.7);
 }
-.modos { display: flex; flex-direction: column; gap: 12px; margin: auto 0 4px; }
+.modos { display: flex; flex-direction: column; gap: 0.75rem; margin: auto 0 0.25rem; }
 /* "Um celular só" é o secundário (papel); "Online" é o principal (silhueta). */
 .modo-card {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 0.125rem;
     width: 100%;
-    min-height: 66px;
-    padding: 10px 18px;
+    min-height: 4.125rem;
+    padding: 0.625rem 1.125rem;
     background: var(--creme);
     color: var(--silhueta);
     border: 0;
-    border-radius: 18px;
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), inset 0 0 0 5px var(--creme), inset 0 0 0 6px rgba(201, 154, 82, 0.45), 0 10px 24px rgba(42, 11, 6, 0.35);
+    border-radius: 1.125rem;
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), inset 0 0 0 0.3125rem var(--creme), inset 0 0 0 0.375rem rgba(201, 154, 82, 0.45), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
     cursor: pointer;
     text-align: center;
     transition: transform 0.1s;
 }
 #btn-mode-online.modo-card {
-    min-height: 72px;
+    min-height: 4.5rem;
     background: linear-gradient(180deg, #4A1A0E, var(--silhueta));
     color: var(--creme);
-    box-shadow: inset 0 1px 0 rgba(255, 241, 216, 0.2), 0 0 0 1.5px var(--latao), 0 14px 30px rgba(42, 11, 6, 0.5);
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 241, 216, 0.2), 0 0 0 0.09375rem var(--latao), 0 0.875rem 1.875rem rgba(42, 11, 6, 0.5);
 }
-.modo-card:active { transform: translateY(2px); }
+.modo-card:active { transform: translateY(0.125rem); }
 .modo-titulo {
     font-family: var(--font-display);
     font-weight: 700;
@@ -2773,11 +2749,11 @@ body.suspense-dim::after {
     letter-spacing: normal;
 }
 /* "Como jogar" vira link, com o livro em latão. */
-#screen-mode-select .setup-actions { margin-top: 2px; justify-content: center; }
+#screen-mode-select .setup-actions { margin-top: 0.125rem; justify-content: center; }
 #screen-mode-select .setup-actions .btn {
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 12px;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
     background: none;
     border: 0;
     box-shadow: none;
@@ -2787,56 +2763,56 @@ body.suspense-dim::after {
     font-size: 1rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
 }
 #screen-mode-select .setup-actions .btn::before {
     content: '';
-    width: 18px;
-    height: 18px;
+    width: 1.125rem;
+    height: 1.125rem;
     flex: none;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8B86A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z'/%3E%3Cpath d='M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* ── Perfil ── */
-#screen-online-profile { justify-content: center; gap: 18px; }
-.avatar-carousel { display: flex; align-items: center; justify-content: center; gap: 18px; }
+#screen-online-profile { justify-content: center; gap: 1.125rem; }
+.avatar-carousel { display: flex; align-items: center; justify-content: center; gap: 1.125rem; }
 /* O avatar escolhido: contorno escuro de 2 px e uma moldura de papel. */
 .avatar-display {
-    width: 136px; height: 136px;
+    width: 8.5rem; height: 8.5rem;
     border-radius: 50%;
-    box-shadow: 0 0 0 2px var(--silhueta), 0 0 0 6px var(--creme), 0 10px 24px rgba(42, 11, 6, 0.35);
+    box-shadow: 0 0 0 0.125rem var(--silhueta), 0 0 0 0.375rem var(--creme), 0 0.625rem 1.5rem rgba(42, 11, 6, 0.35);
     overflow: hidden;
     background: var(--silhueta);
 }
 .avatar-display img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* Botão-ícone da spec (§6.4): círculo creme de 44 px com filete. */
 .arrow-btn {
-    width: 44px; height: 44px;
+    width: 2.75rem; height: 2.75rem;
     display: flex; align-items: center; justify-content: center;
     border-radius: 50%;
     border: 0;
     background: var(--creme);
     color: var(--silhueta);
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 6px 16px rgba(42, 11, 6, 0.3);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.375rem 1rem rgba(42, 11, 6, 0.3);
     cursor: pointer;
     transition: transform 0.1s;
 }
 .arrow-btn:active { transform: scale(0.92); }
 .arrow-btn i {
-    width: 10px; height: 10px;
-    border-left: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
+    width: 0.625rem; height: 0.625rem;
+    border-left: 0.125rem solid currentColor;
+    border-bottom: 0.125rem solid currentColor;
 }
-.arrow-btn .seta-esq { transform: translateX(2px) rotate(45deg); }
-.arrow-btn .seta-dir { transform: translateX(-2px) rotate(-135deg); }
-.perfil-form { display: flex; flex-direction: column; gap: 14px; }
+.arrow-btn .seta-esq { transform: translateX(0.125rem) rotate(45deg); }
+.arrow-btn .seta-dir { transform: translateX(-0.125rem) rotate(-135deg); }
+.perfil-form { display: flex; flex-direction: column; gap: 0.875rem; }
 #screen-online-profile .setup-actions { margin-top: 0; }
 
 /* ── Lobby ── */
 #screen-online-lobby { justify-content: center; }
-.lobby-card { display: flex; flex-direction: column; gap: 12px; text-align: center; margin-bottom: 0; }
+.lobby-card { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; margin-bottom: 0; }
 .lobby-card h3 { margin-bottom: 0; color: var(--silhueta); }
-#room-code-input { text-transform: uppercase; letter-spacing: 4px; }
+#room-code-input { text-transform: uppercase; letter-spacing: 0.25rem; }
 .lobby-ou {
     text-align: center;
     font-family: var(--font-display);
@@ -2844,30 +2820,30 @@ body.suspense-dim::after {
     color: var(--creme);
     -webkit-text-stroke: 0.07em var(--silhueta);
     paint-order: stroke fill;
-    margin: 14px 0 10px;
+    margin: 0.875rem 0 0.625rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
-#screen-online-lobby .setup-actions { margin-top: 18px; }
+#screen-online-lobby .setup-actions { margin-top: 1.125rem; }
 
 /* ── Sala de espera ── */
-.sala-rotulo { text-align: center; margin-top: 4px; }
-.codigo-sala { font-size: 2.6rem; letter-spacing: 6px; margin-bottom: 8px; }
-#waiting-players-list { margin: 4px 0 12px; gap: 8px; }
+.sala-rotulo { text-align: center; margin-top: 0.25rem; }
+.codigo-sala { font-size: 2.6rem; letter-spacing: 0.375rem; margin-bottom: 0.5rem; }
+#waiting-players-list { margin: 0.25rem 0 0.75rem; gap: 0.5rem; }
 #waiting-players-list .jogador-sala {
     justify-content: flex-start;
-    gap: 12px;
-    padding: 6px 18px 6px 8px;
+    gap: 0.75rem;
+    padding: 0.375rem 1.125rem 0.375rem 0.5rem;
     font-size: 1.5rem;
 }
-.jogador-sala .av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--silhueta); flex-shrink: 0; }
+.jogador-sala .av { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 0.125rem var(--silhueta); flex-shrink: 0; }
 .jogador-sala .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jogador-sala .anfitriao { color: var(--rotulo); }
-.extras-sala { display: flex; flex-direction: column; gap: 10px; }
+.extras-sala { display: flex; flex-direction: column; gap: 0.625rem; }
 .extras-sala .mode-card { cursor: pointer; }
 /* As expansões online não são inputs: o estado vem da sala, na classe
    .checked-visual (o interruptor ligado está junto do .hidden-check:checked). */
-#screen-online-waiting .setup-actions { padding-top: 14px; }
+#screen-online-waiting .setup-actions { padding-top: 0.875rem; }
 
 /* ── Textos de espera e contagens ── */
 /* Avisos de espera numa pílula clara: o pé do deserto é escuro (cactos),
@@ -2881,15 +2857,15 @@ body.suspense-dim::after {
     line-height: 1.4;
     color: var(--silhueta);
     background: rgba(255, 255, 255, 0.88);
-    border-radius: 18px;
-    padding: 10px 18px;
-    margin: 16px 0;
+    border-radius: 1.125rem;
+    padding: 0.625rem 1.125rem;
+    margin: 1rem 0;
     text-transform: none;
     letter-spacing: normal;
 }
 /* Vence o ".screen > p" do texto solto: a pílula é clara, o texto é escuro. */
 .screen > p.aviso-espera { color: var(--silhueta); text-shadow: none; }
-#online-vote-outcome.neon-text.blue, #online-vote-outcome.neon-text.red { letter-spacing: 1.5px; }
+#online-vote-outcome.neon-text.blue, #online-vote-outcome.neon-text.red { letter-spacing: 0.09375rem; }
 .votos-lado .time-lei { color: var(--lei); }
 .votos-lado .time-fora { color: var(--fora); }
 /* Na equipe escolhida fica só a estrela do jogo (o ✓ no avatar era do site antigo). */
@@ -2900,13 +2876,13 @@ body.suspense-dim::after {
     font-family: var(--font-display);
     font-size: 1.4rem;
     color: var(--silhueta);
-    margin: 8px 0 12px;
+    margin: 0.5rem 0 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
-.votos-lados { display: flex; gap: 12px; margin-top: 16px; }
+.votos-lados { display: flex; gap: 0.75rem; margin-top: 1rem; }
 .votos-lado { flex: 1; text-align: center; margin-bottom: 0; }
-.votos-lado h3 { margin-bottom: 8px; }
+.votos-lado h3 { margin-bottom: 0.5rem; }
 .votos-lado ul { list-style: none; font-family: var(--font-display); font-size: 1.25rem; color: var(--silhueta); text-transform: uppercase; letter-spacing: 0.06em; }
 .nota-tela, .nota-carta {
     text-align: center;
@@ -2914,7 +2890,7 @@ body.suspense-dim::after {
     font-weight: 800;
     font-size: 0.9rem;
     color: var(--silhueta);
-    margin-bottom: 12px;
+    margin-bottom: 0.75rem;
     text-transform: none;
     letter-spacing: normal;
 }
@@ -2928,8 +2904,8 @@ body.suspense-dim::after {
     font-size: 0.9rem;
     line-height: 1.35;
     color: var(--creme);
-    text-shadow: 0 1px 8px rgba(42, 11, 6, 0.7);
-    margin: 6px 0 0;
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
+    margin: 0.375rem 0 0;
     text-transform: none;
     letter-spacing: normal;
 }
@@ -2942,12 +2918,12 @@ body.suspense-dim::after {
 .selectable-item.has-avatar {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 0.875rem;
     text-align: left;
 }
 .selectable-item.has-avatar .avatar-wrap {
     position: relative;
-    width: 52px; height: 52px;
+    width: 3.25rem; height: 3.25rem;
     flex-shrink: 0;
 }
 .selectable-item.has-avatar .avatar-wrap img {
@@ -2955,13 +2931,13 @@ body.suspense-dim::after {
     width: 100%; height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    box-shadow: 0 0 0 2px var(--silhueta);
+    box-shadow: 0 0 0 0.125rem var(--silhueta);
 }
 .selectable-item.has-avatar .avatar-wrap .check-badge {
-    position: absolute; bottom: -3px; right: -3px;
-    width: 22px; height: 22px;
+    position: absolute; bottom: -0.1875rem; right: -0.1875rem;
+    width: 1.375rem; height: 1.375rem;
     background: var(--lei); color: var(--creme);
-    border: 2px solid #fff; border-radius: 50%;
+    border: 0.125rem solid #fff; border-radius: 50%;
     display: none; align-items: center; justify-content: center;
     font-family: var(--font-display); font-size: 0.85rem;
     text-transform: uppercase;
@@ -2981,17 +2957,17 @@ body.suspense-dim::after {
 .reveal-li {
     display: flex !important;
     align-items: center;
-    gap: 12px;
+    gap: 0.75rem;
     position: relative;
 }
-.reveal-li .avatar-wrap { width: 44px; height: 44px; flex-shrink: 0; }
+.reveal-li .avatar-wrap { width: 2.75rem; height: 2.75rem; flex-shrink: 0; }
 /* O time já está no anel da pílula; o avatar fica com o contorno de sempre. */
 .reveal-li .avatar-wrap img {
     display: block;
     width: 100%; height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    box-shadow: 0 0 0 2px var(--silhueta);
+    box-shadow: 0 0 0 0.125rem var(--silhueta);
 }
 .reveal-li .reveal-name {
     font-family: var(--font-display);
@@ -3004,12 +2980,12 @@ body.suspense-dim::after {
     font-family: var(--font-display);
     font-size: 0.8rem;
     color: var(--silhueta);
-    margin-left: 2px;
+    margin-left: 0.125rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
 .reveal-li .reveal-suit {
-    width: 30px; height: 30px;
+    width: 1.875rem; height: 1.875rem;
     flex-shrink: 0;
     margin-left: auto;
 }
@@ -3018,8 +2994,8 @@ body.suspense-dim::after {
 
 /* ── Ajustes da revisão ── */
 /* Grade de duas colunas: avatar menor e nome que corta com reticências. */
-.selectable-item.has-avatar { gap: 10px; padding: 7px 44px 7px 10px; line-height: 1.1; }
-.selectable-item.has-avatar .avatar-wrap { width: 38px; height: 38px; }
+.selectable-item.has-avatar { gap: 0.625rem; padding: 0.4375rem 2.75rem 0.4375rem 0.625rem; line-height: 1.1; }
+.selectable-item.has-avatar .avatar-wrap { width: 2.375rem; height: 2.375rem; }
 .selectable-item.has-avatar .player-name {
     font-size: 1.25rem;
     min-width: 0;
@@ -3029,19 +3005,19 @@ body.suspense-dim::after {
     color: var(--silhueta);
 }
 /* Votação online: a equipe em pílulas, como no jogo local. */
-#online-voting-team { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 14px; }
-#online-voting-team li { padding: 6px 18px; font-size: 1.5rem; }
+#online-voting-team { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0.75rem 0 0.875rem; }
+#online-voting-team li { padding: 0.375rem 1.125rem; font-size: 1.5rem; }
 
 /* Espera do tiro do Chefe: a arte do revólver no lugar do emoji. */
-.mira-chefe { display: block; width: 120px; margin: 0 auto 8px; filter: drop-shadow(0 6px 10px rgba(42, 11, 6, 0.5)); }
+.mira-chefe { display: block; width: 7.5rem; margin: 0 auto 0.5rem; filter: drop-shadow(0 0.375rem 0.625rem rgba(42, 11, 6, 0.5)); }
 .mira-chefe svg { display: block; width: 100%; height: auto; }
 /* Fim de jogo online: linhas compactas, como no jogo local. */
-.reveal-li { padding: 5px 16px 5px 8px !important; }
-.reveal-li .avatar-wrap { width: 36px; height: 36px; }
+.reveal-li { padding: 0.3125rem 1rem 0.3125rem 0.5rem !important; }
+.reveal-li .avatar-wrap { width: 2.25rem; height: 2.25rem; }
 .reveal-li .reveal-name { font-size: 1.3rem; color: inherit; }
-.reveal-li .reveal-tag { font-size: 0.8rem; letter-spacing: 1px; opacity: 0.85; color: inherit; }
-.reveal-li .reveal-suit { width: 26px; height: 26px; }
-#online-final-law-list, #online-final-outlaw-list { gap: 6px; }
+.reveal-li .reveal-tag { font-size: 0.8rem; letter-spacing: 0.0625rem; opacity: 0.85; color: inherit; }
+.reveal-li .reveal-suit { width: 1.625rem; height: 1.625rem; }
+#online-final-law-list, #online-final-outlaw-list { gap: 0.375rem; }
 #screen-online-game-over .roles-reveal-final { padding-bottom: 0; }
 
 /* Convidar amigos: pílula logo abaixo do código da sala. */
@@ -3049,43 +3025,43 @@ body.suspense-dim::after {
     align-self: center;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin: 0 auto 12px;
-    min-height: 44px;
-    padding: 0 18px;
+    gap: 0.5rem;
+    margin: 0 auto 0.75rem;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
     border: 0;
-    border-radius: 999px;
+    border-radius: 62.4375rem;
     background: var(--creme);
     color: var(--silhueta);
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 1.05rem;
-    box-shadow: inset 0 0 0 1px rgba(201, 154, 82, 0.9), 0 6px 16px rgba(42, 11, 6, 0.35);
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.375rem 1rem rgba(42, 11, 6, 0.35);
     cursor: pointer;
     transition: transform 0.1s;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
 .convidar:active { transform: scale(0.97); }
-.convidar svg { width: 18px; height: 18px; color: var(--rotulo); }
+.convidar svg { width: 1.125rem; height: 1.125rem; color: var(--rotulo); }
 
 /* Sem conexão: faixa no topo enquanto o Firebase tenta voltar. */
 .sem-conexao {
     position: fixed;
-    top: calc(10px + env(safe-area-inset-top));
+    top: calc(0.625rem + env(safe-area-inset-top));
     left: 50%;
     transform: translateX(-50%);
     z-index: 1500;
-    max-width: calc(100% - 140px);
-    padding: 8px 16px;
-    border-radius: 999px;
+    max-width: calc(100% - 8.75rem);
+    padding: 0.5rem 1rem;
+    border-radius: 62.4375rem;
     background: var(--fora);
     color: var(--creme);
     font-family: var(--font-body);
     font-weight: 800;
     font-size: 0.9rem;
     text-align: center;
-    box-shadow: 0 6px 16px rgba(42, 11, 6, 0.35);
+    box-shadow: 0 0.375rem 1rem rgba(42, 11, 6, 0.35);
     pointer-events: none;
     text-transform: none;
     letter-spacing: normal;
@@ -3094,13 +3070,13 @@ body.suspense-dim::after {
 /* Teclado aberto no perfil e no lobby: o conteúdo (centralizado) sobe junto,
    para o campo e o botão não ficarem embaixo dele. --teclado vem do app.js. */
 #screen-online-profile, #screen-online-lobby {
-    padding-bottom: calc(10px + var(--teclado, 0px));
+    padding-bottom: calc(0.625rem + var(--teclado, 0rem));
     transition: padding-bottom 0.25s ease;
 }
 
 /* Expansões da sala online: um botão (com as ligadas embaixo do nome) que
    abre a janela com os três cartões. */
-.botao-expansoes { flex-direction: column; gap: 3px; line-height: 1; }
+.botao-expansoes { flex-direction: column; gap: 0.1875rem; line-height: 1; }
 .expansoes-resumo {
     font-family: var(--font-body);
     font-weight: 800;
@@ -3111,11 +3087,11 @@ body.suspense-dim::after {
 }
 .expansoes-resumo.ligadas { color: var(--silhueta); }
 #janela-expansoes .caixa-expansoes {
-    width: min(100%, 440px);
-    max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width: min(100%, 27.5rem);
+    max-height: calc(100dvh - 3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     overflow-y: auto;
     text-align: left;
 }
 #janela-expansoes h3 { text-align: center; }
-#janela-expansoes #expansoes-nota { text-align: center; margin-bottom: 12px; }
-#janela-expansoes .extras-sala { margin: 8px 0 18px; }
+#janela-expansoes #expansoes-nota { text-align: center; margin-bottom: 0.75rem; }
+#janela-expansoes .extras-sala { margin: 0.5rem 0 1.125rem; }

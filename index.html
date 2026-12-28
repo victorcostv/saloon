@@ -6,8 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Saloon</title>
     <meta name="description" content="Jogo de dedução social para 5 a 10 pessoas, em um único aparelho.">
-    <link rel="stylesheet" href="style.css?v=my6k7ljk">
-    <link rel="stylesheet" href="web.css?v=my6k7ljk">
+    <script>
+        /* Tela deitada no computador e no tablet deitado; em pé no celular
+           (deitado, ele é baixo demais e continua em pé). A letra da raiz
+           acompanha a janela: 16px para 700 de altura. O telão tem as
+           próprias medidas e fica fora disso. */
+        window.ajustaTela = function () {
+            const raiz = document.documentElement, l = window.innerWidth, a = window.innerHeight;
+            const larga = l >= 860 && a >= 460 && l >= a * 1.15;
+            const telao = !!document.body && document.body.classList.contains('is-screen');
+            raiz.classList.toggle('larga', larga);
+            raiz.style.fontSize = larga && !telao ? (16 * Math.min(a / 700, l / 933)).toFixed(2) + 'px' : '';
+        };
+        ajustaTela();
+        window.addEventListener('resize', ajustaTela);
+    </script>
+    <link rel="stylesheet" href="style.css?v=my6ky5bj">
+    <link rel="stylesheet" href="web.css?v=my6ky5bj">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -111,8 +126,8 @@
         <button type="button" id="barra-ok">OK</button>
     </div>
 
-    <section id="screen-setup-advanced" class="screen" style="padding-top:12px;">
-        <h2 class="display text-center" style="font-size:1.7rem;margin-bottom:24px;" data-i18n="extras_title">Personagens extras</h2>
+    <section id="screen-setup-advanced" class="screen" style="padding-top:0.75rem;">
+        <h2 class="display text-center" style="font-size:1.7rem;margin-bottom:1.5rem;" data-i18n="extras_title">Personagens extras</h2>
         <div class="advanced-cards-container cascata">
             <div class="mode-card" id="card-roles" role="checkbox" aria-checked="false" onclick="toggleExtra('roles')">
                 <div class="card-check-container">
@@ -171,10 +186,10 @@
          TUTORIAL
          ══════════════════════════════════════ -->
 
-    <section id="screen-tutorial" class="screen" style="padding:14px 6px;">
+    <section id="screen-tutorial" class="screen" style="padding:0.875rem 0.375rem;">
         <h1 id="tutorial-title" class="titulo-tela">Como jogar</h1>
         <div class="tut-area">
-            <div id="tutorial-content" class="tut-scroll" style="flex:1;overflow-y:auto;padding:2px 6px;position:relative;z-index:1;"></div>
+            <div id="tutorial-content" class="tut-scroll" style="flex:1;overflow-y:auto;padding:0.125rem 0.375rem;position:relative;z-index:1;"></div>
             <!-- Aparece só quando há mais conteúdo embaixo; some na primeira rolagem. -->
             <button type="button" id="tut-rolar" class="tut-rolar escondida"><span data-i18n="scroll_more">Deslize para ver mais</span><i class="seta"></i></button>
         </div>
@@ -254,7 +269,7 @@
             <p id="sheriff-instruction-line" data-i18n-html="sheriff_must">O xerife monta uma equipe de <strong id="mission-size-req" class="neon-text">X</strong> jogadores para a Missão <span id="current-mission-num">1</span>.</p>
         </div>
         <div id="team-selection-area" class="hidden">
-            <h3 style="margin-top:14px;" data-i18n="select_team">Selecione a equipe:</h3>
+            <h3 style="margin-top:0.875rem;" data-i18n="select_team">Selecione a equipe:</h3>
             <div id="team-select-list" class="selectable-list cascata"></div>
             <div class="acoes-fixas">
                 <button id="btn-submit-team" class="btn btn-primary lg" disabled data-i18n="propose_team">Propor equipe</button>
@@ -278,7 +293,7 @@
          ══════════════════════════════════════ -->
 
     <section id="screen-mission-result" class="screen">
-        <h2 class="eyebrow" style="margin-top:10px;" data-i18n="mission_result_title">Resultado da missão</h2>
+        <h2 class="eyebrow" style="margin-top:0.625rem;" data-i18n="mission_result_title">Resultado da missão</h2>
         <p class="result-sub" id="mission-result-sub" data-i18n="mission_chips_sub">Uma ficha por membro da equipe:</p>
         <div class="result-table">
             <div class="result-chip-row" id="result-chip-row"></div>
@@ -310,7 +325,7 @@
     <section id="screen-duel-action" class="screen">
         <h2 class="display text-center" style="font-size:1.6rem;" id="duel-action-title">Suas ações</h2>
         <p class="text-center" data-i18n="duel_hold">Mantenha-se firme. Como você reage neste duelo?</p>
-        <div style="margin:auto 0;display:flex;flex-direction:column;gap:14px;">
+        <div style="margin:auto 0;display:flex;flex-direction:column;gap:0.875rem;">
             <button id="btn-duel-shoot" class="btn btn-outlaw lg" data-i18n="shoot">ATIRAR</button>
             <button id="btn-duel-down" class="btn btn-law lg" data-i18n="lower_gun">ABAIXAR A ARMA</button>
         </div>
@@ -342,7 +357,7 @@
         <h2 class="display text-center" style="font-size:1.5rem;" data-i18n="intimidation_title">Intimidação bem-sucedida</h2>
         <div style="margin:auto 0;text-align:center;">
             <p data-i18n-html="belongs_team">O jogador <strong id="intimidated-name">NOME</strong> pertence ao time:</p>
-            <h1 id="intimidated-role" class="neon-text display" style="font-size:2rem;margin-top:12px;">TIME</h1>
+            <h1 id="intimidated-role" class="neon-text display" style="font-size:2rem;margin-top:0.75rem;">TIME</h1>
         </div>
         <button id="btn-duel-understood" class="btn btn-primary lg mt-4" data-i18n="understood_hide">Entendi, esconder</button>
     </section>
@@ -497,7 +512,7 @@
             <p id="online-board-instruction"></p>
         </div>
         <div id="online-sheriff-area" class="hidden">
-            <h3 id="online-sheriff-instruction" style="margin-top:14px;">Selecione a equipe:</h3>
+            <h3 id="online-sheriff-instruction" style="margin-top:0.875rem;">Selecione a equipe:</h3>
             <div id="online-team-select-list" class="selectable-list cascata"></div>
             <div class="acoes-fixas">
                 <button id="online-btn-propose" class="btn btn-primary lg" disabled data-i18n="propose_team">Propor equipe</button>
@@ -525,7 +540,7 @@
     </section>
 
     <section id="screen-online-vote-result" class="screen">
-        <h1 id="online-vote-outcome" class="display text-center" style="font-size:1.8rem;margin-top:16px;">Resultado</h1>
+        <h1 id="online-vote-outcome" class="display text-center" style="font-size:1.8rem;margin-top:1rem;">Resultado</h1>
         <div class="votos-lados">
             <div class="card votos-lado">
                 <h3 class="time-lei" data-i18n="approved_list">Aprovaram</h3>
@@ -555,7 +570,7 @@
     </section>
 
     <section id="screen-online-mission-result" class="screen">
-        <h2 class="eyebrow" style="margin-top:10px;" data-i18n="mission_result_title">Resultado da missão</h2>
+        <h2 class="eyebrow" style="margin-top:0.625rem;" data-i18n="mission_result_title">Resultado da missão</h2>
         <p class="result-sub" data-i18n="mission_chips_sub">Uma ficha por membro da equipe:</p>
         <div class="result-table">
             <div class="result-chip-row" id="online-result-chip-row"></div>
@@ -592,7 +607,7 @@
     <section id="screen-online-duel-action" class="screen">
         <h2 class="display text-center" style="font-size:1.6rem;" data-i18n="duel_gaze">Duelo de olhares</h2>
         <h3 id="online-duel-action-title" class="text-center"></h3>
-        <div id="online-duel-action-area" style="margin:auto 0;display:flex;flex-direction:column;gap:14px;">
+        <div id="online-duel-action-area" style="margin:auto 0;display:flex;flex-direction:column;gap:0.875rem;">
             <p class="text-center" data-i18n="secret_choice">Sua escolha é SECRETA. Ninguém verá sua decisão.</p>
             <button id="online-btn-duel-shoot" class="btn btn-outlaw lg" data-i18n="shoot">ATIRAR</button>
             <button id="online-btn-duel-down" class="btn btn-law lg" data-i18n="lower_gun">ABAIXAR A ARMA</button>
@@ -604,11 +619,11 @@
 
     <section id="screen-online-duel-result" class="screen">
         <h2 class="display text-center" style="font-size:1.6rem;" data-i18n="duel_result_title">Resultado do duelo</h2>
-        <p id="online-duel-result-text" class="lore-text" style="font-size:1.25rem;margin:18px 0;"></p>
+        <p id="online-duel-result-text" class="lore-text" style="font-size:1.25rem;margin:1.125rem 0;"></p>
         <div id="online-duel-intimidation-area" class="hidden">
             <div class="card text-center">
                 <p data-i18n-html="belongs_team_online">O jogador <strong id="online-intimidated-name">NOME</strong> pertence ao time:</p>
-                <h1 id="online-intimidated-role" class="neon-text display" style="margin:10px 0;font-size:1.6rem;">TIME</h1>
+                <h1 id="online-intimidated-role" class="neon-text display" style="margin:0.625rem 0;font-size:1.6rem;">TIME</h1>
                 <p class="nota-carta" data-i18n="only_you_see">Apenas você está vendo isso.</p>
             </div>
         </div>
@@ -810,14 +825,14 @@
 
 </div>
 
-<script src="i18n.js?v=my6k7ljk"></script>
-<script src="i18n-web.js?v=my6k7ljk"></script>
-<script src="art.js?v=my6k7ljk"></script>
-<script src="fx.js?v=my6k7ljk"></script>
-<script src="app.js?v=my6k7ljk"></script>
-<script src="firebase-init.js?v=my6k7ljk"></script>
-<script src="online.js?v=my6k7ljk"></script>
-<script src="qrcode.js?v=my6k7ljk"></script>
-<script src="screen.js?v=my6k7ljk"></script>
+<script src="i18n.js?v=my6ky5bj"></script>
+<script src="i18n-web.js?v=my6ky5bj"></script>
+<script src="art.js?v=my6ky5bj"></script>
+<script src="fx.js?v=my6ky5bj"></script>
+<script src="app.js?v=my6ky5bj"></script>
+<script src="firebase-init.js?v=my6ky5bj"></script>
+<script src="online.js?v=my6ky5bj"></script>
+<script src="qrcode.js?v=my6ky5bj"></script>
+<script src="screen.js?v=my6ky5bj"></script>
 </body>
 </html>

@@ -100,6 +100,7 @@ function listenToRoomAsScreen(code) {
     limpaHash();
     showHamburger();
     document.body.classList.add('is-screen');
+    if (window.ajustaTela) ajustaTela();   // o telão tem as próprias medidas
     document.getElementById('screen-room-code').innerText = code;
     generateRoomQRCode(code);
     // Os fundos do fim de jogo já ficam prontos: na hora, a TV não pisca.
@@ -143,6 +144,7 @@ function encerraTelao() {
     isScreenDevice = false;
     esqueceSessao();
     document.body.classList.remove('is-screen', 'bg-winner-law', 'bg-winner-outlaw', 'suspense-dim');
+    if (window.ajustaTela) ajustaTela();
     showScreen('screen-mode-select', 'volta');
 }
 

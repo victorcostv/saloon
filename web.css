@@ -46,26 +46,26 @@ body.is-screen #app-container {
 .screen-tela { padding: 0 !important; max-width: none !important; width: 100vw; }
 .screen-tela.active { display: flex; flex-direction: column; }
 .tela-top { display: flex; align-items: center; justify-content: space-between; padding: 2.5vh 4vw 0; }
-.tela-brand { font-family: var(--font-display); font-size: 2.8vw; letter-spacing: 3px; color: var(--accent);
-    text-shadow: -2px -2px 0 var(--bc), 2px -2px 0 var(--bc), -2px 2px 0 var(--bc), 2px 2px 0 var(--bc), 0 5px 0 var(--bc);
+.tela-brand { font-family: var(--font-display); font-size: 2.8vw; letter-spacing: 0.1875rem; color: var(--accent);
+    text-shadow: -0.125rem -0.125rem 0 var(--bc), 0.125rem -0.125rem 0 var(--bc), -0.125rem 0.125rem 0 var(--bc), 0.125rem 0.125rem 0 var(--bc), 0 0.3125rem 0 var(--bc);
     text-transform: uppercase;
 }
-.tela-code { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: 3px; color: #fff;
-    background: var(--vinho); padding: .8vh 2vw; border-radius: 999px; box-shadow: 0 5px 0 var(--vinho-d);
+.tela-code { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: 0.1875rem; color: #fff;
+    background: var(--vinho); padding: .8vh 2vw; border-radius: 62.4375rem; box-shadow: 0 0.3125rem 0 var(--vinho-d);
     text-transform: uppercase;
 }
-.tela-h1 { font-family: var(--font-display); font-size: 3.4vw; letter-spacing: 2px; color: var(--accent);
-    text-align: center; text-shadow: 0 4px 6px rgba(0,0,0,.5); margin: 2vh 0 .5vh;
+.tela-h1 { font-family: var(--font-display); font-size: 3.4vw; letter-spacing: 0.125rem; color: var(--accent);
+    text-align: center; text-shadow: 0 0.25rem 0.375rem rgba(0,0,0,.5); margin: 2vh 0 .5vh;
     text-transform: uppercase;
 }
-.tela-sub { text-align: center; font-weight: 800; font-size: 1.4vw; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); margin-bottom: 3vh; }
+.tela-sub { text-align: center; font-weight: 800; font-size: 1.4vw; color: #fff; text-shadow: 0 0.125rem 0.1875rem rgba(0,0,0,.4); margin-bottom: 3vh; }
 .tela-hint { text-align: center; font-weight: 800; font-size: 1.3vw; color: #fff; opacity: .85; }
 /* Lobby do telão: jogadores entrando */
 .tela-lobby-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vw; padding: 0 4vw; margin-bottom: 3vh; }
 .tela-lobby-player { display: flex; flex-direction: column; align-items: center; gap: .8vh; }
 .tlp-av { width: 7vw; height: 7vw; }
 .tlp-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: .4vw solid var(--accent); }
-.tela-lobby-player span { font-family: var(--font-display); font-size: 1.5vw; letter-spacing: .5px; color: #fff; text-transform: uppercase; }
+.tela-lobby-player span { font-family: var(--font-display); font-size: 1.5vw; letter-spacing: 0.03125rem; color: #fff; text-transform: uppercase; }
 /* Expansões no telão */
 .tela-expansions { display: flex; justify-content: center; gap: 2vw; padding: 0 4vw; margin-bottom: auto; }
 .tela-exp-card { display: flex; align-items: center; gap: 1.2vw; background: #fff; border: .35vw solid #e8d5c0;
@@ -79,7 +79,7 @@ body.is-screen #app-container {
 }
 .tec-icon { width: 3vw; height: 3vw; object-fit: contain; flex-shrink: 0; }
 .tec-text { display: flex; flex-direction: column; }
-.tec-title { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: .5px; color: var(--vinho); text-transform: uppercase; }
+.tec-title { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: 0.03125rem; color: var(--vinho); text-transform: uppercase; }
 .tec-sub { font-weight: 800; font-size: .95vw; color: var(--ink-soft); }
 .tec-req { font-weight: 800; font-size: .85vw; color: var(--outlaw); margin-top: .3vh; }
 .tela-bottom { padding: 2vh 4vw 3vh; display: flex; flex-direction: column; align-items: center; gap: 1vh; }
@@ -89,28 +89,28 @@ body.is-screen #app-container {
    MODO TELA — RESUMO DO CELULAR
    ════════════════════════════════════════ */
 #screen-phone-summary.active { display: flex; flex-direction: column; }
-.phone-summary-head { text-align: center; margin-bottom: 12px; }
-.phone-watch-hint { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--vinho);
-    color: #fff; border-radius: 12px; padding: 8px; font-weight: 800; font-size: .82rem; margin-top: 8px; }
-.roles-grid { display: flex; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto; padding: 2px; }
-.role-block { display: flex; align-items: center; gap: 12px; background: #fff; border: 4px solid #e8d5c0;
-    border-radius: 16px; padding: 9px 12px; }
+.phone-summary-head { text-align: center; margin-bottom: 0.75rem; }
+.phone-watch-hint { display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--vinho);
+    color: #fff; border-radius: 0.75rem; padding: 0.5rem; font-weight: 800; font-size: .82rem; margin-top: 0.5rem; }
+.roles-grid { display: flex; flex-direction: column; gap: 0.625rem; flex: 1; overflow-y: auto; padding: 0.125rem; }
+.role-block { display: flex; align-items: center; gap: 0.75rem; background: #fff; border: 0.25rem solid #e8d5c0;
+    border-radius: 1rem; padding: 0.5625rem 0.75rem; }
 .role-block.law { border-color: #bcd0f5; } .role-block.outlaw { border-color: #f5c4c4; }
-.rb-suit { width: 42px; height: 42px; flex-shrink: 0; } .rb-suit svg { width: 100%; height: 100%; display: block; }
-.rb-name { flex: 1; font-family: var(--font-display); font-size: 1.3rem; letter-spacing: .5px; text-transform: uppercase; }
+.rb-suit { width: 2.625rem; height: 2.625rem; flex-shrink: 0; } .rb-suit svg { width: 100%; height: 100%; display: block; }
+.rb-name { flex: 1; font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 0.03125rem; text-transform: uppercase; }
 .role-block.law .rb-name { color: var(--law); } .role-block.outlaw .rb-name { color: var(--outlaw); }
-.rb-info { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--vinho);
+.rb-info { width: 1.875rem; height: 1.875rem; flex-shrink: 0; border-radius: 50%; border: 0.125rem solid var(--vinho);
     background: #fff; color: var(--vinho); font-family: var(--font-display); font-size: 1.1rem; cursor: pointer;
     text-transform: uppercase;
 }
 .phone-modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center;
-    justify-content: center; padding: 24px; z-index: 100; }
+    justify-content: center; padding: 1.5rem; z-index: 100; }
 .phone-modal.show { display: flex; }
-.phone-modal-box { background: #fff; border: 5px solid var(--vinho); border-radius: 20px; padding: 20px; max-width: 340px; }
-.phone-modal-box h3 { font-family: var(--font-display); font-size: 1.4rem; color: var(--vinho); margin-bottom: 8px; text-transform: uppercase; }
+.phone-modal-box { background: #fff; border: 0.3125rem solid var(--vinho); border-radius: 1.25rem; padding: 1.25rem; max-width: 21.25rem; }
+.phone-modal-box h3 { font-family: var(--font-display); font-size: 1.4rem; color: var(--vinho); margin-bottom: 0.5rem; text-transform: uppercase; }
 .phone-modal-box p { font-weight: 700; font-size: .9rem; color: var(--ink-soft); line-height: 1.4; }
-.phone-modal-close { margin-top: 14px; width: 100%; font-family: var(--font-display); font-size: 1.2rem;
-    padding: 10px; border-radius: 12px; border: 3px solid var(--vinho); background: #fff; color: var(--vinho); cursor: pointer;
+.phone-modal-close { margin-top: 0.875rem; width: 100%; font-family: var(--font-display); font-size: 1.2rem;
+    padding: 0.625rem; border-radius: 0.75rem; border: 0.1875rem solid var(--vinho); background: #fff; color: var(--vinho); cursor: pointer;
     text-transform: uppercase;
 }
 
@@ -122,30 +122,30 @@ body.is-screen #app-container {
 .screen-big-suit { width: 16vw; height: 16vw; }
 .screen-big-suit svg { width: 100%; height: 100%; }
 .screen-mission-info { text-align: center; margin: 1vh 0 3vh; }
-.smi-label { font-family: var(--font-display); font-size: 2.6vw; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.4); text-transform: uppercase; }
-.smi-lore { font-weight: 800; font-size: 1.7vw; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.65); margin-top: .8vh; }
-.smi-aviso { display: inline-block; margin-top: 1vh; font-family: var(--font-display); font-size: 1.5vw; letter-spacing: 1px;
-    color: #fff; background: var(--outlaw); padding: .6vh 2vw; border-radius: 999px;
+.smi-label { font-family: var(--font-display); font-size: 2.6vw; letter-spacing: 0.125rem; color: #fff; text-shadow: 0 0.1875rem 0.25rem rgba(0,0,0,.4); text-transform: uppercase; }
+.smi-lore { font-weight: 800; font-size: 1.7vw; color: #fff; text-shadow: 0 0.125rem 0.375rem rgba(0,0,0,.65); margin-top: .8vh; }
+.smi-aviso { display: inline-block; margin-top: 1vh; font-family: var(--font-display); font-size: 1.5vw; letter-spacing: 0.0625rem;
+    color: #fff; background: var(--outlaw); padding: .6vh 2vw; border-radius: 62.4375rem;
     text-transform: uppercase;
 }
-.tela-faltam { text-align: center; font-weight: 800; font-size: 1.2vw; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.45); margin-top: 1vh; min-height: 1.6vw; }
+.tela-faltam { text-align: center; font-weight: 800; font-size: 1.2vw; color: #fff; text-shadow: 0 0.125rem 0.1875rem rgba(0,0,0,.45); margin-top: 1vh; min-height: 1.6vw; }
 .screen-board-grid { flex: 1; display: flex; flex-direction: column; gap: 2.5vh; align-content: center; padding: 0 4vw 3vh; }
 .screen-card { background: #fff; border: .6vw solid var(--vinho); border-radius: 2vw; padding: 3vh 3vw; box-shadow: 0 1vh 0 rgba(136,19,55,.14); }
-.screen-card-title { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; color: var(--vinho); text-align: center; margin-bottom: 2.5vh; text-transform: uppercase; }
+.screen-card-title { font-family: var(--font-display); font-size: 2vw; letter-spacing: 0.0625rem; color: var(--vinho); text-align: center; margin-bottom: 2.5vh; text-transform: uppercase; }
 .screen-track { display: flex; justify-content: center; gap: 3vw; }
 .screen-track .mission-bubble { width: 9vw !important; height: 9vw !important; }
 .screen-bottom-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2vw; align-items: stretch; }
 .screen-rejects { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5vh; }
-.screen-rejects-label { font-family: var(--font-display); font-size: 2.4vw; letter-spacing: 2px; color: var(--vinho); text-transform: uppercase; }
+.screen-rejects-label { font-family: var(--font-display); font-size: 2.4vw; letter-spacing: 0.125rem; color: var(--vinho); text-transform: uppercase; }
 .screen-rejects .rdots { display: flex; gap: 1vw; }
 .screen-rejects .rdot { width: 2.2vw; height: 2.2vw; border-radius: 50%; border: .3vw solid var(--vinho); }
 .screen-sheriff { background: var(--accent); border-color: var(--bc); display: flex; align-items: center; justify-content: center; gap: 1.5vw; }
 .screen-star { font-size: 3vw; }
-.screen-sheriff-txt { font-family: var(--font-display); font-size: 2.6vw; letter-spacing: 1px; color: var(--bc); text-transform: uppercase; }
+.screen-sheriff-txt { font-family: var(--font-display); font-size: 2.6vw; letter-spacing: 0.0625rem; color: var(--bc); text-transform: uppercase; }
 .screen-sheriff-txt b { color: var(--vinho); }
 /* miniatura da trilha reusada */
 .mini-board { background: rgba(255,255,255,.92); border: .4vw solid var(--vinho); border-radius: 1.4vw; padding: 1.5vh 2vw; margin: 0 4vw 3vh; display: flex; align-items: center; justify-content: center; gap: 1.2vw; }
-.mini-board .mb-label { font-family: var(--font-display); font-size: 1.4vw; letter-spacing: 1px; color: var(--vinho); margin-right: 1vw; text-transform: uppercase; }
+.mini-board .mb-label { font-family: var(--font-display); font-size: 1.4vw; letter-spacing: 0.0625rem; color: var(--vinho); margin-right: 1vw; text-transform: uppercase; }
 .mini-track { display: flex; gap: 1.4vw; }
 .mini-track .mission-bubble { width: 4.5vw !important; height: 4.5vw !important; }
 
@@ -154,31 +154,31 @@ body.is-screen #app-container {
    ════════════════════════════════════════ */
 .screen-vote-center { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5vw; padding: 0 4vw 3vh; }
 .prop-card { padding: 2.5vh 3vw; }
-.prop-title { font-family: var(--font-display); font-size: 1.7vw; letter-spacing: 1px; color: var(--vinho); text-align: center; margin-bottom: 2vh; text-transform: uppercase; }
+.prop-title { font-family: var(--font-display); font-size: 1.7vw; letter-spacing: 0.0625rem; color: var(--vinho); text-align: center; margin-bottom: 2vh; text-transform: uppercase; }
 .prop-members { display: flex; gap: 2.5vw; }
 .prop-member { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
 .pm-av { width: 7vw; height: 7vw; }
 .pm-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: .4vw solid var(--law); }
-.pm-name { font-family: var(--font-display); font-size: 1.7vw; letter-spacing: .5px; color: var(--ink); text-transform: uppercase; }
+.pm-name { font-family: var(--font-display); font-size: 1.7vw; letter-spacing: 0.03125rem; color: var(--ink); text-transform: uppercase; }
 .timer-area { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; }
 .timer-ring { position: relative; width: 16vw; height: 16vw; }
 .timer-ring svg { width: 100%; height: 100%; }
 .timer-ring .time-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 4.5vw; color: var(--vinho); text-transform: uppercase; }
-.votes-label { font-family: var(--font-display); font-size: 1.9vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); text-transform: uppercase; }
+.votes-label { font-family: var(--font-display); font-size: 1.9vw; letter-spacing: 0.0625rem; color: #fff; text-shadow: 0 0.125rem 0.1875rem rgba(0,0,0,.4); text-transform: uppercase; }
 .vote-dots { display: flex; gap: 1.2vw; }
 .vote-dot { width: 2.3vw; height: 2.3vw; border-radius: 50%; background: #fff; border: .35vw solid var(--vinho); opacity: .5; transition: all .3s; }
 .vote-dot.done { background: var(--accent); opacity: 1; box-shadow: 0 0 1.5vw var(--accent); }
 
 /* Cronômetro pequeno no celular */
-.phone-mini-timer { align-self: center; width: fit-content; margin: 8px auto 14px; font-family: var(--font-display);
-    font-size: 1.3rem; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: 4px 18px; border-radius: 999px;
+.phone-mini-timer { align-self: center; width: fit-content; margin: 0.5rem auto 0.875rem; font-family: var(--font-display);
+    font-size: 1.3rem; letter-spacing: 0.0625rem; color: #fff; background: var(--vinho); padding: 0.25rem 1.125rem; border-radius: 62.4375rem;
     text-transform: uppercase;
 }
 
 /* ════════════════════════════════════════
    MODO TELA — MISSÃO NO TELÃO (suspense)
    ════════════════════════════════════════ */
-.screen-dust { text-align: center; font-size: 1.2vw; font-weight: 800; color: var(--accent); letter-spacing: 2px; margin-bottom: 3vh; opacity: .85; }
+.screen-dust { text-align: center; font-size: 1.2vw; font-weight: 800; color: var(--accent); letter-spacing: 0.125rem; margin-bottom: 3vh; opacity: .85; }
 .screen-mission-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
 .screen-agents { display: flex; gap: 5vw; flex-wrap: wrap; justify-content: center; }
 .screen-agent { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; }
@@ -189,8 +189,8 @@ body.is-screen #app-container {
 .ag-check { background: #22c55e; color: #fff; }
 .ag-think { background: var(--vinho); color: #fff; animation: pulseThink 1.2s infinite; }
 @keyframes pulseThink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
-.screen-agent .ag-name { font-family: var(--font-display); font-size: 2vw; letter-spacing: .5px; color: #fff; text-transform: uppercase; }
-.screen-status-line { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: 1.2vh 3vw; border-radius: 999px; box-shadow: 0 .8vh 0 var(--vinho-d); text-transform: uppercase; }
+.screen-agent .ag-name { font-family: var(--font-display); font-size: 2vw; letter-spacing: 0.03125rem; color: #fff; text-transform: uppercase; }
+.screen-status-line { font-family: var(--font-display); font-size: 2vw; letter-spacing: 0.0625rem; color: #fff; background: var(--vinho); padding: 1.2vh 3vw; border-radius: 62.4375rem; box-shadow: 0 .8vh 0 var(--vinho-d); text-transform: uppercase; }
 /* fundo mais escuro durante a missão */
 body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528, #8a4a14 60%, #5c3008) !important; }
 
@@ -198,21 +198,21 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
    MODO TELA — RESULTADO DA VOTAÇÃO E DA MISSÃO
    ════════════════════════════════════════ */
 .screen-vr-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 0 4vw; }
-.screen-vr-title { font-family: var(--font-display); font-size: 5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); text-transform: uppercase; }
+.screen-vr-title { font-family: var(--font-display); font-size: 5vw; letter-spacing: 0.125rem; text-shadow: 0 0.25rem 0.375rem rgba(0,0,0,.3); text-transform: uppercase; }
 .screen-vr-cols { display: flex; gap: 4vw; }
 .vr-col { min-width: 24vw; }
-.vr-head { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; text-align: center; margin-bottom: 2vh; text-transform: uppercase; }
+.vr-head { font-family: var(--font-display); font-size: 2vw; letter-spacing: 0.0625rem; text-align: center; margin-bottom: 2vh; text-transform: uppercase; }
 .vr-names { display: flex; flex-wrap: wrap; gap: 1vw; justify-content: center; }
-.vr-chip { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: .5px; padding: .6vh 1.5vw; border-radius: 999px; color: #fff; text-transform: uppercase; }
+.vr-chip { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: 0.03125rem; padding: .6vh 1.5vw; border-radius: 62.4375rem; color: #fff; text-transform: uppercase; }
 .vr-chip.yes { background: var(--law); }
 .vr-chip.no { background: var(--outlaw); }
 .vr-none { font-family: var(--font-display); font-size: 1.6vw; color: var(--ink-soft); text-transform: uppercase; }
 /* Resultado da missão no telão */
 .screen-mr-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
-.screen-mr-title { font-family: var(--font-display); font-size: 5.5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); text-transform: uppercase; }
+.screen-mr-title { font-family: var(--font-display); font-size: 5.5vw; letter-spacing: 0.125rem; text-shadow: 0 0.25rem 0.375rem rgba(0,0,0,.3); text-transform: uppercase; }
 .screen-mr-sabotage { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
 .mr-sab-num { font-family: var(--font-display); font-size: 8vw; line-height: 1; text-transform: uppercase; }
-.mr-sab-label { font-family: var(--font-display); font-size: 2.2vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); text-transform: uppercase; }
+.mr-sab-label { font-family: var(--font-display); font-size: 2.2vw; letter-spacing: 0.0625rem; color: #fff; text-shadow: 0 0.125rem 0.1875rem rgba(0,0,0,.4); text-transform: uppercase; }
 
 /* ════════════════════════════════════════
    MODO TELA — FIM DE JOGO E ADIVINHAÇÃO DO CHEFE
@@ -222,18 +222,18 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 .screen-boss-icon svg { width: 100%; height: 100%; }
 @keyframes bossPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 .screen-gameover { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 2vh 4vw 3vh; overflow-y: auto; }
-.sgo-title { font-family: var(--font-display); font-size: 5vw; letter-spacing: 2px; text-shadow: 0 4px 6px rgba(0,0,0,.3); text-transform: uppercase; }
+.sgo-title { font-family: var(--font-display); font-size: 5vw; letter-spacing: 0.125rem; text-shadow: 0 0.25rem 0.375rem rgba(0,0,0,.3); text-transform: uppercase; }
 .sgo-reason { font-weight: 800; font-size: 1.4vw; color: var(--ink-soft); text-align: center; }
 .sgo-cols { display: flex; gap: 3vw; width: 100%; justify-content: center; }
 .sgo-col { flex: 1; max-width: 38vw; display: flex; flex-direction: column; gap: 1.2vh; }
-.sgo-head { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: 1px; text-align: center; margin-bottom: 1vh; text-transform: uppercase; }
+.sgo-head { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: 0.0625rem; text-align: center; margin-bottom: 1vh; text-transform: uppercase; }
 .sgo-row { display: flex; align-items: center; gap: 1.2vw; background: #fff; border: .3vw solid #e8d5c0; border-radius: 1.2vw; padding: 1vh 1.5vw; }
 .sgo-row.law { border-color: #bcd0f5; } .sgo-row.outlaw { border-color: #f5c4c4; }
 .sgo-av { width: 4vw; height: 4vw; flex-shrink: 0; }
 .sgo-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: .25vw solid var(--vinho); }
 .sgo-row.law .sgo-av img { border-color: var(--law); } .sgo-row.outlaw .sgo-av img { border-color: var(--outlaw); }
-.sgo-name { flex: 1; font-family: var(--font-display); font-size: 1.5vw; letter-spacing: .5px; color: var(--ink); text-transform: uppercase; }
-.sgo-tag { font-family: var(--font-display); font-size: 1vw; letter-spacing: .5px; color: var(--vinho); text-transform: uppercase; }
+.sgo-name { flex: 1; font-family: var(--font-display); font-size: 1.5vw; letter-spacing: 0.03125rem; color: var(--ink); text-transform: uppercase; }
+.sgo-tag { font-family: var(--font-display); font-size: 1vw; letter-spacing: 0.03125rem; color: var(--vinho); text-transform: uppercase; }
 .sgo-suit { width: 2.5vw; height: 2.5vw; flex-shrink: 0; }
 .sgo-suit svg { width: 100%; height: 100%; }
 #btn-screen-newgame { font-size: 2vw; padding: 1.5vh 4vw; margin-top: 2vh; }
@@ -244,18 +244,18 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 /* ════════════════════════════════════════
    MODO TELA — DUELO E CRONÔMETRO DO XERIFE
    ════════════════════════════════════════ */
-.screen-board-timer { font-family: var(--font-display); font-size: 2.2vw; letter-spacing: 1px; color: #fff; background: var(--vinho); padding: .6vh 2vw; border-radius: 999px; box-shadow: 0 4px 0 var(--vinho-d); text-transform: uppercase; }
+.screen-board-timer { font-family: var(--font-display); font-size: 2.2vw; letter-spacing: 0.0625rem; color: #fff; background: var(--vinho); padding: .6vh 2vw; border-radius: 62.4375rem; box-shadow: 0 0.25rem 0 var(--vinho-d); text-transform: uppercase; }
 .screen-duel-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; }
 .screen-duel-icon { width: 12vw; height: 12vw; display: flex; align-items: center; justify-content: center; font-size: 8vw; animation: duelShake 2s infinite; }
 .screen-duel-icon img { width: 100%; height: 100%; object-fit: contain; }
 @keyframes duelShake { 0%,90%,100% { transform: rotate(0); } 93% { transform: rotate(-8deg); } 96% { transform: rotate(8deg); } }
 .screen-duel-faceoff { display: flex; align-items: center; gap: 3vw; margin-bottom: 1vh; }
-.screen-duel-faceoff .duel-name { font-family: var(--font-display); font-size: 2.8vw; letter-spacing: 1px; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.4); text-transform: uppercase; }
+.screen-duel-faceoff .duel-name { font-family: var(--font-display); font-size: 2.8vw; letter-spacing: 0.0625rem; color: #fff; text-shadow: 0 0.1875rem 0.25rem rgba(0,0,0,.4); text-transform: uppercase; }
 
 /* ════════════════════════════════════════
    MODO PARTY — card de ativação nas configurações da sala
    ════════════════════════════════════════ */
-.party-toggle-card { background: linear-gradient(135deg, #2a1a4a, #4a1a3a); border: 2px solid var(--accent); }
+.party-toggle-card { background: linear-gradient(135deg, #2a1a4a, #4a1a3a); border: 0.125rem solid var(--accent); }
 .party-toggle-card .mode-card { background: transparent; }
 .party-toggle-card .rule-title { color: var(--accent); }
 .party-toggle-card .rule-sub { color: #e8d5f0; }
@@ -270,7 +270,7 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 .tela-qr-box { display: flex; flex-direction: column; align-items: center; gap: 1vh; background: #fff; border: .5vw solid var(--vinho); border-radius: 1.5vw; padding: 1.5vw; box-shadow: 0 1vh 0 rgba(136,19,55,.14); }
 #screen-qrcode { width: 16vw; height: 16vw; }
 #screen-qrcode img { image-rendering: pixelated; }
-.tela-qr-label { font-family: var(--font-display); font-size: 1.2vw; letter-spacing: 1px; color: var(--vinho); text-transform: uppercase; }
+.tela-qr-label { font-family: var(--font-display); font-size: 1.2vw; letter-spacing: 0.0625rem; color: var(--vinho); text-transform: uppercase; }
 .tela-join-row .tela-lobby-players { margin-bottom: 0; flex: 1; }
 /* Com a sala cheia (10), o lobby do telão ainda cabe numa TV ou num notebook. */
 #screen-screen-lobby .tlp-av { width: min(7vw, 10vh); height: min(7vw, 10vh); }
@@ -283,24 +283,24 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
    MODO PARTY — tela de distribuição (composição em 2 colunas)
    ════════════════════════════════════════ */
 .screen-dealing-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; }
-.dealing-eyebrow { font-family: var(--font-display); font-size: 1.8vw; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); letter-spacing: 1px; margin-bottom: 1vh; text-transform: uppercase; }
+.dealing-eyebrow { font-family: var(--font-display); font-size: 1.8vw; color: #fff; text-shadow: 0 0.125rem 0.1875rem rgba(0,0,0,.4); letter-spacing: 0.0625rem; margin-bottom: 1vh; text-transform: uppercase; }
 .dealing-cols { display: flex; gap: 3vw; align-items: stretch; }
 .dealing-col { background: rgba(255,255,255,.96); border-radius: 1.6vw; padding: 2.5vh 2.5vw; box-shadow: 0 1vh 0 rgba(0,0,0,.12); min-width: 26vw; }
 .dealing-col.law { border: .5vw solid var(--law); }
 .dealing-col.outlaw { border: .5vw solid var(--outlaw); }
-.dealing-col-head { font-family: var(--font-display); font-size: 2vw; letter-spacing: 1px; text-align: center; margin-bottom: 2vh; padding-bottom: 1vh; border-bottom: .2vw solid #eee; text-transform: uppercase; }
+.dealing-col-head { font-family: var(--font-display); font-size: 2vw; letter-spacing: 0.0625rem; text-align: center; margin-bottom: 2vh; padding-bottom: 1vh; border-bottom: .2vw solid #eee; text-transform: uppercase; }
 .dealing-col.law .dealing-col-head { color: var(--law); }
 .dealing-col.outlaw .dealing-col-head { color: var(--outlaw); }
-.dealing-vs { display: flex; align-items: center; font-family: var(--font-display); font-size: 2.8vw; color: #fff; text-shadow: 0 3px 4px rgba(0,0,0,.5); text-transform: uppercase; }
+.dealing-vs { display: flex; align-items: center; font-family: var(--font-display); font-size: 2.8vw; color: #fff; text-shadow: 0 0.1875rem 0.25rem rgba(0,0,0,.5); text-transform: uppercase; }
 .comp-row { display: flex; align-items: center; gap: 1.2vw; margin-bottom: 1.5vh; }
 .comp-row:last-child { margin-bottom: 0; }
 .comp-suit { width: 3.5vw; height: 3.5vw; flex-shrink: 0; }
 .comp-suit svg { width: 100%; height: 100%; display: block; }
 .comp-qtd { font-family: var(--font-display); font-size: 2vw; color: var(--ink); min-width: 2.2vw; text-transform: uppercase; }
-.comp-name { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: .5px; text-transform: uppercase; }
+.comp-name { font-family: var(--font-display); font-size: 1.8vw; letter-spacing: 0.03125rem; text-transform: uppercase; }
 
 /* contador de prontos na tela de distribuição */
-.dealing-ready-count { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); margin-top: 2vh; text-transform: uppercase; }
+.dealing-ready-count { font-family: var(--font-display); font-size: 1.6vw; letter-spacing: 0.0625rem; color: #fff; text-shadow: 0 0.125rem 0.1875rem rgba(0,0,0,.4); margin-top: 2vh; text-transform: uppercase; }
 
 /* ════════════════════════════════════════
    MODO PARTY — resultado da missão no telão (fichas grandes + suspense)
@@ -311,11 +311,11 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 .screen-mr-result .result-chip svg { width: 100%; height: 100%; }
 .screen-mr-result .sabotage-board { opacity: 0; transform: scale(.8); transition: all .4s; display: flex; flex-direction: column; align-items: center; gap: .5vh; }
 .screen-mr-result .sabotage-board.on { opacity: 1; transform: scale(1); }
-.screen-mr-result .sb-label { font-family: var(--font-display); font-size: 1.4vw; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); text-transform: uppercase; }
+.screen-mr-result .sb-label { font-family: var(--font-display); font-size: 1.4vw; letter-spacing: 0.0625rem; color: #fff; text-shadow: 0 0.125rem 0.1875rem rgba(0,0,0,.4); text-transform: uppercase; }
 .screen-mr-result .sb-num { font-family: var(--font-display); font-size: 5vw; line-height: 1; color: var(--outlaw); text-transform: uppercase; }
 .screen-mr-result .sabotage-board.zero .sb-num { color: var(--law); }
-.screen-mr-result #screen-mr-outcome { font-family: var(--font-display); font-size: 3.5vw; letter-spacing: 2px; margin: 0; text-transform: uppercase; }
-.screen-mr-result #screen-mr-outcome-lore { font-weight: 800; font-size: 1.5vw; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.75); text-align: center; opacity: 0; transition: opacity .5s; }
+.screen-mr-result #screen-mr-outcome { font-family: var(--font-display); font-size: 3.5vw; letter-spacing: 0.125rem; margin: 0; text-transform: uppercase; }
+.screen-mr-result #screen-mr-outcome-lore { font-weight: 800; font-size: 1.5vw; color: #fff; text-shadow: 0 0.125rem 0.375rem rgba(0,0,0,.75); text-align: center; opacity: 0; transition: opacity .5s; }
 .screen-mr-result #screen-mr-outcome-lore.on { opacity: 1; }
 
 /* ── Ajustes do telão sobre o visual novo ── */
@@ -323,7 +323,7 @@ body.is-screen.mission-bg::before { background: linear-gradient(160deg, #c87528,
 .screen-tela .mission-bubble { container-type: inline-size; }
 .screen-tela .mission-bubble .chip-num { font-size: 42cqw; }
 /* O botão de menu fica no canto: o selo da sala abre espaço para ele. */
-body.is-screen .tela-top { padding-right: calc(4vw + 64px); }
+body.is-screen .tela-top { padding-right: calc(4vw + 4rem); }
 
 
 /* ── Telão com a tipografia do jogo ── */
@@ -337,7 +337,7 @@ body.is-screen .tela-top { padding-right: calc(4vw + 64px); }
 }
 .tela-h1[style*="--outlaw"] { -webkit-text-stroke-color: var(--outlaw); text-shadow: 0 0.06em 0 #991b1b; }
 .screen-vr-title { -webkit-text-stroke: 0.06em #fff; paint-order: stroke fill; }
-.screen-dust { color: #fff; opacity: 1; text-shadow: 0 2px 4px rgba(60, 20, 5, 0.55); }
+.screen-dust { color: #fff; opacity: 1; text-shadow: 0 0.125rem 0.25rem rgba(60, 20, 5, 0.55); }
 /* Placar de sabotagens: a mesma pílula do celular, em tamanho de TV. */
 .screen-mr-result .sabotage-board { flex-direction: row; gap: 1vw; padding: 1vh 2.2vw; border-width: 0.35vw; }
 .screen-mr-result .sb-label { font-size: 2vw; color: var(--vinho); text-shadow: none; }
@@ -349,12 +349,12 @@ body.is-screen .tela-top { padding-right: calc(4vw + 64px); }
 .sgo-head {
     font-family: var(--font-display);
     font-size: 2vw !important;
-    letter-spacing: 2px;
+    letter-spacing: 0.125rem;
     -webkit-text-stroke: 0.08em #fff;
     paint-order: stroke fill;
     text-transform: uppercase;
 }
-.sgo-reason { color: #fff; text-shadow: 0 2px 4px rgba(60, 20, 5, 0.6); }
+.sgo-reason { color: #fff; text-shadow: 0 0.125rem 0.25rem rgba(60, 20, 5, 0.6); }
 /* Sobre os fundos coloridos, o nome de cada time e o resultado da missão vão
    em branco, com o contorno na cor do time. */
 .sgo-head { color: #fff !important; -webkit-text-stroke: 0.14em var(--law); }
@@ -363,3 +363,233 @@ body.is-screen .tela-top { padding-right: calc(4vw + 64px); }
 .screen-mr-result #screen-mr-outcome.red { -webkit-text-stroke-color: var(--outlaw); }
 .sgo-row.law { border-color: var(--law); } .sgo-row.outlaw { border-color: var(--outlaw); }
 .sgo-row.law .sgo-name { color: var(--law); } .sgo-row.outlaw .sgo-name { color: var(--outlaw); }
+
+/* ════════════════════════════════════════════
+   TELA DEITADA — computador e tablet deitado (html.larga)
+   ────────────────────────────────────────────
+   O jogo nasceu em pé, para o celular. Numa janela deitada a arte cobre a
+   tela de ponta a ponta e as telas se abrem para os lados. Quem põe a classe
+   é o script do <head> (index.html), que também acerta a letra da raiz: os
+   tamanhos daqui são para uma janela de 700 de altura, e tudo cresce ou
+   encolhe junto com ela, porque os estilos são em rem.
+   No celular nada disto vale, nem com ele deitado.
+   ════════════════════════════════════════════ */
+html.larga {
+    --coluna: min(100vw, 40rem);
+    --marca-topo: 14dvh;
+    --marca: min(14.2vw, 12.5dvh);
+}
+
+/* ── A arte ── */
+/* A faixa certa da arte tem o céu em cima (atrás dos títulos), o sol no meio
+   (atrás dos papéis) e as casas no pé. */
+html.larga #cenario { background-position: 50% 42%; background-size: cover; }
+html.larga body:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
+    background: linear-gradient(180deg, rgba(58, 12, 4, 0.46) 0%, rgba(96, 20, 2, 0.12) 36%, rgba(96, 20, 2, 0.08) 60%, rgba(42, 11, 6, 0.72) 100%);
+}
+html.larga body:is([data-cena="cidade"], [data-cena="hora"], [data-cena="noite"], [data-cena="fim"]) #cenario { background-image: url('images/cenarios/cidade-larga.jpg'); }
+html.larga body.bg-winner-law[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade-larga-lei.jpg'); }
+html.larga body.bg-winner-outlaw[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade-larga-fora.jpg'); }
+html.larga body[data-cena="salao"] #cenario { background-image: url('images/cenarios/salao-larga.jpg'); background-position: 50% 66%; }
+html.larga body[data-cena="fila"] #cenario { background-image: url('images/cenarios/fila-larga.jpg'); background-position: 50% 36%; }
+html.larga body[data-cena="fila"] #cenario::after {
+    background: linear-gradient(180deg, rgba(58, 12, 4, 0.6) 0%, rgba(84, 18, 3, 0.36) 34%, rgba(84, 18, 3, 0) 58%, rgba(42, 11, 6, 0.6) 100%);
+}
+
+/* ── A coluna ──
+   No celular a borda da tela esconde o corte da sombra dos papéis; aqui a
+   coluna fica no meio, então a tela ganha folga dos lados para ela caber. */
+html.larga #app-container { overflow: visible; }
+html.larga .screen:not(.scene-screen):not(.screen-tela) {
+    margin-left: -2.75rem;
+    margin-right: -2.75rem;
+    padding-left: 2.75rem !important;
+    padding-right: 2.75rem !important;
+}
+/* As telas que se abrem para os lados passam da coluna, sempre no centro. */
+html.larga :is(#screen-mode-select, #screen-online-profile, #screen-online-lobby, #screen-board, #screen-online-board) {
+    align-self: center;
+    width: calc(min(100vw - 2.5rem, var(--abre, 56.25rem)) + 5.5rem);
+}
+/* O botão de menu fica fora da coluna: o título não precisa recuar. */
+html.larga .screen > h1:first-child,
+html.larga .screen > h2:first-child,
+html.larga .screen > .titulo-tela:first-child { padding-left: 0; padding-right: 0; }
+
+/* Texto solto sobre a arte: sombra mais fechada, para ler por cima do sol. */
+html.larga .screen > p:not(.aviso-espera), html.larga .board-info, html.larga .faltam, html.larga .lore-text,
+html.larga .screen > div:not([class]) > p, html.larga :is(#online-duel-owner-area, #online-duel-action-area, #online-boss-action-area) > p {
+    font-weight: 700;
+    text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.85), 0 0 0.875rem rgba(42, 11, 6, 0.65);
+}
+/* Os títulos na cor do time sumiam no laranja: vão em creme, com o contorno
+   do time; e o nome de quem manda na vez vai na plaquinha do xerife. */
+html.larga :is(#mission-outcome, #online-mission-outcome, #online-vote-outcome, #screen-boss-assassination > h2, #screen-online-boss-assassination > h1, #screen-online-boss-assassination > h2).neon-text {
+    color: var(--creme);
+    -webkit-text-stroke: 0.1em var(--lei-tinta);
+    paint-order: stroke fill;
+    text-shadow: 0 0.06em 0 rgba(42, 11, 6, 0.5);
+}
+html.larga :is(#mission-outcome, #online-mission-outcome, #online-vote-outcome, #screen-boss-assassination > h2, #screen-online-boss-assassination > h1, #screen-online-boss-assassination > h2).neon-text.red { -webkit-text-stroke-color: var(--fora-tinta); }
+html.larga :is(#voting-sheriff-name, #duel-owner-name, #online-duel-owner-name) {
+    display: inline-block;
+    align-self: center;
+    margin: 0;
+    padding: 0 0.875rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--silhueta);
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+    background: var(--creme);
+    border-radius: 62.4375rem;
+    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.375rem 1rem rgba(42, 11, 6, 0.3);
+}
+html.larga :is(#duel-owner-name, #online-duel-owner-name) { margin: 0.25rem 0 0.75rem; }
+
+/* No celular os botões ficam no pé, perto do polegar. Aqui, as telas curtas
+   ficam juntas no meio da janela. */
+html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-duel-action, #screen-online-duel-action, #screen-duel-reveal, #screen-online-duel-result, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary) > :first-child { margin-top: auto !important; }
+html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-duel-action, #screen-online-duel-action, #screen-duel-reveal, #screen-online-duel-result, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary)::after { content: ''; margin-top: auto; }
+html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-online-duel-result, #screen-phone-summary) > :is(.setup-actions, .acoes-fixas, .btn, .aviso-espera) { margin-top: 1.625rem !important; }
+html.larga :is(#screen-duel-action, #screen-online-duel-action, #screen-duel-reveal) > div { margin: 1.625rem 0 !important; }
+html.larga .roles-grid { flex: 0 1 auto; }
+
+/* ── Início ── */
+html.larga #screen-splash .splash-titulo, html.larga .marca { font-size: var(--marca); }
+html.larga #screen-splash .splash-titulo { top: var(--marca-topo); }
+html.larga #screen-splash .splash-sub { top: calc(var(--marca-topo) + var(--marca) + 1rem); }
+html.larga .inicio-marca { margin-top: calc(var(--marca-topo) - 1.25rem); gap: 1rem; }
+html.larga .marca-sub { font-size: 1.15rem; }
+html.larga #screen-mode-select { --abre: 47.5rem; }
+html.larga .modos { flex-direction: row; gap: 1.125rem; margin-bottom: 0.625rem; }
+html.larga .modo-card, html.larga #btn-mode-online.modo-card { flex: 1; min-height: 5.75rem; }
+html.larga .modo-titulo { font-size: 1.6rem; }
+html.larga .modo-sub { font-size: 0.92rem; }
+
+/* ── Quem é você? ── o avatar de um lado, o nome do outro. */
+html.larga #screen-online-profile { --abre: 51.25rem; }
+html.larga #screen-online-profile.active {
+    display: grid;
+    grid-template: "titulo titulo" auto "avatar nome" auto "voltar voltar" auto / auto 1fr;
+    align-content: center;
+    align-items: center;
+    gap: 1.625rem 2.75rem;
+}
+html.larga #screen-online-profile .titulo-tela { grid-area: titulo; font-size: 2.1rem; margin-bottom: 0; }
+html.larga .avatar-carousel { grid-area: avatar; }
+html.larga .avatar-display { width: 12.25rem; height: 12.25rem; }
+html.larga .perfil-form { grid-area: nome; }
+html.larga #screen-online-profile .setup-actions { grid-area: voltar; justify-self: center; width: 18.75rem; }
+
+/* ── Lobby ── entrar numa sala de um lado, criar a sua do outro. */
+html.larga #screen-online-lobby { --abre: 55rem; }
+html.larga #screen-online-lobby.active {
+    display: grid;
+    grid-template: "titulo titulo titulo" auto "entrar ou criar" auto "voltar voltar voltar" auto / 1fr auto 1fr;
+    align-content: center;
+    align-items: center;
+    gap: 1.625rem 1.75rem;
+}
+html.larga #screen-online-lobby .titulo-tela { grid-area: titulo; font-size: 2.1rem; margin-bottom: 0; }
+html.larga .lobby-card { grid-area: entrar; }
+html.larga .lobby-ou { grid-area: ou; margin: 0; }
+html.larga #btn-create-room { grid-area: criar; min-height: 5.75rem; font-size: 1.6rem; }
+html.larga #screen-online-lobby .setup-actions { grid-area: voltar; justify-self: center; width: 18.75rem; margin-top: 0; }
+
+/* ── Setup, extras e "Como jogar" ── */
+/* Com teclado de verdade, o nome é digitado direto na linha: a barra (que no
+   celular fica em cima do teclado) some, mas é ela que recebe o texto. */
+@media (hover: hover) and (pointer: fine) {
+    html.larga .barra-nome { opacity: 0; pointer-events: none; }
+}
+html.larga #screen-setup-players .titulo-tela { font-size: 1.3rem; }
+html.larga #player-setup-list li {
+    height: min(4rem, max(2.375rem, calc((100cqh - 3.375rem) / 8)));
+    font-size: min(2.2rem, max(1.3rem, calc((100cqh - 3.375rem) / 8 * 0.58)));
+}
+html.larga #player-setup-list:has(> :nth-child(9)) li {
+    height: min(4rem, max(2.375rem, calc((100cqh - 4.125rem) / 10)));
+    font-size: min(2.2rem, max(1.3rem, calc((100cqh - 4.125rem) / 10 * 0.6)));
+}
+html.larga .tut-scroll {
+    margin: 0 -2.375rem;
+    padding: 0.125rem 2.375rem 1.875rem !important;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.125rem), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 2.125rem), transparent);
+}
+
+/* ── A sala ── os jogadores em duas colunas. */
+html.larga #waiting-players-list { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+html.larga #waiting-players-list .jogador-sala { font-size: 1.7rem; }
+html.larga #screen-online-waiting .setup-actions { display: grid; grid-template-columns: 1fr 1fr; }
+html.larga #screen-online-waiting .setup-actions > :is(#online-waiting-host, #btn-start-online-game) { grid-column: 1 / -1; justify-self: stretch; }
+
+/* ── Passe o celular, a carta e as fichas ── */
+html.larga .scene-name { font-size: min(5.6rem, calc((var(--coluna) - 3.5rem) / (var(--letras) * 0.92 + 0.2))); }
+html.larga .scene-name.menor { font-size: 2.9rem; }
+html.larga :is(.act-pass, .pass-stage) .scene-eyebrow { font-size: 1.5rem; letter-spacing: 0.08em; text-transform: none; }
+html.larga :is(.act-pass, .pass-stage) .scene-note {
+    font-size: 1.1rem;
+    max-width: 34rem;
+    text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.8), 0 0 0.875rem rgba(42, 11, 6, 0.6);   /* passa por cima do sol */
+}
+/* O texto fica no céu, acima das pessoas. */
+html.larga .act-pass { justify-content: flex-start; padding-top: 7dvh; padding-bottom: 0; }
+html.larga #screen-pass-device .pass-stage { justify-content: flex-start; padding-top: 3dvh; padding-bottom: 0; }
+html.larga .card3d { width: min(20.25rem, 80%, calc((100dvh - 10.25rem) * 5 / 7)); }
+html.larga .card3d:not(.big) { transform: translate(-50%, -50%) translateY(-1dvh) rotate(-8deg) scale(0.6); }
+html.larga .face-content { padding: 19% 13%; }
+html.larga .decision-chip { width: 10.75rem; }
+html.larga .chip-row { gap: 2.5rem; }
+html.larga .result-chip { width: 5.5rem; height: 5.5rem; }
+
+/* ── Tabuleiro ── a trilha e o xerife de um lado, a equipe do outro. */
+html.larga #screen-board.active, html.larga #screen-online-board.active {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 2.125rem;
+}
+html.larga :is(#screen-board, #screen-online-board) .board-status { grid-area: 1 / 1; margin: 0 0 1.125rem; align-self: end; }
+html.larga :is(#screen-board, #screen-online-board) .board-info { grid-area: 2 / 1; align-self: start; }
+html.larga :is(#team-selection-area, #online-sheriff-area, #online-waiting-area) { grid-area: 1 / 2 / 3 / 3; }
+html.larga #online-waiting-area { text-align: center; }
+html.larga :is(#team-selection-area, #online-sheriff-area) h3 { margin-top: 0 !important; }
+html.larga :is(#team-selection-area, #online-sheriff-area) .acoes-fixas { position: static; }
+html.larga .selectable-item { min-height: 3.625rem; line-height: 3.625rem; font-size: 1.5rem; }
+html.larga .selectable-item.has-avatar { line-height: 1.1; padding-top: 0.375rem; padding-bottom: 0.375rem; }
+html.larga .selectable-item.has-avatar .avatar-wrap { width: 2.75rem; height: 2.75rem; }
+html.larga .selectable-item.has-avatar .player-name { font-size: 1.5rem; }
+
+/* ── Votação e duelo ── as duas escolhas lado a lado. */
+html.larga .voting-actions, html.larga #screen-duel-action > div, html.larga #online-duel-action-area { flex-direction: row !important; }
+html.larga .voting-actions > .btn, html.larga #screen-duel-action > div > .btn, html.larga #online-duel-action-area > .btn { flex: 1; }
+html.larga #online-duel-action-area { flex-wrap: wrap; }
+html.larga #online-duel-action-area > :not(.btn) { flex-basis: 100%; text-align: center; }
+
+/* ── Fim de jogo ── um time de cada lado. */
+html.larga #screen-game-over #game-over-title, html.larga #screen-online-game-over > h1 { font-size: 2.4rem !important; }
+html.larga .roles-reveal-final {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    align-content: start;
+    column-gap: 1.125rem;
+    margin-top: 1rem;
+    padding-bottom: 0.875rem;
+}
+html.larga .roles-reveal-final h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+html.larga .roles-reveal-final h3.time-fora { margin-top: 0; }
+html.larga .roles-reveal-final .final-li { font-size: 1.6rem; padding: 0.1875rem 0.75rem 0.1875rem 0.4375rem; gap: 0.5rem; }
+html.larga .final-li .final-icone { width: 1.875rem; height: 1.875rem; }
+
+/* ── No Party, quem joga pelo computador ── */
+html.larga .roles-grid { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }

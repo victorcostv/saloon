@@ -250,7 +250,9 @@ function ajustaCarta(faceEl) {
     const conteudoReal = faceEl.querySelector('.face-content');
     conteudoReal.style.removeProperty('--esc');
     const mesa = document.querySelector('#screen-mesa .act-table');
-    const largura = mesa ? mesa.clientWidth * 0.8 : 0;   // .card3d.big { width: 80% }
+    // .card3d.big { width: 80% }; na tela deitada ela tem tamanho próprio (web.css).
+    const deitada = document.documentElement.classList.contains('larga');
+    const largura = !mesa ? 0 : deitada ? document.getElementById('reveal-card').offsetWidth : mesa.clientWidth * 0.8;
     if (!largura) return;
     const chave = largura + '|' + faceEl.className + '|' + faceEl.innerHTML;
     let esc = _escCarta.get(chave);

@@ -401,6 +401,7 @@ function salaSumiu(msg) {
     isScreenDevice = false;
     esqueceSessao();
     document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw', 'is-screen', 'suspense-dim');
+    if (window.ajustaTela) ajustaTela();
     showScreen(eraTelao ? 'screen-mode-select' : 'screen-online-lobby', 'volta');
     if (msg) avisar(msg);
 }

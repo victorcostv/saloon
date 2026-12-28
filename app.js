@@ -542,7 +542,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         ['card-back.jpg', 'card-front-law.jpg', 'card-front-outlaw.jpg',
          // os cenários que entram depois da cidade
-         'cenarios/fila.jpg', 'cenarios/salao.jpg', 'cenarios/cidade-lei.jpg', 'cenarios/cidade-fora.jpg']
+         ...(document.documentElement.classList.contains('larga')
+             ? ['fila-larga', 'salao-larga', 'cidade-larga-lei', 'cidade-larga-fora']
+             : ['fila', 'salao', 'cidade-lei', 'cidade-fora']).map(n => `cenarios/${n}.jpg`)]
             .forEach(nome => {
                 const img = new Image();
                 img.src = 'images/' + nome;
