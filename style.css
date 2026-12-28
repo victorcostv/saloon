@@ -184,9 +184,18 @@ body[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade.j
 body[data-cena="noite"] #cenario::after {
     background: linear-gradient(180deg, rgba(42, 11, 6, 0.62) 0%, rgba(42, 11, 6, 0.4) 30%, rgba(42, 11, 6, 0.48) 60%, rgba(30, 7, 5, 0.86) 100%);
 }
-/* Vitória da Fora da Lei: a mesma cidade sob um véu vermelho escuro. */
+/* Fim de jogo: a mesma cidade em azul se a Lei vence e em vermelho se a Fora da
+   Lei vence. São a cidade.jpg recolorida: um véu azul por cima da arte laranja
+   virava marrom. A sombra dos cartões acompanha a cor do fundo. */
+body.bg-winner-outlaw[data-cena="fim"] { --sombra-papel: rgba(58, 6, 8, 0.36); }
+body.bg-winner-outlaw[data-cena="fim"] #cenario { background-color: #140306; background-image: url('images/cenarios/cidade-fora.jpg'); }
 body.bg-winner-outlaw[data-cena="fim"] #cenario::after {
-    background: linear-gradient(180deg, rgba(92, 14, 8, 0.58) 0%, rgba(70, 10, 6, 0.36) 40%, rgba(42, 11, 6, 0.82) 100%);
+    background: linear-gradient(180deg, rgba(48, 5, 7, 0.42) 0%, rgba(70, 7, 9, 0.2) 26%, rgba(70, 7, 9, 0.28) 55%, rgba(26, 4, 5, 0.76) 100%);
+}
+body.bg-winner-law[data-cena="fim"] { --sombra-papel: rgba(8, 20, 54, 0.32); }
+body.bg-winner-law[data-cena="fim"] #cenario { background-color: #080B1C; background-image: url('images/cenarios/cidade-lei.jpg'); }
+body.bg-winner-law[data-cena="fim"] #cenario::after {
+    background: linear-gradient(180deg, rgba(8, 18, 48, 0.42) 0%, rgba(8, 24, 64, 0.22) 26%, rgba(8, 24, 64, 0.3) 55%, rgba(8, 11, 28, 0.76) 100%);
 }
 body[data-cena="salao"] #cenario { background-image: url('images/cenarios/salao.jpg'); }
 body[data-cena="salao"] #cenario::after {
@@ -207,6 +216,16 @@ body[data-cena="fila"] #cenario { background-image: url('images/cenarios/fila.jp
         background:
             linear-gradient(90deg, var(--silhueta) calc(50% - 50dvh * 9 / 16), rgba(42, 11, 6, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(42, 11, 6, 0) calc(50% + 50dvh * 9 / 16 - 12vh), var(--silhueta) calc(50% + 50dvh * 9 / 16)),
             linear-gradient(180deg, rgba(42, 11, 6, 0.45) 0%, rgba(42, 11, 6, 0) 24%, rgba(42, 11, 6, 0) 55%, rgba(42, 11, 6, 0.78) 100%);
+    }
+    body.bg-winner-outlaw[data-cena="fim"] #cenario::after {
+        background:
+            linear-gradient(90deg, #140306 calc(50% - 50dvh * 9 / 16), rgba(20, 3, 6, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(20, 3, 6, 0) calc(50% + 50dvh * 9 / 16 - 12vh), #140306 calc(50% + 50dvh * 9 / 16)),
+            linear-gradient(180deg, rgba(48, 5, 7, 0.42) 0%, rgba(70, 7, 9, 0.2) 26%, rgba(70, 7, 9, 0.28) 55%, rgba(26, 4, 5, 0.76) 100%);
+    }
+    body.bg-winner-law[data-cena="fim"] #cenario::after {
+        background:
+            linear-gradient(90deg, #080B1C calc(50% - 50dvh * 9 / 16), rgba(8, 11, 28, 0) calc(50% - 50dvh * 9 / 16 + 12vh), rgba(8, 11, 28, 0) calc(50% + 50dvh * 9 / 16 - 12vh), #080B1C calc(50% + 50dvh * 9 / 16)),
+            linear-gradient(180deg, rgba(8, 18, 48, 0.42) 0%, rgba(8, 24, 64, 0.22) 26%, rgba(8, 24, 64, 0.3) 55%, rgba(8, 11, 28, 0.76) 100%);
     }
 }
 
@@ -611,7 +630,7 @@ input[type="text"]:focus {
     border-radius: 16px;
     /* Pílula de papel: o anel interno é fino e de latão; estados e listas de
        time trocam só --anel (cor) e --anel-w (espessura). */
-    box-shadow: inset 0 0 0 var(--anel-w, 1px) var(--anel, rgba(201, 154, 82, 0.7)), 0 8px 18px rgba(42, 11, 6, 0.28);
+    box-shadow: inset 0 0 0 var(--anel-w, 1px) var(--anel, rgba(201, 154, 82, 0.7)), 0 8px 18px var(--sombra-papel, rgba(42, 11, 6, 0.28));
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
@@ -714,6 +733,7 @@ input[type="text"]:focus {
     user-select: none;
     pointer-events: none;
 }
+.chip-art svg { display: block; width: 100%; height: 100%; }
 .chip-art.lei  { --chip-side: var(--lei-tinta); }
 .chip-art.fora { --chip-side: var(--fora-tinta); }
 /* o couro (verso e numerada) fica na lateral padrão */
@@ -2534,9 +2554,9 @@ body.suspense-dim::after {
    VIDA NOS MOMENTOS IMPORTANTES (out/2026)
    ────────────────────────────────────────────
    Trazido do vídeo de anúncio: manchetes carimbadas, a carta que
-   respira e brilha ao virar, fichas balançando, clarão nas bordas
-   e raios no fim. (A luz colorida atrás da carta e a batida ao virar
-   foram testadas e o usuário não gostou.) Tudo curto, só em opacidade/posição/escala/giro (o
+   respira e brilha ao virar, fichas balançando e clarão nas bordas.
+   (A luz colorida atrás da carta, a batida ao virar e os raios girando no
+   fim de jogo foram testados e o usuário não gostou.) Tudo curto, só em opacidade/posição/escala/giro (o
    celular faz sem redesenhar), e desligado em "Reduzir movimento".
    ════════════════════════════════════════════ */
 
@@ -2642,36 +2662,12 @@ body.suspense-dim::after {
     100% { opacity: 0; }
 }
 
-/* Fim de jogo: raios de luz girando devagar atrás do título do vencedor. */
-#screen-game-over { isolation: isolate; }
-.raios {
-    position: absolute;
-    z-index: -1;
-    left: 50%;
-    top: 34px;
-    width: 160%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    border-radius: 50%;
-    pointer-events: none;
-    background: repeating-conic-gradient(rgba(255, 247, 225, 0.75) 0deg 7deg, rgba(255, 247, 225, 0) 7deg 22.5deg);
-    -webkit-mask-image: radial-gradient(circle, #000 0%, #000 12%, transparent 48%);
-    mask-image: radial-gradient(circle, #000 0%, #000 12%, transparent 48%);
-    opacity: 0;
-    transition: opacity 0.8s ease 0.3s;
-    animation: raiosGiram 40s linear infinite;
-}
-body.bg-winner-law .raios,
-body.bg-winner-outlaw .raios { opacity: 0.6; }
-@keyframes raiosGiram { to { rotate: 360deg; } }
-
 @media (prefers-reduced-motion: reduce) {
     .carimbo, .scene-screen.active .act-pass > .carimbo, .carimbo.torto,
     .card3d:not(.big), .card-inner.flipped .card-face::after,
     .decision-chip.thrown:not(.virada):not(.nega) .dc-inner,
     .screen.active .cascata > *, .screen.active .cascata > .selectable-item.selected,
-    .mission-bubble.virando, .raios, #clarao.vermelho, #clarao.azul { animation: none !important; }
-    .raios { transition: none !important; }
+    .mission-bubble.virando, #clarao.vermelho, #clarao.azul { animation: none !important; }
 }
 
 /* ════════════════════════════════════════════

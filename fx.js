@@ -77,7 +77,8 @@ function updateTension(screenId) {
 //   noite  → a cidade mais escura (tudo que é secreto: carta, fichas, duelo)
 //   salao  → o salão por dentro (resultados)
 //   fila   → as silhuetas contra o sol ("passe o celular")
-//   fim    → a cidade; com véu vermelho se a Fora da Lei vence (ver CSS)
+//   fim    → a cidade; em azul se a Lei vence, em vermelho se a Fora da Lei
+//            vence (ver CSS)
 const CENARIOS = {
     'screen-splash': 'cidade', 'screen-mode-select': 'cidade', 'screen-setup-players': 'cidade',
     'screen-setup-advanced': 'cidade', 'screen-tutorial': 'cidade', 'screen-online-profile': 'cidade',

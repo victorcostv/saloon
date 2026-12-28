@@ -102,6 +102,8 @@ function listenToRoomAsScreen(code) {
     document.body.classList.add('is-screen');
     document.getElementById('screen-room-code').innerText = code;
     generateRoomQRCode(code);
+    // Os fundos do fim de jogo já ficam prontos: na hora, a TV não pisca.
+    ['cidade-larga-lei.jpg', 'cidade-larga-fora.jpg'].forEach(nome => { new Image().src = 'images/cenarios/' + nome; });
 
     document.getElementById('btn-screen-start').onclick = () => {
         avancaSala(code, faseAtual, s => {
@@ -717,6 +719,9 @@ function renderScreenGameOver(code, sala) {
     const winnerColor = winner === 'LAW' ? 'var(--law)' : 'var(--outlaw)';
     const winnerTxt = winner === 'LAW' ? t('law_wins') : t('outlaw_wins');
     AudioManager.playSFX(winner === 'LAW' ? 'success' : 'fail');
+    // A cidade fica azul ou vermelha; showScreen() volta ao laranja na próxima tela.
+    ajustaCenario('', 'fim');
+    document.body.classList.add(winner === 'LAW' ? 'bg-winner-law' : 'bg-winner-outlaw');
 
     function playerRow(p) {
         let suitKey = p.role, tag = '';

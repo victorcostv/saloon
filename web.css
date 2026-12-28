@@ -25,6 +25,18 @@
 /* ════════════════════════════════════════════
    MODO PARTY — telão e celulares (do site antigo, com as cores do jogo)
    ════════════════════════════════════════════ */
+/* O fundo do telão deitado: a rua inteira, de ponta a ponta. É a cidade.jpg
+   recortada na altura das casas e ampliada (a arte do celular é em pé e ficava
+   só no meio da TV). No fim de jogo, azul para a Lei e vermelha para a Fora da
+   Lei, como no celular. */
+@media (min-aspect-ratio: 1/1) {
+    body.is-screen #cenario { background-image: url('images/cenarios/cidade-larga.jpg'); background-position: 50% 100%; background-size: cover; }
+    body.is-screen #cenario::after { background: linear-gradient(180deg, rgba(74, 14, 4, 0.6) 0%, rgba(110, 26, 2, 0.24) 36%, rgba(96, 20, 4, 0.24) 62%, rgba(42, 11, 6, 0.72) 100%); }
+    body.is-screen.bg-winner-law[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade-larga-lei.jpg'); }
+    body.is-screen.bg-winner-law[data-cena="fim"] #cenario::after { background: linear-gradient(180deg, rgba(8, 18, 52, 0.56) 0%, rgba(8, 26, 72, 0.3) 36%, rgba(8, 24, 64, 0.34) 62%, rgba(8, 11, 28, 0.76) 100%); }
+    body.is-screen.bg-winner-outlaw[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade-larga-fora.jpg'); }
+    body.is-screen.bg-winner-outlaw[data-cena="fim"] #cenario::after { background: linear-gradient(180deg, rgba(48, 5, 7, 0.56) 0%, rgba(74, 6, 8, 0.3) 36%, rgba(66, 6, 8, 0.34) 62%, rgba(26, 4, 5, 0.76) 100%); }
+}
 /* MODO TELA: quando o dispositivo é o telão, o container ocupa a tela inteira */
 body.is-screen #app-container {
     width: 100vw !important;
@@ -343,5 +355,11 @@ body.is-screen .tela-top { padding-right: calc(4vw + 64px); }
     text-transform: uppercase;
 }
 .sgo-reason { color: #fff; text-shadow: 0 2px 4px rgba(60, 20, 5, 0.6); }
+/* Sobre os fundos coloridos, o nome de cada time e o resultado da missão vão
+   em branco, com o contorno na cor do time. */
+.sgo-head { color: #fff !important; -webkit-text-stroke: 0.14em var(--law); }
+.sgo-col:last-child .sgo-head { -webkit-text-stroke-color: var(--outlaw); }
+.screen-mr-result #screen-mr-outcome { color: #fff; -webkit-text-stroke: 0.09em var(--law); paint-order: stroke fill; text-shadow: 0 0.06em 0 rgba(42, 11, 6, 0.45); }
+.screen-mr-result #screen-mr-outcome.red { -webkit-text-stroke-color: var(--outlaw); }
 .sgo-row.law { border-color: var(--law); } .sgo-row.outlaw { border-color: var(--outlaw); }
 .sgo-row.law .sgo-name { color: var(--law); } .sgo-row.outlaw .sgo-name { color: var(--outlaw); }

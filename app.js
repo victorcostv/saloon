@@ -542,7 +542,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         ['card-back.jpg', 'card-front-law.jpg', 'card-front-outlaw.jpg',
          // os cenários que entram depois da cidade
-         'cenarios/fila.jpg', 'cenarios/salao.jpg']
+         'cenarios/fila.jpg', 'cenarios/salao.jpg', 'cenarios/cidade-lei.jpg', 'cenarios/cidade-fora.jpg']
             .forEach(nome => {
                 const img = new Image();
                 img.src = 'images/' + nome;

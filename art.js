@@ -179,14 +179,16 @@ function _fichaSVG(tipo) {
     }
     const meio = icone === 'estrela' ? _fichaEstrela(listra, miolo)
                : icone === 'caveira' ? _fichaCaveira(listra, miolo) : '';
-    return (_fichaPronta[tipo] = `<svg class="chip-art ${tipo}" viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
+    // O desenho vai dentro de uma caixa (.chip-art), que é quem tem a sombra: na
+    // própria <svg>, o Safari cortava o relevo e o anel da missão da vez.
+    return (_fichaPronta[tipo] = `<span class="chip-art ${tipo}"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
         + `<circle cx="50" cy="50" r="50" fill="${miolo}"/>`
         + `<g fill="${listra}">${listras}</g>`
         + `<circle cx="50" cy="50" r="34" fill="${miolo}"/>`
         + `<circle cx="50" cy="50" r="31.5" fill="none" stroke="${listra}" stroke-width="2.4" opacity="0.7"/>`
         + `<circle cx="50" cy="50" r="27" fill="none" stroke="${listra}" stroke-width="1" opacity="0.4"/>`
         + `<circle cx="50" cy="50" r="49.25" fill="none" stroke="rgba(42,11,6,0.35)" stroke-width="1.5"/>`
-        + meio + `</svg>`);
+        + meio + `</svg></span>`);
 }
 
 function _chipArt(tipo, dentro) {
