@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#FFF1D8">
     <link rel="icon" href="../images/icon.png">
     <link rel="apple-touch-icon" href="../images/icon.png">
-    <!-- Página do dono do jogo: lê partidas/ (gravadas pelo estatisticas.js do app).
+    <!-- Página do dono do jogo: lê partidas/ (gravadas pelo estatisticas.js, no app e no site).
          O código é público, os dados não: só a conta liberada nas regras do banco lê. -->
     <style>
         @font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('../fonts/barlow-latin-500.woff2') format('woff2'); }
@@ -112,10 +112,11 @@
             <div class="maior"><b id="n-partidas">0</b><span id="r-partidas">partidas começaram</span></div>
             <div><b id="n-terminaram">0</b><span id="r-terminaram">terminaram</span></div>
             <div><b id="n-duracao">0</b><span>duração típica</span></div>
-            <div><b id="n-aparelhos">0</b><span id="r-aparelhos">aparelhos jogaram</span></div>
-            <div><b id="n-voltaram">0</b><span>jogaram em mais de um dia</span></div>
+            <div><b id="n-aparelhos">0</b><span id="r-aparelhos">aparelhos jogaram no app</span></div>
+            <div><b id="n-voltaram">0</b><span id="r-voltaram">jogaram no app em mais de um dia</span></div>
         </section>
-        <section class="grafico"><h2>Quem mais joga</h2><div id="ranking"></div><button class="mais" id="mais-ranking" hidden>Mostrar todos</button></section>
+        <section class="grafico"><h2>App ou site</h2><div class="linhas" id="origens"></div></section>
+        <section class="grafico"><h2>Quem mais joga no app</h2><div id="ranking"></div><button class="mais" id="mais-ranking" hidden>Mostrar todos</button></section>
         <section class="grafico"><h2>Modo</h2><div class="linhas" id="modos"></div></section>
         <section class="grafico"><h2>País</h2><div class="linhas" id="paises"></div></section>
         <section class="grafico"><h2>Expansões ligadas</h2><div class="linhas" id="expansoes"></div></section>
@@ -152,6 +153,9 @@ function pais(cod) {
     try { return (nomesPaises && nomesPaises.of(cod)) || cod; } catch (e) { return cod; }
 }
 const MODOS = { um_celular: 'Um celular', online: 'Online' };
+// O site não guarda código de aparelho: todas as partidas dele vêm com este
+// (SITE, em estatisticas.js). Elas entram em tudo, menos no que conta aparelhos.
+const doSite = (p) => p.aparelho === 'site00000000';
 const quando = (p) => new Date(p.comecou.replace(' ', 'T'));
 // A noite de jogo vira às 6h: quem joga das 23h à 1h jogou um dia só.
 const noite = (p) => { const d = quando(p); d.setHours(d.getHours() - 6); return d.toDateString(); };
@@ -214,16 +218,21 @@ function desenha() {
     const m = mediana(fim.map(p => p.minutos).filter(x => typeof x === 'number'));
     $('n-duracao').textContent = m === null ? '–' : duracao(m);
 
+    const doApp = ps.filter(p => !doSite(p));
+    barras('origens', [['App', doApp.length], ['Site', ps.length - doApp.length]]);
+
     const noites = new Map();
-    ps.forEach(p => noites.set(p.aparelho, (noites.get(p.aparelho) || new Set()).add(noite(p))));
+    doApp.forEach(p => noites.set(p.aparelho, (noites.get(p.aparelho) || new Set()).add(noite(p))));
     $('n-aparelhos').textContent = noites.size.toLocaleString('pt-BR');
-    $('r-aparelhos').textContent = plural(noites.size, 'aparelho jogou', 'aparelhos jogaram');
-    $('n-voltaram').textContent = [...noites.values()].filter(s => s.size > 1).length.toLocaleString('pt-BR');
+    $('r-aparelhos').textContent = plural(noites.size, 'aparelho jogou no app', 'aparelhos jogaram no app');
+    const voltaram = [...noites.values()].filter(s => s.size > 1).length;
+    $('n-voltaram').textContent = voltaram.toLocaleString('pt-BR');
+    $('r-voltaram').textContent = plural(voltaram, 'jogou no app em mais de um dia', 'jogaram no app em mais de um dia');
 
     // Quem mais joga: cada aparelho com o total, o país e, ao abrir, todas as
     // partidas dele. Empate: na frente quem jogou por último.
     const donos = new Map();
-    ps.forEach(p => { if (!donos.has(p.aparelho)) donos.set(p.aparelho, []); donos.get(p.aparelho).push(p); });
+    doApp.forEach(p => { if (!donos.has(p.aparelho)) donos.set(p.aparelho, []); donos.get(p.aparelho).push(p); });
     const ranking = [...donos.values()].sort((a, b) => b.length - a.length || (a[0].comecou < b[0].comecou ? 1 : -1));
     const curta = (p) => quando(p).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
     $('ranking').replaceChildren(...ranking.slice(0, rankingTodo ? undefined : NO_RANKING).map((dele, i) => {
@@ -242,6 +251,7 @@ function desenha() {
         return d;
     }));
     $('mais-ranking').hidden = rankingTodo || ranking.length <= NO_RANKING;
+    $('ranking').closest('section').hidden = !ranking.length;
 
     const porTamanho = (a, b) => b[1] - a[1];
     barras('modos', agrupa(ps, p => MODOS[p.modo] || p.modo).sort(porTamanho));
@@ -277,7 +287,7 @@ function desenha() {
         const l = el('div', undefined, 'partida');
         l.append(el('time', p.comecou.slice(11)), el('span', p.pessoas + ' pessoas, ' + (MODOS[p.modo] || p.modo).toLowerCase()),
             el('span', p.terminou ? duracao(p.minutos || 0) : 'não terminou', 'fim' + (p.terminou ? '' : ' nao')),
-            el('small', pais(p.pais) + ' · aparelho ' + String(p.aparelho).slice(0, 4)));
+            el('small', pais(p.pais) + ' · ' + (doSite(p) ? 'pelo site' : 'aparelho ' + String(p.aparelho).slice(0, 4))));
         lista.push(l);
     });
     if (!ps.length) lista.push(el('p', 'Nenhuma partida neste período.'));

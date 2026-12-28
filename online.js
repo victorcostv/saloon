@@ -233,6 +233,22 @@ function sorteiaPapeis(sala) {
     sala.status = 'revealing';
 }
 
+// Uma partida desta sala (a sala guarda quantas já começaram nela).
+const chaveDaPartida = (code, sala) => code + '|' + (sala.partida || 0);
+
+// Dá a partida: é o botão do anfitrião e, no Modo Party, o do telão. Só quem
+// tirou a sala da espera avisa o começo (avisaPartida, em app.js): cada
+// partida conta uma vez, não importa quantos aparelhos estão na sala.
+async function comecaPartida(code) {
+    const r = await avancaSala(code, faseAtual, s => {
+        const n = nomesDe(s).length;
+        if (s.status !== 'waiting' || n < 5 || n > MAX_ONLINE) return false;
+        sorteiaPapeis(s);
+    });
+    const sala = r && r.committed && r.snapshot.val();
+    if (sala) avisaPartida('comecou', { modo: 'online', pessoas: nomesDe(sala).length, extras: sala.extras, chave: chaveDaPartida(code, sala) });
+}
+
 // ── Passagens de fase (cada uma devolve false se não vale mais) ──
 
 function irAoTabuleiro(sala) {
@@ -1444,6 +1460,7 @@ function mostraFimDeJogo(code, sala) {
     document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
     document.body.classList.add(lei ? 'bg-winner-law' : 'bg-winner-outlaw');
     AudioManager.playSFX(lei ? 'success' : 'fail');
+    avisaPartida('terminou', { modo: 'online', chave: chaveDaPartida(code, sala) });
 
     const linha = (p) => {
         let suitKey = p.role, tag = '';
@@ -1601,12 +1618,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('btn-expansoes').onclick = () => abreJanela('janela-expansoes');
     $('expansoes-fechar').onclick = () => fechaJanela('janela-expansoes');
     $('btn-start-online-game').onclick = () => {
-        if (!currentRoom || !souAnfitriao()) return;
-        avancaSala(currentRoom, faseAtual, s => {
-            const n = nomesDe(s).length;
-            if (s.status !== 'waiting' || n < 5 || n > MAX_ONLINE) return false;
-            sorteiaPapeis(s);
-        });
+        if (currentRoom && souAnfitriao()) comecaPartida(currentRoom);
     };
     $('btn-leave-room').onclick = () => {
         fechaJanela('janela-expansoes');

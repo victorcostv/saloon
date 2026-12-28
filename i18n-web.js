@@ -10,6 +10,7 @@
 (function () {
     const EXTRA = {
         "pt": {
+            "privacy_policy": "Política de privacidade",
             "extra_roles_inline": "Distintivo",
             "party_mode_title": "Modo Party",
             "party_btn_sub": "Usar como telão",
@@ -111,6 +112,7 @@
             "screen_pick_timeout": "O tempo acabou! A vez passou para o próximo xerife."
         },
         "en": {
+            "privacy_policy": "Privacy policy",
             "extra_roles_inline": "Badge",
             "party_mode_title": "Party Mode",
             "party_btn_sub": "Use as big screen",
@@ -213,6 +215,7 @@
         },
         // Nestes, só o botão do Modo Party e a pergunta dele; o telão vai em inglês.
         "es": {
+            "privacy_policy": "Política de privacidad",
             "party_mode_title": "Modo Party",
             "party_btn_sub": "Usar como pantalla",
             "party_confirm_title": "¿Activar el Modo Party?",
@@ -222,6 +225,7 @@
             "party_confirm_no": "Cancelar"
         },
         "fr": {
+            "privacy_policy": "Politique de confidentialité",
             "party_mode_title": "Mode Party",
             "party_btn_sub": "Utiliser comme écran",
             "party_confirm_title": "Activer le Mode Party ?",
@@ -231,6 +235,7 @@
             "party_confirm_no": "Annuler"
         },
         "de": {
+            "privacy_policy": "Datenschutzerklärung",
             "party_mode_title": "Party-Modus",
             "party_btn_sub": "Als Bildschirm nutzen",
             "party_confirm_title": "Party-Modus einschalten?",

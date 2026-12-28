@@ -103,13 +103,7 @@ function listenToRoomAsScreen(code) {
     // Os fundos do fim de jogo já ficam prontos: na hora, a TV não pisca.
     ['cidade-larga-lei.jpg', 'cidade-larga-fora.jpg'].forEach(nome => { new Image().src = 'images/cenarios/' + nome; });
 
-    document.getElementById('btn-screen-start').onclick = () => {
-        avancaSala(code, faseAtual, s => {
-            const n = nomesDe(s).length;
-            if (s.status !== 'waiting' || n < 5 || n > MAX_ONLINE) return false;
-            sorteiaPapeis(s);
-        });
-    };
+    document.getElementById('btn-screen-start').onclick = () => comecaPartida(code);
     document.getElementById('btn-screen-leave').onclick = async () => {
         if (await perguntar({ titulo: t('screen_leave_title'), texto: t('screen_leave_text'),
                               sim: t('screen_leave_yes'), nao: t('leave_game_no') })) encerraTelao();
@@ -711,6 +705,7 @@ function renderScreenGameOver(code, sala) {
     const winnerColor = winner === 'LAW' ? 'var(--law)' : 'var(--outlaw)';
     const winnerTxt = winner === 'LAW' ? t('law_wins') : t('outlaw_wins');
     AudioManager.playSFX(winner === 'LAW' ? 'success' : 'fail');
+    avisaPartida('terminou', { modo: 'online', chave: chaveDaPartida(code, sala) });
     // A cidade fica azul ou vermelha; showScreen() volta ao laranja na próxima tela.
     ajustaCenario('', 'fim');
     document.body.classList.add(winner === 'LAW' ? 'bg-winner-law' : 'bg-winner-outlaw');

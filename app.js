@@ -1060,7 +1060,14 @@ function initializeGame() {
     state.currentPlayerInteractionIndex = 0;
     state.pendingAction = 'REVEAL';
     state.emAndamento = true;
+    avisaPartida('comecou', { modo: 'um_celular', pessoas: pCount, extras: state.extras });
     startInteractionLoop();
+}
+
+// Avisa que uma partida começou ou terminou (quem escuta é o estatisticas.js).
+// `chave` identifica a partida no modo online.
+function avisaPartida(fase, detail) {
+    document.dispatchEvent(new CustomEvent('saloon:partida-' + fase, { detail }));
 }
 
 // ============================================
@@ -1581,6 +1588,7 @@ function contaPartidaEPedeAvaliacao() {
 function endGame(reason, winner) {
     showScreen('screen-game-over');
     carimba(document.getElementById('game-over-title'), 150);
+    avisaPartida('terminou', { modo: 'um_celular' });
     contaPartidaEPedeAvaliacao();
     document.getElementById('game-over-reason').innerText = reason;
 
