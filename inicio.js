@@ -92,7 +92,8 @@ const Inicio = (() => {
         L = window.innerWidth;
         A = window.innerHeight;
         const r = L / A, celular = r < 0.62, emPe = r < 1;
-        k = L / (celular ? 805 : emPe ? 1040 : 1206);
+        // Sobra arte para fora das beiras: a câmera "respira" 2% para trás.
+        k = L / (celular ? 805 : emPe ? 1040 : 1155);
         const c = celular ? CORTES.pe : CORTES.larga;
         if (c !== corte) {
             corte = c;
@@ -101,7 +102,7 @@ const Inicio = (() => {
         }
         esq = L / 2 - 607 * k;
         const alto = celular ? 0.352 : emPe ? 0.36 : Math.max(0.2, 0.30 - 0.09 * (r - 1.33));
-        topo = Math.min(c.teto * k, alto * A - 345 * k);
+        topo = Math.min((c.teto - 18) * k, alto * A - 345 * k);
         const poe = (e, x, y, larg, alt) => {
             e.style.left = esq + x * k + 'px';
             e.style.top = topo + y * k + 'px';
