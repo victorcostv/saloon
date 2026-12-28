@@ -726,8 +726,7 @@ function renderSalaDeEspera(sala) {
     espera.innerText = texto;
     espera.classList.toggle('hidden', !texto);
 
-    document.getElementById('online-card-party-wrap').classList.toggle('hidden', !temTelao() || !anfitriao || !!sala.screenMode);
-    document.getElementById('online-chk-party').classList.toggle('checked-visual', !!sala.screenMode);
+    document.getElementById('party-sala').classList.toggle('hidden', !temTelao() || !anfitriao || !!sala.screenMode);
 
     const ex = sala.extras || {};
     document.getElementById('online-chk-roles').classList.toggle('checked-visual', !!ex.roles);
@@ -820,6 +819,39 @@ async function ligaModoParty() {
     }, undefined, false).catch(() => null);
     if (r && r.committed && r.snapshot.val()) listenToRoomAsScreen(code);
     else entraNaSala(code);
+}
+
+// Party direto do "Pass and play": em vez de passar o aparelho de mão em mão,
+// ele vira o telão. A sala já nasce no Modo Party, sem ninguém dentro, e
+// quem for jogar entra pelo QR code.
+async function criaSalaParty() {
+    if (!temTelao() || ocupado) return;
+    const sim = await perguntar({
+        titulo: t('party_confirm_title'), texto: t('party_confirm_text_local'),
+        sim: t('party_confirm_yes'), nao: t('party_confirm_no')
+    });
+    if (!sim || ocupado) return;
+    ocupado = true;
+    try {
+        await prontoParaOnline();
+        for (let tentativa = 0; tentativa < 6; tentativa++) {
+            const code = novoCodigo();
+            const sala = {
+                screenMode: true,
+                status: 'waiting',
+                criadaEm: Date.now(),
+                extras: { roles: false, revolver: false, farsante: false }
+            };
+            const r = await comPrazo(banco().ref('rooms/' + code)
+                .transaction(atual => atual === null ? sala : undefined, undefined, false));
+            if (r && r.committed) return listenToRoomAsScreen(code);
+        }
+        avisar(t('no_connection'));
+    } catch (e) {
+        avisar(t('no_connection'));
+    } finally {
+        ocupado = false;
+    }
 }
 
 // ============================================
@@ -1440,8 +1472,14 @@ document.addEventListener('DOMContentLoaded', () => {
             ex.farsante = !ex.farsante;
         });
     };
-    // A confirmação do Modo Party é uma janela do jogo: a das expansões sai antes.
-    $('online-card-party').onclick = () => { fechaJanela('janela-expansoes'); ligaModoParty(); };
+    // Modo Party: um botão na sala e outro no "Pass and play" (só no site).
+    $('btn-party-sala').onclick = ligaModoParty;
+    $('btn-party-local').classList.toggle('hidden', !temTelao());
+    $('btn-party-local').onclick = () => {
+        fecharBarraNome();
+        prontoParaOnline().catch(() => {});   // já vai carregando enquanto a pessoa lê
+        criaSalaParty();
+    };
     $('btn-expansoes').onclick = () => abreJanela('janela-expansoes');
     $('expansoes-fechar').onclick = () => fechaJanela('janela-expansoes');
     $('btn-start-online-game').onclick = () => {

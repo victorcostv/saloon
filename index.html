@@ -21,8 +21,8 @@
         ajustaTela();
         window.addEventListener('resize', ajustaTela);
     </script>
-    <link rel="stylesheet" href="style.css?v=my6ky5bj">
-    <link rel="stylesheet" href="web.css?v=my6ky5bj">
+    <link rel="stylesheet" href="style.css?v=my6lmns3">
+    <link rel="stylesheet" href="web.css?v=my6lmns3">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -113,6 +113,8 @@
             <div id="setup-error-msg" class="error-msg"></div>
             <div class="action-row">
                 <button onclick="showTutorial('GENERAL')" class="btn btn-ghost" data-i18n="how_to_play">Como jogar</button>
+                <!-- Só no site: em vez de passar o aparelho, ele vira o telão. -->
+                <button type="button" id="btn-party-local" class="btn btn-ghost hidden" data-i18n="party_mode_title">Modo Party</button>
                 <button id="btn-go-to-advanced" class="btn btn-primary" disabled data-i18n="next">Próximo</button>
             </div>
         </div>
@@ -472,10 +474,21 @@
             <p id="online-waiting-host" class="aviso-espera hidden"></p>
             <button id="btn-start-online-game" class="btn btn-primary lg hidden" data-som="arma">Iniciar partida!</button>
             <!-- As expansões ficam numa janela; o botão mostra as que estão ligadas. -->
-            <button type="button" id="btn-expansoes" class="btn botao-expansoes" aria-haspopup="dialog">
-                <span data-i18n="expansions">Expansões</span>
-                <span id="expansoes-resumo" class="expansoes-resumo">Nenhuma ligada</span>
-            </button>
+            <!-- O Modo Party só existe no site (com o screen.js), e só o anfitrião
+                 o vê: ligado, este aparelho vira o telão. -->
+            <div class="linha-sala">
+                <button type="button" id="btn-expansoes" class="btn botao-expansoes" aria-haspopup="dialog">
+                    <span data-i18n="expansions">Expansões</span>
+                    <span id="expansoes-resumo" class="expansoes-resumo">Nenhuma ligada</span>
+                </button>
+                <div id="party-sala" class="party-sala hidden">
+                    <button type="button" id="btn-party-sala" class="btn botao-expansoes">
+                        <span data-i18n="party_mode_title">Modo Party</span>
+                        <span class="expansoes-resumo" data-i18n="party_btn_sub">Usar como telão</span>
+                    </button>
+                    <button type="button" class="info-btn" data-i18n-aria="more_info" onclick="showTutorial('PARTY')">i</button>
+                </div>
+            </div>
             <button id="btn-leave-room" class="btn btn-ghost" data-i18n="leave_room">Sair da sala</button>
         </div>
     </section>
@@ -734,19 +747,6 @@
                     </div>
                     <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-expansoes');showTutorial('REVOLVER')">i</div>
                 </div>
-                <!-- MODO PARTY: só no site (com o screen.js), e só o anfitrião vê.
-                     Ao ligar, este aparelho vira o telão. -->
-                <div id="online-card-party-wrap" class="hidden">
-                    <div class="mode-card" id="online-card-party">
-                        <div class="card-check-container"><span id="online-chk-party" class="custom-checkbox"></span></div>
-                        <div class="card-icon-container"><img class="rule-icon" src="images/extras/party.jpg" alt=""></div>
-                        <div class="card-content">
-                            <span class="rule-title" data-i18n="party_mode_title">Modo Party</span>
-                            <span class="rule-sub" data-i18n="party_mode_sub">Este aparelho vira a tela. Jogadores entram pelo celular.</span>
-                        </div>
-                        <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-expansoes');showTutorial('PARTY')">i</div>
-                    </div>
-                </div>
             </div>
             <div class="confirma-botoes">
                 <button type="button" id="expansoes-fechar" class="btn btn-primary" data-i18n="done">Pronto</button>
@@ -825,14 +825,14 @@
 
 </div>
 
-<script src="i18n.js?v=my6ky5bj"></script>
-<script src="i18n-web.js?v=my6ky5bj"></script>
-<script src="art.js?v=my6ky5bj"></script>
-<script src="fx.js?v=my6ky5bj"></script>
-<script src="app.js?v=my6ky5bj"></script>
-<script src="firebase-init.js?v=my6ky5bj"></script>
-<script src="online.js?v=my6ky5bj"></script>
-<script src="qrcode.js?v=my6ky5bj"></script>
-<script src="screen.js?v=my6ky5bj"></script>
+<script src="i18n.js?v=my6lmns3"></script>
+<script src="i18n-web.js?v=my6lmns3"></script>
+<script src="art.js?v=my6lmns3"></script>
+<script src="fx.js?v=my6lmns3"></script>
+<script src="app.js?v=my6lmns3"></script>
+<script src="firebase-init.js?v=my6lmns3"></script>
+<script src="online.js?v=my6lmns3"></script>
+<script src="qrcode.js?v=my6lmns3"></script>
+<script src="screen.js?v=my6lmns3"></script>
 </body>
 </html>

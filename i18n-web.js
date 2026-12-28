@@ -3,7 +3,7 @@
 // ════════════════════════════════════════════
 // O app de iPhone não carrega este arquivo. Ele entra no site depois do
 // i18n.js (ver scripts/build-web.js) e completa os dicionários com o telão,
-// em PT e EN (nos outros idiomas o jogo cai no inglês). Os textos do modo
+// em PT e EN (nos outros idiomas o telão cai no inglês). Os textos do modo
 // online, que o app também usa, ficam no i18n.js. mode_online_sub fica
 // aqui também: no site, a escolha de modo fala do telão.
 
@@ -12,7 +12,7 @@
         "pt": {
             "extra_roles_inline": "Distintivo",
             "party_mode_title": "Modo Party",
-            "party_mode_sub": "Este aparelho vira a tela. Jogadores entram pelo celular.",
+            "party_btn_sub": "Usar como telão",
             "screen_join_title": "Entrem pelo celular",
             "screen_join_sub": "Abram o Saloon, escolham \"Entrar em sala\" e digitem o código acima.",
             "screen_join_sub_qr": "Escaneiem o QR code ou entrem com o código da sala.",
@@ -102,6 +102,7 @@
             "screen_leave_yes": "Encerrar",
             "party_confirm_title": "Ligar o Modo Party?",
             "party_confirm_text": "Este aparelho vira o telão e sai da lista de jogadores. Quem for jogar entra pelo próprio celular.",
+            "party_confirm_text_local": "Este aparelho vira o telão e não joga. Cada um entra pelo próprio celular, com o QR code.",
             "party_confirm_yes": "Ligar",
             "party_confirm_no": "Cancelar",
             "waiting_screen_start": "Aguardando o telão começar a partida...",
@@ -112,7 +113,7 @@
         "en": {
             "extra_roles_inline": "Badge",
             "party_mode_title": "Party Mode",
-            "party_mode_sub": "This device becomes the screen. Players join from their phones.",
+            "party_btn_sub": "Use as big screen",
             "screen_join_title": "Join from your phone",
             "screen_join_sub": "Open Saloon, choose \"Join room\" and enter the code above.",
             "screen_join_sub_qr": "Scan the QR code or join with the room code.",
@@ -202,12 +203,41 @@
             "screen_leave_yes": "Close",
             "party_confirm_title": "Turn on Party Mode?",
             "party_confirm_text": "This device becomes the big screen and leaves the player list. Players join from their own phones.",
+            "party_confirm_text_local": "This device becomes the big screen and does not play. Everyone joins from their own phone with the QR code.",
             "party_confirm_yes": "Turn on",
             "party_confirm_no": "Cancel",
             "waiting_screen_start": "Waiting for the big screen to start the game...",
             "screen_room": "ROOM",
             "close_room": "Close room",
             "screen_pick_timeout": "Time's up! The turn passed to the next sheriff."
+        },
+        // Nestes, só o botão do Modo Party e a pergunta dele; o telão vai em inglês.
+        "es": {
+            "party_mode_title": "Modo Party",
+            "party_btn_sub": "Usar como pantalla",
+            "party_confirm_title": "¿Activar el Modo Party?",
+            "party_confirm_text": "Este dispositivo se convierte en la pantalla grande y sale de la lista de jugadores. Cada jugador entra desde su propio móvil.",
+            "party_confirm_text_local": "Este dispositivo se convierte en la pantalla grande y no juega. Cada uno entra desde su propio móvil, con el código QR.",
+            "party_confirm_yes": "Activar",
+            "party_confirm_no": "Cancelar"
+        },
+        "fr": {
+            "party_mode_title": "Mode Party",
+            "party_btn_sub": "Utiliser comme écran",
+            "party_confirm_title": "Activer le Mode Party ?",
+            "party_confirm_text": "Cet appareil devient le grand écran et quitte la liste des joueurs. Chacun rejoint la partie avec son propre téléphone.",
+            "party_confirm_text_local": "Cet appareil devient le grand écran et ne joue pas. Chacun rejoint la partie avec son propre téléphone, grâce au QR code.",
+            "party_confirm_yes": "Activer",
+            "party_confirm_no": "Annuler"
+        },
+        "de": {
+            "party_mode_title": "Party-Modus",
+            "party_btn_sub": "Als Bildschirm nutzen",
+            "party_confirm_title": "Party-Modus einschalten?",
+            "party_confirm_text": "Dieses Gerät wird zum großen Bildschirm und verlässt die Spielerliste. Alle spielen auf dem eigenen Handy mit.",
+            "party_confirm_text_local": "Dieses Gerät wird zum großen Bildschirm und spielt nicht mit. Alle treten mit dem eigenen Handy über den QR-Code bei.",
+            "party_confirm_yes": "Einschalten",
+            "party_confirm_no": "Abbrechen"
         }
     };
     const PARTY = {
@@ -216,6 +246,6 @@
     };
     for (const lang of Object.keys(EXTRA)) {
         Object.assign(I18N[lang], EXTRA[lang]);
-        I18N[lang].tutorials.PARTY = PARTY[lang];
+        if (PARTY[lang]) I18N[lang].tutorials.PARTY = PARTY[lang];
     }
 })();
