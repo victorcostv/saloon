@@ -529,7 +529,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('idioma', () => {
         const aberta = document.querySelector('.screen.active');
         if (!aberta) return;
-        if (aberta.id === 'screen-tutorial' && tutorialAtual) showTutorial(tutorialAtual);
+        if (aberta.id === 'screen-tutorial' && tutorialAtual) showTutorial(tutorialAtual, regrasPorEscrito);
         if (aberta.id === 'screen-setup-players') _sincronizaSetup();
     });
 
@@ -1738,8 +1738,10 @@ function refreshExtraCards() {
 }
 
 let tutorialAtual = null;
-function showTutorial(type) {
+let regrasPorEscrito = false;
+function showTutorial(type, escrito = false) {
     tutorialAtual = type;
+    regrasPorEscrito = escrito;
     const activeScreen = document.querySelector('.screen.active');
     if (activeScreen && activeScreen.id !== 'screen-tutorial') {
         lastScreenId = activeScreen.id;
@@ -1774,9 +1776,22 @@ function showTutorial(type) {
         }).join('');
     });
     contentDiv.scrollTop = 0;
-    _revelaAoRolar(contentDiv);
+    // O "Como jogar" é um filme em cenas; as regras por escrito ficam a um toque.
+    const geral = type === 'GENERAL', filme = geral && !escrito;
+    const mostra = (id, sim) => document.getElementById(id).classList.toggle('hidden', !sim);
+    mostra('aula', filme);
+    mostra('aula-proximo', filme);
+    mostra('aula-troca', geral);
+    contentDiv.parentElement.classList.toggle('hidden', filme);
+    const troca = document.getElementById('aula-troca');
+    troca.lastElementChild.textContent = t(filme ? 'aula_ler' : 'aula_ver');
+    troca.classList.toggle('no-texto', !filme);
+    troca.onclick = () => showTutorial('GENERAL', filme);
+    Aula.para();
+    if (!filme) _revelaAoRolar(contentDiv);
     showScreen('screen-tutorial');
-    _avisoRolar(contentDiv);
+    if (filme) Aula.abre().catch(() => showTutorial('GENERAL', true));
+    else _avisoRolar(contentDiv);
 }
 
 // Cada parte do tutorial anima quando entra na tela ao rolar. As que já
@@ -1830,5 +1845,6 @@ function _avisoRolar(contentDiv) {
 }
 
 function closeTutorial() {
+    Aula.para();
     showScreen(lastScreenId);
 }

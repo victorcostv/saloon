@@ -276,6 +276,22 @@ const I18N = {
         timer_pick_over: 'O tempo de {name} acabou: a vez passou e conta como equipe rejeitada.',
         done: 'Pronto',
 
+        // O "Como jogar" em cenas: [título, frases...], na ordem de Aula.CENAS.
+        aula_ler: 'Ler as regras',
+        aula_ver: 'Ver a animação',
+        aula_fim: 'Entendi!',
+        aula: {
+            nomes: ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'],
+            escolhe: ['Caio ', 'e Duda!'], sabotada: 'Sabotada!', cumprir: 'Cumprir', sabotar: 'Sabotar', dupla: 'Dupla',
+            cenas: [
+                ['As cartas', 'Cada jogador recebe uma carta <b>secreta</b>: 3&nbsp;da&nbsp;<b class="lei">Lei</b> e 2&nbsp;<b class="fora">Fora&nbsp;da&nbsp;Lei</b>.', 'Quem é da <b class="lei">Lei</b> não sabe quem é quem.', 'Já os <b class="fora">Fora da Lei</b> se conhecem: a carta traz o nome da dupla.'],
+                ['O Xerife', 'A cada rodada, um jogador é o <b>Xerife</b>.', 'Ele escolhe quem vai na missão. O número da ficha diz <b>quantos</b>.', 'A <b>maioria</b> precisa aprovar para a missão acontecer.'],
+                ['A missão', 'Em <b>segredo</b>, cada escolhido decide o que fazer.', 'Quem é da <b class="lei">Lei</b> só pode cumprir.', 'O <b class="fora">Fora da Lei</b> pode sabotar, ou cumprir para disfarçar.'],
+                ['O resultado', 'As escolhas são embaralhadas e reveladas.', '<b>Uma sabotagem</b> já derruba a missão, e a ficha fica <b class="fora">vermelha</b>.', 'Quem foi? Conversem, desconfiem e descubram.'],
+                ['Próxima rodada', 'O próximo jogador será o <b>Xerife</b> da <b>segunda missão</b>.', 'O jogo segue até um time completar <b>3 fichas</b>: <b class="lei">azuis</b> ou <b class="fora">vermelhas</b>.']
+            ]
+        },
+
         tutorials: {
             FARSANTE: `
                 <p class="tut-sub">Quem é o verdadeiro informante da Lei? Dois novos personagens entram, e um deles é pura fachada.</p>
@@ -595,6 +611,22 @@ const I18N = {
         timer_pick_over: '{name} ran out of time: the turn passed and it counts as a rejected team.',
         done: 'Done',
 
+        // O "Como jogar" em cenas: [título, frases...], na ordem de Aula.CENAS.
+        aula_ler: 'Read the rules',
+        aula_ver: 'See it in action',
+        aula_fim: 'Got it!',
+        aula: {
+            nomes: ['Ann', 'Bill', 'Cole', 'Dolly', 'Eve'],
+            escolhe: ['Cole ', 'and Dolly!'], sabotada: 'Sabotaged!', cumprir: 'Complete', sabotar: 'Sabotage', dupla: 'Partner',
+            cenas: [
+                ['The cards', 'Every player gets a <b>secret</b> card: 3&nbsp;from&nbsp;the&nbsp;<b class="lei">Law</b> and 2&nbsp;<b class="fora">Outlaws</b>.', 'The <b class="lei">Law</b> doesn\'t know who\'s who.', 'But the <b class="fora">Outlaws</b> know each other: the card names the partner.'],
+                ['The Sheriff', 'Each round, one player is the <b>Sheriff</b>.', 'They pick who goes on the mission. The chip says <b>how many</b>.', 'A <b>majority</b> must approve for the mission to happen.'],
+                ['The mission', 'In <b>secret</b>, each chosen player decides what to do.', 'The <b class="lei">Law</b> can only complete it.', 'An <b class="fora">Outlaw</b> can sabotage it, or complete it to blend in.'],
+                ['The result', 'The choices are shuffled and revealed.', '<b>One sabotage</b> fails the mission, and its chip turns <b class="fora">red</b>.', 'Who did it? Talk, doubt and find out.'],
+                ['Next round', 'The next player will be the <b>Sheriff</b> of the <b>second mission</b>.', 'The game goes on until one side has <b>3 chips</b>: <b class="lei">blue</b> or <b class="fora">red</b>.']
+            ]
+        },
+
         tutorials: {
             FARSANTE: `
                 <p class="tut-sub">Who is the Law's real informant? Two new characters join the game, and one is all bluff.</p>
@@ -913,6 +945,22 @@ const I18N = {
         timer_no_vote: 'No votaron: {names}',
         timer_pick_over: 'A {name} se le acabó el tiempo: el turno pasó y cuenta como equipo rechazado.',
         done: 'Listo',
+
+        // O "Como jogar" em cenas: [título, frases...], na ordem de Aula.CENAS.
+        aula_ler: 'Leer las reglas',
+        aula_ver: 'Ver la animación',
+        aula_fim: '¡Entendido!',
+        aula: {
+            nomes: ['Ana', 'Bruno', 'Carlos', 'Diana', 'Eva'],
+            escolhe: ['¡Carlos ', 'y Diana!'], sabotada: '¡Saboteada!', cumprir: 'Cumplir', sabotar: 'Sabotear', dupla: 'Cómplice',
+            cenas: [
+                ['Las cartas', 'Cada jugador recibe una carta <b>secreta</b>: 3&nbsp;de&nbsp;la&nbsp;<b class="lei">Ley</b> y 2&nbsp;<b class="fora">Forajidos</b>.', 'Los de la <b class="lei">Ley</b> no saben quién es quién.', 'Los <b class="fora">Forajidos</b> sí se conocen: la carta nombra al cómplice.'],
+                ['El Sheriff', 'En cada ronda, un jugador es el <b>Sheriff</b>.', 'Él elige quién va a la misión. El número de la ficha dice <b>cuántos</b>.', 'La <b>mayoría</b> tiene que aprobar para que haya misión.'],
+                ['La misión', 'En <b>secreto</b>, cada elegido decide qué hacer.', 'Los de la <b class="lei">Ley</b> solo pueden cumplir.', 'El <b class="fora">Forajido</b> puede sabotear, o cumplir para disimular.'],
+                ['El resultado', 'Las elecciones se barajan y se revelan.', '<b>Un solo sabotaje</b> tumba la misión, y la ficha queda <b class="fora">roja</b>.', '¿Quién fue? A hablar, desconfiar y descubrirlo.'],
+                ['Siguiente ronda', 'El siguiente jugador será el <b>Sheriff</b> de la <b>segunda misión</b>.', 'Se sigue hasta que un equipo tenga <b>3 fichas</b>: <b class="lei">azules</b> o <b class="fora">rojas</b>.']
+            ]
+        },
 
         tutorials: {
             FARSANTE: `
@@ -1234,6 +1282,22 @@ const I18N = {
         timer_pick_over: 'Le temps de {name} est écoulé\u00a0: le tour passe et compte comme une équipe rejetée.',
         done: 'Terminé',
 
+        // O "Como jogar" em cenas: [título, frases...], na ordem de Aula.CENAS.
+        aula_ler: 'Lire les règles',
+        aula_ver: "Voir l'animation",
+        aula_fim: 'Compris !',
+        aula: {
+            nomes: ['Anne', 'Bruno', 'Cyril', 'Diane', 'Eva'],
+            escolhe: ['Cyril ', 'et Diane !'], sabotada: 'Sabotée !', cumprir: 'Accomplir', sabotar: 'Saboter', dupla: 'Complice',
+            cenas: [
+                ['Les cartes', 'Chacun reçoit une carte <b>secrète</b>&nbsp;: 3&nbsp;de&nbsp;la&nbsp;<b class="lei">Loi</b> et 2&nbsp;<b class="fora">hors-la-loi</b>.', 'Ceux de la <b class="lei">Loi</b> ne savent pas qui est qui.', 'Les <b class="fora">hors-la-loi</b> se connaissent&nbsp;: la carte nomme le complice.'],
+                ['Le Shérif', 'À chaque manche, un joueur est le <b>Shérif</b>.', 'Il choisit qui part en mission. Le nombre sur le jeton dit <b>combien</b>.', 'La <b>majorité</b> doit approuver pour que la mission ait lieu.'],
+                ['La mission', 'En <b>secret</b>, chaque joueur choisi décide quoi faire.', 'Ceux de la <b class="lei">Loi</b> peuvent seulement accomplir.', 'Un <b class="fora">hors-la-loi</b> peut saboter, ou accomplir pour se cacher.'],
+                ['Le résultat', 'Les choix sont mélangés, puis révélés.', '<b>Un seul sabotage</b> fait échouer la mission, et le jeton devient <b class="fora">rouge</b>.', 'Qui a fait ça&nbsp;? Discutez, doutez, démasquez.'],
+                ['Manche suivante', 'Le joueur suivant sera le <b>Shérif</b> de la <b>deuxième mission</b>.', 'La partie continue jusqu\'à <b>3 jetons</b> pour un camp&nbsp;: <b class="lei">bleus</b> ou <b class="fora">rouges</b>.']
+            ]
+        },
+
         tutorials: {
             FARSANTE: `
                 <p class="tut-sub">Qui est le vrai informateur de la Loi&nbsp;? Deux nouveaux personnages arrivent, et l'un d'eux n'est qu'une façade.</p>
@@ -1552,6 +1616,22 @@ const I18N = {
         timer_no_vote: 'Nicht abgestimmt: {names}',
         timer_pick_over: 'Die Zeit von {name} ist abgelaufen: Der Nächste ist dran und es zählt als abgelehntes Team.',
         done: 'Fertig',
+
+        // O "Como jogar" em cenas: [título, frases...], na ordem de Aula.CENAS.
+        aula_ler: 'Regeln lesen',
+        aula_ver: 'Animation ansehen',
+        aula_fim: 'Verstanden!',
+        aula: {
+            nomes: ['Anna', 'Ben', 'Carl', 'Doris', 'Eva'],
+            escolhe: ['Carl ', 'und Doris!'], sabotada: 'Sabotiert!', cumprir: 'Erfüllen', sabotar: 'Sabotieren', dupla: 'Partner',
+            cenas: [
+                ['Die Karten', 'Jeder bekommt eine <b>geheime</b> Karte: 3&nbsp;<b class="lei">Gesetz</b>, 2&nbsp;<b class="fora">Gesetzlose</b>.', 'Das <b class="lei">Gesetz</b> weiß nicht, wer wer ist.', 'Die <b class="fora">Gesetzlosen</b> kennen sich: Die Karte nennt den Partner.'],
+                ['Der Sheriff', 'In jeder Runde ist ein Spieler der <b>Sheriff</b>.', 'Er wählt, wer auf Mission geht. Der Chip zeigt, <b>wie viele</b>.', 'Die <b>Mehrheit</b> muss zustimmen, damit die Mission stattfindet.'],
+                ['Die Mission', '<b>Geheim</b> entscheidet jeder im Team, was er tut.', 'Das <b class="lei">Gesetz</b> kann nur erfüllen.', '<b class="fora">Gesetzlose</b> können sabotieren oder zur Tarnung erfüllen.'],
+                ['Das Ergebnis', 'Die Entscheidungen werden gemischt und aufgedeckt.', '<b>Eine Sabotage</b> lässt die Mission scheitern, und der Chip wird <b class="fora">rot</b>.', "Wer war's? Redet, zweifelt, findet es heraus."],
+                ['Nächste Runde', 'Der nächste Spieler wird der <b>Sheriff</b> der <b>zweiten Mission</b>.', 'Das Spiel geht weiter, bis ein Team <b>3 Chips</b> hat: <b class="lei">blaue</b> oder <b class="fora">rote</b>.']
+            ]
+        },
 
         tutorials: {
             FARSANTE: `
