@@ -58,7 +58,7 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
    A ENTRADA DA SALA
    ════════════════════════════════════════════ */
 #screen-screen-lobby { --qr: 17rem; }
-#screen-screen-lobby.active {
+#screen-screen-lobby:is(.active, .indo) {
     display: grid;
     grid-template:
         "qr      chamada" 1fr
@@ -157,6 +157,12 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
     animation: tlEntra 0.45s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
 @keyframes tlEntra { from { opacity: 0; transform: translateY(1.25rem) scale(0.98); } }
+/* O da fase anterior: sai sem recomeçar as animações de dentro dele. */
+#screen-board-content { position: relative; }
+.tl-palco.saindo { pointer-events: none; animation: telaVai 0.16s ease-in both; }
+.tl-palco.saindo * { animation: none !important; }
+.tl-palco.saindo .result-chip { opacity: 1 !important; }
+.tl-trilha { position: relative; z-index: 1; }   /* quem sai passa por trás da trilha */
 
 /* A trilha das missões e as rejeições, no pé da mesa. */
 .tl-trilha { --ficha: min(5.5rem, calc((100vw - 10rem) / 5)); width: 100%; margin: 0 0 0.5rem; padding: 1.25rem 1.5rem 1rem; }
@@ -181,7 +187,14 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
 .tl-gente.enorme { max-width: calc(var(--linha) * (var(--rosto) + 3.75rem)); margin-top: 0.5rem; }
 .tl-pessoa { width: calc(var(--rosto) + 1.375rem); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; min-width: 0; }
 .tl-pessoa.enorme, .enorme .tl-pessoa { width: calc(var(--rosto) + 3rem); }
-.tl-av { position: relative; width: var(--rosto); height: var(--rosto); }
+.tl-av { position: relative; width: calc(var(--rosto) - var(--menos, 0rem)); height: calc(var(--rosto) - var(--menos, 0rem)); }
+/* Em pé, com nomes em duas linhas, o rosto cede a altura da segunda: sem isso o
+   título subia até o relógio e os nomes desciam até a trilha. */
+@media (orientation: portrait) {
+    .tl-palco:has(.duas-linhas) { --menos: 0.375rem; }
+    .tl-palco:has(.duas-linhas) .tl-gente.grande { --menos: 1rem; }
+    .tl-palco:has(.duas-linhas) .tl-gente.enorme { --menos: 0.875rem; }
+}
 .tl-av img {
     display: block;
     width: 100%; height: 100%;
@@ -293,6 +306,10 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
 .tl-time .list-group { margin: 0; gap: 0.5rem; }
 .tl-time .jogador-sala { min-height: 3.375rem; padding: 0.25rem 0.625rem 0.25rem 0.5rem; gap: 0.625rem; font-size: 1.5rem; text-align: left; }
 .tl-time .tl-naipe { width: 2rem; height: 2rem; }
+/* Um time de seis (9 e 10 jogadores): linhas mais juntas, para os botões não
+   passarem do pé da tela quando a frase de cima ocupa duas linhas. */
+.tl-times:has(.list-group > :nth-child(6)) .list-group { gap: 0.375rem; }
+.tl-times:has(.list-group > :nth-child(6)) .jogador-sala { min-height: 3.0625rem; }
 .tl-time.lei h3 { -webkit-text-stroke: 0.14em var(--lei-tinta); }
 .tl-time.fora h3 { -webkit-text-stroke: 0.14em var(--fora-tinta); }
 .tl-time.lei li { --anel: var(--lei); --anel-w: 0.125rem; color: var(--lei-tinta); }
@@ -306,7 +323,7 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
    DEITADO — menos altura e muita largura
    ════════════════════════════════════════════ */
 @media (orientation: landscape) {
-    #screen-screen-lobby.active {
+    #screen-screen-lobby:is(.active, .indo) {
         grid-template:
             "chamada chamada" auto
             "qr      gente"   1fr
@@ -322,7 +339,7 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
     .tl-qr { align-self: center; }
     .telao { --maior: 2.7rem; --manchete: 3.6rem; }
     .tl-titulo.menor { font-size: 2.3rem; max-width: 46rem; }
-    .tl-manchete { font-size: 3.1rem; }
+    .tl-manchete { font-size: min(3.1rem, calc((100vw - 9rem) / (var(--l, 1) * 0.68))); }      /* numa linha, sem encostar no menu */
     .tl-frase { max-width: 54rem; }
     .tl-quem { flex-direction: row; align-items: center; gap: 0.625rem; }
     .tl-quem .nome { flex: 1; }
@@ -362,7 +379,7 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
 
 /* Numa janela estreita (dividindo a tela com outro app), tudo numa coluna. */
 @media (max-width: 500px) {
-    #screen-screen-lobby.active { grid-template: "chamada" auto "qr" auto "senha" auto "gente" auto "exp" auto "botoes" auto / minmax(0, 1fr); }
+    #screen-screen-lobby:is(.active, .indo) { grid-template: "chamada" auto "qr" auto "senha" auto "gente" auto "exp" auto "botoes" auto / minmax(0, 1fr); }
     .tl-qr { justify-self: center; width: 14rem; }
     .tl-exp { grid-template: "arte" auto "nome" auto "estado" auto / minmax(0, 1fr); justify-items: center; text-align: center; padding: 0.5rem 0.25rem; row-gap: 0.25rem; }
     .tl-botoes .btn { font-size: 1.05rem; padding: 0 0.75rem; }

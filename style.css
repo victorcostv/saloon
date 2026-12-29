@@ -262,15 +262,17 @@ body.bg-winner-outlaw::before {
     margin-left: calc(-1 * var(--folga, 1.25rem)); margin-right: calc(-1 * var(--folga, 1.25rem));
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
-    animation: telaEntra 0.38s cubic-bezier(0.2, 0.8, 0.25, 1);
+    animation: telaEntra 0.38s cubic-bezier(0.2, 0.8, 0.25, 1) 0.05s backwards;   /* deixa a outra sair */
 }
 .screen::-webkit-scrollbar { display: none !important; width: 0 !important; }
 /* Estas duas já vão de ponta a ponta por conta própria. */
 #screen-tutorial, #screen-mesa { --folga: 0.25rem; }
 .screen.active { display: flex; }
-/* Saída curta antes de uma cena grande (ex.: "Abrir a mesa!"). */
-.screen.saindo { animation: telaSai 0.26s ease-in forwards; pointer-events: none; }
-@keyframes telaSai { to { opacity: 0; transform: scale(0.97); } }
+/* A tela que sai (despedeTela, em fx.js) se apaga no lugar, por baixo da que
+   chega. Regras que dão forma à tela ativa valem também para ela. */
+:is(.screen, .aula, .tut-area).indo { z-index: 1; pointer-events: none; animation: telaVai 0.14s ease-in both; }
+:is(.aula, .tut-area).indo { display: flex !important; }      /* já está .hidden */
+@keyframes telaVai { to { opacity: 0; translate: var(--vai, 0) 0; } }
 /* "Voltar" entra pelo lado oposto, para a navegação ter direção. */
 .screen.volta { animation-name: telaVolta; }
 
@@ -302,21 +304,62 @@ body.bg-winner-outlaw::before {
     to   { opacity: 1; transform: none; }
 }
 
-/* Câmera entre jogadores: zoom-out + pan */
-#app-container.cam-out .screen.active {
-    animation: camOut 0.55s cubic-bezier(0.55, 0, 0.85, 0.4) forwards;
+/* ── Passar o celular (Passagem, em fx.js) ──
+   A tela se apaga, a troca acontece sem ninguém ver e a nova dá um passo à
+   frente (ou, no "passe o celular", um passo atrás). */
+.screen.atras { opacity: 0; transition: opacity 0.16s ease-in; pointer-events: none; }
+.screen.active.na-passagem { animation: naPassagem 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes naPassagem { from { opacity: 0; scale: var(--de, 0.93); } 60% { opacity: 1; } }
+body[data-cena="fila"] .na-passagem { --de: 1.07; }
+.na-passagem { --passagem: 0.15s; }      /* o que se mexe sozinho espera a tela chegar */
+
+/* ── O fundo trocando (guardaFundo, em fx.js) ──
+   De baixo para cima, dentro do #cenario: a arte nova (o próprio #cenario), a de
+   antes, as silhuetas, a luz de antes e a luz nova (o ::after). */
+#cenario { overflow: hidden; }
+#cenario > * { position: absolute; inset: 0; }
+#cenario i { position: absolute; inset: 0; }
+#cenario > .arte-antes { z-index: 1; animation: fundoSai 0.4s ease-in-out both; }
+#cenario > .turma { z-index: 2; background: url('images/cenarios/turma.webp') center / cover no-repeat; }
+#cenario > .luz-antes { z-index: 3; animation: fundoSai 0.4s ease-in-out both; }
+#cenario::after { z-index: 4; }
+#cenario.trocando::after { animation: fundoChega 0.4s ease-in-out both; }
+@keyframes fundoSai { to { opacity: 0; } }
+@keyframes fundoChega { from { opacity: 0; } }
+
+/* Eles chegam com o sol: a luz se abre em volta dele, por cima da rua escura, e
+   mostra a fila.jpg, que já tem as cinco silhuetas. --sol-x e --sol-y dizem onde
+   ele está na tela, de 0 a 1. */
+@property --luz { syntax: '<length>'; inherits: true; initial-value: 0rem; }
+#cenario { --sol-x: 0.46; --sol-y: 0.565; }
+#cenario.sol > :is(.arte-antes, .luz-antes) {
+    --buraco: radial-gradient(circle at calc(100% * var(--sol-x)) calc(100% * var(--sol-y)), transparent var(--luz), #000 calc(var(--luz) + 40vmax));
+    -webkit-mask: var(--buraco);
+    mask: var(--buraco);
+    animation: solAbre 0.68s cubic-bezier(0.35, 0.1, 0.3, 1) both;
 }
-#app-container.cam-in .screen.active {
-    animation: camIn 0.7s cubic-bezier(0.16, 0.8, 0.3, 1);
+#cenario.sol::before {
+    --aqui: calc((100% - 120vmax) * var(--sol-x) + 60vmax) calc((100% - 120vmax) * var(--sol-y) + 60vmax);
+    content: '';
+    position: absolute;
+    inset: -60vmax;
+    z-index: 5;
+    background: radial-gradient(circle at var(--aqui), rgba(255, 228, 150, 0.7), rgba(255, 176, 60, 0.3) 18vmax, rgba(255, 150, 40, 0) 44vmax);
+    transform-origin: var(--aqui);
+    animation: solBrilha 0.78s ease-out both;
 }
-@keyframes camOut {
-    0%   { opacity: 1; transform: scale(1) translateX(0); }
-    100% { opacity: 0; transform: scale(0.86) translateX(-12%); }
-}
-@keyframes camIn {
-    0%   { opacity: 0; transform: scale(0.86) translateX(12%); }
-    100% { opacity: 1; transform: scale(1) translateX(0); }
-}
+@keyframes solAbre { from { --luz: -40vmax; } to { --luz: 74vmax; } }
+@keyframes solBrilha { 0% { opacity: 0; transform: scale(0.35); } 38% { opacity: 1; } 100% { opacity: 0; transform: scale(1.7); } }
+
+/* E saem com a câmera: ela avança, passa entre as silhuetas e anoitece. Nos
+   momentos secretos fica um pouco mais perto da cidade, e depois recua. */
+body[data-cena="noite"]:not(.is-screen) #cenario { transform: scale(1.09); }
+#cenario { transform-origin: 50% 62%; transition: transform 0.75s cubic-bezier(0.3, 0.1, 0.15, 1); }
+#cenario > .turma { transform-origin: 50% 63%; will-change: transform, opacity; }
+#cenario.sai > .turma { animation: turmaVai 0.62s cubic-bezier(0.5, 0.02, 0.7, 0.5) both; }
+#cenario.sai > .arte-antes { animation: fundoSai 0.2s linear both; }
+#cenario.sai > .luz-antes, #cenario.sai::after { animation-duration: 0.52s; }
+@keyframes turmaVai { 25% { opacity: 1; } 85% { opacity: 0; } to { transform: scale(1.9); opacity: 0; } }
 
 /* ════════════════════════════════════════════
    TIPOGRAFIA
@@ -362,6 +405,8 @@ h1, h2, h3 {
     text-shadow: 0 0.06em 0 rgba(42, 11, 6, 0.5);
 }
 .neon-text.red { -webkit-text-stroke-color: var(--fora-tinta); }
+/* "Última chance do Chefe" em duas linhas: juntas, como nos outros títulos. */
+.screen > :is(h1, h2).neon-text { line-height: 1.2; }
 
 /* O botão de menu é fixo no canto superior direito. Títulos centralizados
    ganham folga dos dois lados para continuarem centrados sem passar por baixo dele. */
@@ -640,9 +685,14 @@ input[type="text"]:focus {
 .selectable-list {
     margin: 0.875rem 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;
 }
+/* Mesa cheia (9 ou 10 nomes): um pouco mais juntos, para o tabuleiro caber sem
+   rolar mesmo com a linha das equipes rejeitadas. */
+html:not(.ipad):not(.larga) .selectable-list:has(> :nth-child(9)) { gap: 0.5rem; }
+html:not(.ipad):not(.larga) .selectable-list:has(> :nth-child(9)) .selectable-item { min-height: 3rem; line-height: 3rem; }
+html:not(.ipad):not(.larga) .selectable-list:has(> :nth-child(9)) .selectable-item.has-avatar { line-height: 1.1; padding-top: 0.3125rem; padding-bottom: 0.3125rem; }
 /* Pílula de papel com o nome à esquerda e a marca à direita (prancha, quadro
    Equipe). O recuo da direita é o da marca, para o nome cortar antes dela;
    no iPhone SE, com 10 nomes longos, sobram ~10 letras por pílula. */
@@ -833,9 +883,8 @@ input[type="text"]:focus {
    A MESA — cena de tudo que é secreto
    ────────────────────────────────────────────
    Dois andares do tamanho da tela: em cima o "passe o celular", embaixo
-   a carta ou as fichas. A "câmera" é só um translateY no .scene-cam.
-   A câmera carrega a mesma arte do body: parada, as duas coincidem; na
-   descida, o padrão rola junto e dá a sensação de movimento.
+   a carta ou as fichas. Trocar de andar é um translateY no .scene-cam,
+   sempre no meio de uma passagem (abrirMesa, em fx.js).
    ════════════════════════════════════════════ */
 .scene-screen {
     --sw: var(--coluna);
@@ -843,7 +892,7 @@ input[type="text"]:focus {
     margin: 0;
     overflow: hidden;
 }
-.scene-screen.active {
+.scene-screen:is(.active, .indo) {
     display: block;
     position: fixed;
     top: 0; bottom: 0;
@@ -856,10 +905,14 @@ input[type="text"]:focus {
        meia tela para o lado e depois pulava de volta). */
     animation: none;
 }
-/* Entram só os textos e os botões: os símbolos da câmera já nascem no
-   lugar dos do body (senão piscariam), e animar os blocos do tamanho da
-   tela obrigava o celular a criar camadas gráficas enormes no toque,
-   o que dava uma travadinha. A mesa de baixo nem aparece nessa hora. */
+.scene-screen.indo { animation: telaVai 0.14s ease-in both; }
+/* Na passagem, quem dá o passo é só o que está em cena (o centro da tela, nos
+   dois andares), não a caixa centralizada. */
+.scene-screen.active.na-passagem { animation: none; }
+.scene-screen.active.na-passagem .scene-cam { animation: naPassagem 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+/* Entram só os textos e os botões: animar os blocos do tamanho da tela
+   obrigava o celular a criar camadas gráficas enormes no toque, o que dava
+   uma travadinha. */
 .scene-screen.active .act-pass > *,
 .scene-screen.active .scene-hud > * { animation: sceneIn 0.45s ease; }
 @keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
@@ -869,14 +922,11 @@ input[type="text"]:focus {
     top: 0; left: 0;
     width: 100%;
     height: 200dvh;
-    /* O cenário fica parado no #cenario; a câmera só leva os textos e a mesa.
-       A fila (passe o celular) vira noite ao descer (ajustaCenario em fx.js). */
-    background: none;
+    /* O cenário fica parado no #cenario; aqui só vão os textos e a mesa. */
     transform: translateY(0);
-    transition: transform 0.85s cubic-bezier(0.62, 0.02, 0.24, 1);
-    will-change: transform;
+    transform-origin: 50% 50dvh;
 }
-/* Desce um andar: a mesa ocupa a tela inteira. */
+/* O andar de baixo: a mesa ocupa a tela inteira. */
 .scene-cam.at-table { transform: translateY(-100dvh); }
 
 .scene-act { position: absolute; left: 0; width: 100%; }
@@ -933,6 +983,16 @@ input[type="text"]:focus {
     text-transform: none;
     letter-spacing: normal;
 }
+/* No "passe o celular" as frases caem no claro do pôr do sol, em volta do nome:
+   em creme não se liam; na cor das silhuetas, sim. Só nessa cena: as esperas do
+   online usam o mesmo bloco de noite. (Na tela larga a de cima cai no escuro do
+   alto do céu e fica em creme: ver web.css.) */
+html body[data-cena="fila"] :is(.act-pass, .pass-stage) :is(.scene-eyebrow, .scene-note) {
+    color: var(--silhueta);
+    text-shadow: 0 0 0.625rem rgba(255, 205, 115, 0.75);
+}
+html body[data-cena="fila"] :is(.act-pass, .pass-stage) .scene-eyebrow { font-weight: 700; }
+html body[data-cena="fila"] :is(.act-pass, .pass-stage) .scene-note { font-weight: 600; }
 /* Botões da cena: sempre no rodapé, trocando de papel a cada ato. */
 .scene-hud {
     position: absolute;
@@ -961,6 +1021,7 @@ input[type="text"]:focus {
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
+    transition: opacity 0.16s ease, visibility 0s 0.16s;
 }
 /* Esconde a gaveta enquanto a cena está no ar (imersão). */
 body.scene-mode #btn-hamburger { display: none !important; }
@@ -1184,7 +1245,9 @@ body.scene-mode #btn-hamburger { display: none !important; }
     position: fixed; inset: 0;
     background: rgba(20, 6, 4, 0.6);
     z-index: 1150;
+    transition: opacity 0.22s;
 }
+#side-menu-overlay.hidden { display: block !important; opacity: 0; visibility: hidden; transition: opacity 0.22s, visibility 0s 0.22s; }
 
 #side-menu-panel {
     position: fixed;
@@ -1423,7 +1486,8 @@ a.menu-btn { text-decoration: none; }
 #player-setup-list {
     flex: 1;
     min-height: 0;
-    margin: 0;
+    margin: 0 -0.75rem;           /* folga dos lados: a lista rola e cortaria a linha que entra */
+    padding: 0 0.75rem;
     gap: 0.375rem;
     container-type: size;
     overflow-y: auto;          /* só num aparelho muito baixo, como o SE */
@@ -1436,7 +1500,7 @@ a.menu-btn { text-decoration: none; }
     position: relative;
     flex-shrink: 0;
     height: 3.125rem;
-    height: min(3.75rem, max(2.375rem, calc((100cqh - 3.75rem) / 10)));
+    height: min(3.75rem, max(2.125rem, calc((100cqh - 3.75rem) / 10)));   /* 34px: os dez cabem no iPhone SE */
     font-size: 1.6rem;
     font-size: min(1.95rem, max(1.2rem, calc((100cqh - 3.75rem) / 10 * 0.52)));
     padding: 0;
@@ -1702,14 +1766,30 @@ a.menu-btn { text-decoration: none; }
 .roles-reveal-final .final-li {
     justify-content: flex-start;
     gap: 0.625rem;
+    min-height: calc(1.6em + 0.625rem);      /* a mesma, ainda que o nome encolha */
     padding: 0.3125rem 1rem 0.3125rem 0.5rem;
     font-size: 1.35rem;
 }
-.roles-reveal-final:has(#final-law-list > :nth-child(6)) .final-li { padding-top: 0.125rem; padding-bottom: 0.125rem; }   /* 9 e 10 jogadores */
 .final-li .final-icone { width: 1.875rem; height: 1.875rem; flex-shrink: 0; }
 .final-li .final-icone svg { display: block; width: 100%; height: 100%; }
 .final-li .final-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .final-li .final-cargo { font-size: 0.85rem; letter-spacing: 0.0625rem; opacity: 0.85; }
+/* Mesa cheia no celular: um time grande vai em duas colunas, para os 10 caberem
+   sem rolar nem ficar atrás do botão. */
+html:not(.ipad):not(.larga) :is(#final-law-list:has(> :nth-child(6)), #screen-online-game-over .list-group:has(> :nth-child(5))) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4375rem; }
+/* Ali, e sempre no iPad e no computador, o cargo fica embaixo do nome: o nome
+   ganha a linha inteira, e as linhas têm todas a mesma altura. */
+:is(:is(html.ipad, html.larga) .roles-reveal-final, html:not(.ipad):not(.larga) :is(#final-law-list:has(> :nth-child(6)), #screen-online-game-over .list-group:has(> :nth-child(5)))) :is(.final-li, .reveal-li) { display: grid !important; grid-template-columns: auto minmax(0, 1fr); justify-content: stretch; align-items: center; column-gap: 0.5rem; min-height: var(--linha, 2.625rem); }
+:is(:is(html.ipad, html.larga) .roles-reveal-final, html:not(.ipad):not(.larga) :is(#final-law-list:has(> :nth-child(6)), #screen-online-game-over .list-group:has(> :nth-child(5)))) :is(.final-li, .reveal-li) > * { grid-row: 1; }
+:is(:is(html.ipad, html.larga) .roles-reveal-final, html:not(.ipad):not(.larga) :is(#final-law-list:has(> :nth-child(6)), #screen-online-game-over .list-group:has(> :nth-child(5)))) :is(.final-nome, .reveal-name) { grid-column: 2; line-height: 1.1; }
+:is(:is(html.ipad, html.larga) .roles-reveal-final, html:not(.ipad):not(.larga) :is(#final-law-list:has(> :nth-child(6)), #screen-online-game-over .list-group:has(> :nth-child(5)))) :is(.final-cargo, .reveal-tag) { grid-column: 2; align-self: end; justify-self: start; margin: 0; padding-bottom: 0.125rem; font-size: var(--cargo, 0.62rem); line-height: 1; letter-spacing: 0.05em; }
+:is(:is(html.ipad, html.larga) .roles-reveal-final, html:not(.ipad):not(.larga) :is(#final-law-list:has(> :nth-child(6)), #screen-online-game-over .list-group:has(> :nth-child(5)))) :is(.final-li:has(.final-cargo:not(:empty)) .final-nome, .reveal-li:has(.reveal-tag) .reveal-name) { padding-bottom: var(--cargo, 0.62rem); }
+:is(:is(html.ipad, html.larga) .roles-reveal-final, html:not(.ipad):not(.larga) :is(#final-law-list:has(> :nth-child(6)), #screen-online-game-over .list-group:has(> :nth-child(5)))) .reveal-suit { grid-column: 3; margin: 0; }
+html.ipad .roles-reveal-final { --linha: 2.9375rem; --cargo: 0.72rem; }
+html.larga .roles-reveal-final { --linha: 2.9375rem; --cargo: 0.68rem; }
+html:not(.ipad):not(.larga) #final-law-list:has(> :nth-child(6)) .final-li { padding: 0.1875rem 0.75rem 0.1875rem 0.4375rem; }
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-li { padding-right: 0.625rem !important; }
+html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-suit { width: 1.375rem; height: 1.375rem; }
 
 /* Lista longa (até 10 jogadores) não pode empurrar o botão para fora da tela. */
 #btn-play-again {
@@ -1727,7 +1807,7 @@ a.menu-btn { text-decoration: none; }
     .roles-reveal-final h3 { font-size: 1.1rem; margin-bottom: 0.25rem; }
     .roles-reveal-final h3.time-fora { margin-top: 0.625rem; }
     #final-law-list, #final-outlaw-list { gap: 0.25rem; }
-    .roles-reveal-final .final-li { padding: 0.125rem 0.875rem 0.125rem 0.375rem; font-size: 1.15rem; }
+    .roles-reveal-final .final-li { min-height: calc(1.6em + 0.25rem); padding: 0.125rem 0.875rem 0.125rem 0.375rem; font-size: 1.15rem; }
     .final-li .final-icone { width: 1.5rem; height: 1.5rem; }
 }
 
@@ -1759,6 +1839,12 @@ a.menu-btn { text-decoration: none; }
     background: #0E0302;   /* a cor da splash nativa */
 }
 body[data-cena="inicio"] #salao { display: block; }
+/* Sem passar pela porta (abrir e fechar o "Como jogar"): Inicio.semPorta. */
+body.sl-apaga #salao { display: block; animation: fundoSai 0.34s ease-in-out both; }
+body.sl-acende #salao { animation: slAcende 0.34s ease-in-out both; }
+body.sl-acende #cenario > * { animation: none; }      /* espera ali embaixo o salão cobrir */
+body.sl-acende #screen-mode-select.active { animation: slAcende 0.3s ease-out 0.06s both; }
+@keyframes slAcende { from { opacity: 0; } }
 .sl-camada { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .sl-arte { position: absolute; display: block; max-width: none; height: auto; }
 .sl-chao { position: absolute; background: linear-gradient(180deg, #470C00, #1B0602 30%); }
@@ -1819,8 +1905,7 @@ body.sl-na-rua #cenario { animation: chegaNaRua 1.2s cubic-bezier(0.2, 0.7, 0.2,
         transition-duration: 0.15s !important;
     }
     .card3d.thrown { animation: none; opacity: 1; }
-    #app-container.cam-out .screen.active,
-    #app-container.cam-in .screen.active { animation: none; }
+    body #cenario { transform: none !important; }      /* sem a câmera chegando perto */
 }
 
 /* ════════════════════════════════════════════
@@ -2267,11 +2352,13 @@ body.sl-na-rua #cenario { animation: chegaNaRua 1.2s cubic-bezier(0.2, 0.7, 0.2,
     color: var(--creme);
     line-height: 1;
     text-shadow: -0.09375rem -0.09375rem 0 var(--silhueta), 0.09375rem -0.09375rem 0 var(--silhueta), -0.09375rem 0.09375rem 0 var(--silhueta), 0.09375rem 0.09375rem 0 var(--silhueta), 0 0.1875rem 0 var(--silhueta);
+    opacity: 0;              /* chega junto com a ficha dele, quando ela pousa */
     transition: opacity 0.3s;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
-.chip-col.some .chip-rotulo { opacity: 0; }
+.decision-chip.thrown + .chip-rotulo { opacity: 1; transition-delay: 0.3s; }
+.chip-col.some .chip-rotulo { opacity: 0; transition-delay: 0s; }
 
 /* recolhimento sigiloso ao centro */
 .decision-chip.recolhe-esq { translate: calc(50% + 0.75rem) 0; scale: 0.92; z-index: 1; }
@@ -2525,20 +2612,22 @@ body.suspense-dim::after {
 /* A tela do duelo tem três faixas, e as de cima e de baixo dividem a sobra por
    igual: os dois ficam no meio da tela, no mesmo ponto, do "Duelo de olhares"
    ao resultado. Só o que está em volta muda. */
-.tela-duelo.active { display: grid; grid-template: minmax(0, 1fr) auto minmax(0, 1fr) / minmax(0, 1fr); animation: none; }
+/* A linha de baixo cresce se precisar (frase comprida, a carta do alvo e o
+   botão): sem isso ela passava da tela e o pé do botão era cortado. */
+.tela-duelo:is(.active, .indo) { display: grid; grid-template: minmax(0, 1fr) auto minmax(min-content, 1fr) / minmax(0, 1fr); animation: none; }
 .td-cima { display: flex; flex-direction: column; align-items: center; text-align: center; animation: chegaDepois 0.35s ease-out both; }
 .td-cima .titulo-tela { padding: 0 3.375rem; }
 .td-cima.junto { justify-content: flex-end; padding-bottom: 0.875rem; }
 .td-cima .scene-name { margin: 0.25rem 0 0; }
 .td-baixo { display: flex; flex-direction: column; animation: chegaDepois 0.35s ease-out both; }
 .td-baixo .scene-note { align-self: center; margin: 0.625rem 0 0; text-align: center; }
-.td-baixo > .card { width: 100%; margin: 0.875rem 0 0; }
+.td-baixo > .card { width: 100%; margin: 0.875rem 0 0.75rem; }
 .td-baixo > .card h1 { margin: 0.375rem 0; font-size: 1.6rem; }
 .td-baixo > .btn, .td-baixo > .aviso-espera { margin-top: auto; }
 .duelo-cara { position: relative; display: flex; align-items: center; justify-content: center; gap: 1.375rem; padding: 0.75rem 0; --dc: 8.375rem; --t: 0.5s; --t2: 0.68s; }
-.dc-lado { --p: 1; flex: 0 1 calc(var(--dc) + 0.75rem); min-width: 0; text-align: center; animation: tresPassos 1.05s linear both; }
+.dc-lado { --p: 1; flex: 0 1 calc(var(--dc) + 0.75rem); min-width: 0; text-align: center; animation: tresPassos 1.05s linear var(--passagem, 0s) both; }
 .dc-lado.vira { --p: -1; }
-.dc-corpo { position: relative; display: block; margin: 0.375rem; animation: encaraEsq 1.8s ease-in-out 1.9s infinite alternate; }
+.dc-corpo { position: relative; display: block; margin: 0.375rem; animation: encaraEsq 1.8s ease-in-out calc(1.9s + var(--passagem, 0s)) infinite alternate; }
 .vira .dc-corpo { animation-name: encaraDir; }
 .retrato {
     display: block;
@@ -2552,11 +2641,11 @@ body.suspense-dim::after {
 .dc-lado .retrato { animation: viraSe 0.24s ease-in-out 1.05s both; }
 .dc-lado.vira .retrato img { transform: scaleX(-1); }
 .dc-lado .sheriff-plaque { position: relative; max-width: 100%; margin-top: 0.875rem; font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dc-x { font-family: var(--font-titulo); font-size: 2.2rem; color: var(--creme); -webkit-text-stroke: 0.08em var(--silhueta); paint-order: stroke fill; text-shadow: 0 0.06em 0 var(--silhueta); margin: 0 -0.375rem 5.625rem; animation: carimbo 0.5s cubic-bezier(0.25, 0.9, 0.35, 1) 1.5s both; }
+.dc-x { font-family: var(--font-titulo); font-size: 2.2rem; color: var(--creme); -webkit-text-stroke: 0.08em var(--silhueta); paint-order: stroke fill; text-shadow: 0 0.06em 0 var(--silhueta); margin: 0 -0.375rem 5.625rem; animation: carimbo 0.5s cubic-bezier(0.25, 0.9, 0.35, 1) calc(1.5s + var(--passagem, 0s)) both; }
 
 .dc-arma { position: absolute; right: -1.25rem; bottom: -0.5rem; width: 56%; z-index: 2; filter: drop-shadow(0 0.3125rem 0.375rem rgba(42, 11, 6, 0.45)); }
 .vira .dc-arma { right: auto; left: -1.25rem; transform: scaleX(-1); }
-.dc-gira { position: relative; display: block; transform-origin: 20% 82%; animation: sacaArma 0.42s cubic-bezier(0.2, 1.5, 0.35, 1) 1.25s both; }
+.dc-gira { position: relative; display: block; transform-origin: 20% 82%; animation: sacaArma 0.42s cubic-bezier(0.2, 1.5, 0.35, 1) calc(1.25s + var(--passagem, 0s)) both; }
 .dc-gira > svg { display: block; width: 100%; height: auto; }
 .dc-clarao { position: absolute; left: 97%; top: 36%; width: calc(var(--dc) * 0.58); height: calc(var(--dc) * 0.58); margin: calc(var(--dc) * -0.29) 0 0 calc(var(--dc) * -0.16); opacity: 0; }
 .dc-clarao svg, .dc-nuvem svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -2620,7 +2709,9 @@ body.suspense-dim::after {
 /* Quem decidiu espera no mesmo lugar dos botões: os dois não pulam na tela. */
 .pe-duplo { display: grid; align-items: end; }
 .pe-duplo > * { grid-area: 1 / 1; }
-.pe-duplo > .hidden { display: flex; visibility: hidden; }
+.pe-duplo > .hidden { display: flex !important; visibility: hidden; }
+.pe-duplo > .aviso-espera { justify-self: center; align-self: end; margin-top: 0; }
+.pe-fixo { position: sticky; bottom: 0; z-index: 3; margin-top: auto; }
 #online-duel-action-waiting { display: flex; flex-direction: column; }
 
 /* Num celular só não há personagens: fica o revólver sobre a cena. */
@@ -2673,16 +2764,18 @@ body.suspense-dim::after {
     justify-content: center;
     padding: 1.5rem;
     background: rgba(20, 6, 4, 0.6);
-    animation: confirmaEntra 0.2s ease;
+    transition: opacity 0.2s;
 }
-.confirma.hidden { display: none !important; }
+/* Fechada, continua montada e invisível: assim ela também some aos poucos. */
+.confirma.hidden { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s, visibility 0s 0.16s; }
 .confirma-caixa {
     width: min(100%, 21.25rem);
     border-radius: 1.5rem;
     padding: 1.375rem 1.25rem 1.25rem;
     text-align: center;
-    animation: confirmaCaixa 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+    transition: transform 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
+.confirma.hidden .confirma-caixa { transform: scale(0.87); transition: transform 0.16s ease-in; }
 .confirma-caixa h3 {
     font-family: var(--font-titulo);
     font-weight: 400;
@@ -2705,8 +2798,6 @@ body.suspense-dim::after {
 .confirma-botoes { display: flex; gap: 0.625rem; }
 .confirma-botoes .btn { flex: 1; font-size: 1.3rem; padding: 0.6875rem 0.5rem; }
 :lang(de) .confirma-botoes .btn { letter-spacing: 0.04em; }   /* nomes compridos */
-@keyframes confirmaEntra { from { opacity: 0; } }
-@keyframes confirmaCaixa { from { transform: scale(0.85); opacity: 0; } }
 
 /* Nome de time dentro de cartão branco: letra colorida (o branco com
    contorno do título sumia no fundo branco). */
@@ -2753,7 +2844,7 @@ body.suspense-dim::after {
    (translate/rotate somam ao transform da carta, que segue livre para crescer.) */
 .card3d:not(.big) { animation: cartaFlutua 3.4s ease-in-out infinite; }
 /* Online não há câmera descendo até a mesa: a carta é dada, girando. */
-.card3d.dada:not(.big) { animation: cartaDada 0.6s cubic-bezier(0.18, 0.85, 0.3, 1) both, cartaFlutua 3.4s ease-in-out 0.7s infinite; }
+.card3d.dada:not(.big) { animation: cartaDada 0.6s cubic-bezier(0.18, 0.85, 0.3, 1) calc(var(--passagem, 0s) * 0.55) both, cartaFlutua 3.4s ease-in-out calc(0.7s + var(--passagem, 0s)) infinite; }
 @keyframes cartaDada { from { opacity: 0; translate: 45vw -60vh; rotate: 230deg; } 30% { opacity: 1; } }
 @keyframes cartaFlutua {
     0%, 100% { translate: 0 0; rotate: 0deg; }
@@ -3081,6 +3172,7 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
 }
 /* Vence o ".screen > p" do texto solto: a pílula é clara, o texto é escuro. */
 .screen > p.aviso-espera { color: var(--silhueta); text-shadow: none; }
+#online-vote-outcome { margin-top: 1rem; font-size: 1.8rem; }
 #online-vote-outcome.neon-text.blue, #online-vote-outcome.neon-text.red { letter-spacing: 0.09375rem; }
 .votos-lado .time-lei { color: var(--lei); }
 .votos-lado .time-fora { color: var(--fora); }
@@ -3096,9 +3188,9 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     letter-spacing: 0.06em;
 }
 .votos-lados { display: flex; gap: 0.75rem; margin-top: 1rem; }
-.votos-lado { flex: 1; text-align: center; margin-bottom: 0; }
+.votos-lado { flex: 1 1 0; min-width: 0; text-align: center; margin-bottom: 0; }   /* metade para cada lado, mesmo com nomes compridos */
 .votos-lado h3 { margin-bottom: 0.5rem; }
-.votos-lado li { display: flex; align-items: center; gap: 0.5625rem; min-width: 0; padding: 0.1875rem 0; text-align: left; animation: votoAbre 0.34s cubic-bezier(0.25, 1.4, 0.4, 1) var(--quando, 0s) both; }
+.votos-lado li { display: flex; align-items: center; gap: 0.5625rem; min-width: 0; min-height: calc(1.6em + 0.375rem); padding: 0.1875rem 0; text-align: left; animation: votoAbre 0.34s cubic-bezier(0.25, 1.4, 0.4, 1) var(--quando, 0s) both; }
 .votos-lado li .mr-cara { width: 2rem; height: 2rem; }
 .votos-lado li .mr-cara img { box-shadow: 0 0 0 0.125rem var(--silhueta); }
 .votos-lado li > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3118,15 +3210,6 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
 }
 .nota-carta { color: var(--tinta); margin: 0; }
 #screen-online-mission-result .aviso-espera { margin-top: auto; }
-/* Fim de jogo online no celular: um time com 5 ou mais vai em duas colunas,
-   com o papel embaixo do nome, para os 10 jogadores caberem sem rolar. */
-html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4375rem; }
-html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-li { display: grid !important; justify-content: stretch; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr; align-items: center; column-gap: 0.5rem; padding-right: 0.625rem !important; }
-html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-li > * { grid-row: 1; }
-html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-name { grid-column: 2; line-height: 1; }
-html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-tag { grid-column: 2; align-self: end; justify-self: start; margin: 0; font-size: 0.62rem; line-height: 1; letter-spacing: 0.05em; }
-html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-li:has(.reveal-tag) .reveal-name { padding-bottom: 0.5625rem; }
-html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-child(5)) .reveal-suit { grid-column: 3; margin: 0; width: 1.375rem; height: 1.375rem; }
 /* A mesa em rostos: quem falta fica apagado; quem já fez acende e ganha o ✓. */
 .mesa-rostos { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem 0.5rem; margin: 0.875rem auto 0; padding: 0; max-width: 21.875rem; }
 .mesa-rostos li { width: 3.625rem; display: flex; flex-direction: column; align-items: center; gap: 0.3125rem; }
@@ -3154,7 +3237,7 @@ html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-chil
 .equipe-rostos { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 0.875rem; margin: 0.875rem 0 0; padding: 0; }
 .equipe-rostos li { width: 5.75rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
 .equipe-rostos .retrato { width: 5rem; box-shadow: 0 0 0 0.125rem var(--silhueta), 0 0 0 0.3125rem var(--creme), 0 0.5rem 1.125rem rgba(42, 11, 6, 0.4); }
-.equipe-rostos .sheriff-plaque { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; font-weight: 700; }
+.equipe-rostos .sheriff-plaque { max-width: 100%; padding-left: 0.5rem; padding-right: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; font-weight: 700; }
 /* Quatro na equipe cabem numa linha só; cinco ficam em 3 + 2. */
 .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) { gap: 0.625rem 0.5rem; }
 .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) li { width: 5rem; }
@@ -3285,7 +3368,10 @@ html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-chil
 
 /* ── Ajustes da revisão ── */
 /* Grade de duas colunas: avatar menor e nome que corta com reticências. */
-.selectable-item.has-avatar { gap: 0.625rem; padding: 0.4375rem 2.75rem 0.4375rem 0.625rem; line-height: 1.1; }
+.selectable-item.has-avatar { gap: 0.5625rem; padding: 0.4375rem 2.5625rem 0.4375rem 0.5rem; line-height: 1.1; }
+/* encaixaNomes (fx.js): "Maria Fernanda" em duas linhas. */
+#app-container .duas-linhas { white-space: normal; text-wrap: balance; line-height: 1.05; }
+.sheriff-plaque.duas-linhas { padding-top: 0.25rem; padding-bottom: 0.25rem; border-radius: 0.875rem; text-align: center; }
 .selectable-item.has-avatar .avatar-wrap { width: 2.375rem; height: 2.375rem; }
 .selectable-item.has-avatar .player-name {
     font-size: 1.25rem;
@@ -3303,7 +3389,7 @@ html:not(.ipad):not(.larga) #screen-online-game-over .list-group:has(> :nth-chil
 /* Fim de jogo online: linhas compactas, como no jogo local. */
 .reveal-li { padding: 0.3125rem 1rem 0.3125rem 0.5rem !important; }
 .reveal-li .avatar-wrap { width: 2.25rem; height: 2.25rem; }
-.reveal-li .reveal-name { font-size: 1.3rem; color: inherit; }
+.reveal-li .reveal-name { font-size: 1.3rem; color: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reveal-li .reveal-tag { font-size: 0.8rem; letter-spacing: 0.0625rem; opacity: 0.85; color: inherit; }
 .reveal-li .reveal-suit { width: 1.625rem; height: 1.625rem; }
 #online-final-law-list, #online-final-outlaw-list { gap: 0.375rem; }
@@ -3426,6 +3512,8 @@ html.ipad body[data-cena="noite"] #cenario,
 html.ipad body[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade.jpg'); }
 html.ipad body[data-cena="salao"] #cenario { background-image: url('images/ipad/salao.jpg'); }
 html.ipad body[data-cena="fila"] #cenario { background-image: url('images/ipad/fila.jpg'); }
+html.ipad #cenario > .turma { background-image: url('images/ipad/turma.webp'); }
+html.ipad #cenario { --sol-x: 0.465; --sol-y: 0.59; }
 html.ipad body.bg-winner-law[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade-lei.jpg'); }
 html.ipad body.bg-winner-outlaw[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade-fora.jpg'); }
 html.ipad .card-back, html.ipad .mini-verso { background-image: url('images/ipad/card-back.jpg'); }
@@ -3492,23 +3580,38 @@ html.ipad .roles-reveal-final { padding-bottom: 0.875rem; }
 /* Quem propôs a equipe (ou tem o revólver): a mesma plaquinha, maior. */
 html.ipad :is(#voting-sheriff-name, .dono-revolver) { font-size: 1.3rem; }
 html.ipad p:has(> #voting-sheriff-name) { margin-bottom: 0.875rem; }
-html.ipad .mesa-rostos { max-width: 32.5rem; gap: 0.75rem 0.875rem; margin-top: 0.875rem; }
-html.ipad .mesa-rostos li { width: 5.125rem; }
-html.ipad .mesa-rostos .mr-cara { width: 3.5rem; height: 3.5rem; }
-html.ipad .mesa-rostos .mr-nome { font-size: 1.05rem; }
-html.ipad .equipe-rostos { gap: 0.875rem 1.375rem; margin-top: 0.875rem; }
-html.ipad .equipe-rostos li { width: 7.375rem; }
-html.ipad .equipe-rostos .retrato { width: 6rem; }
-html.ipad .equipe-rostos .sheriff-plaque { font-size: 1.3rem; }
-html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) { gap: 0.875rem; }
-html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) li { width: 6.75rem; }
-html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) .retrato { width: 6rem; }
+/* Numa janela estreita (o iPad dividido em três), os rostos ficam do tamanho dos
+   do iPhone: maiores, a votação rolava e os últimos sumiam atrás dos botões. */
+@media (min-width: 500px) {
+    html.ipad .mesa-rostos { max-width: 32.5rem; gap: 0.75rem 0.875rem; margin-top: 0.875rem; }
+    html.ipad .mesa-rostos li { width: 5.125rem; }
+    html.ipad .mesa-rostos .mr-cara { width: 3.5rem; height: 3.5rem; }
+    html.ipad .mesa-rostos .mr-nome { font-size: 1.05rem; }
+    html.ipad .equipe-rostos { gap: 0.875rem 1.375rem; margin-top: 0.875rem; }
+    html.ipad .equipe-rostos li { width: 7.375rem; }
+    html.ipad .equipe-rostos .retrato { width: 6rem; }
+    html.ipad .equipe-rostos .sheriff-plaque { font-size: 1.3rem; }
+    html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) { gap: 0.875rem; }
+    html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) li { width: 6.75rem; }
+    html.ipad .equipe-rostos:not(:has(> :nth-child(5))):has(> :nth-child(4)) .retrato { width: 6rem; }
+}
+@media (max-width: 499px) {
+    html.ipad .selectable-item.has-avatar .avatar-wrap { width: 2.375rem; height: 2.375rem; }
+    html.ipad .selectable-item.has-avatar .player-name { font-size: 1.25rem; }
+    html.ipad #waiting-players-list .jogador-sala { padding-right: 0.625rem; gap: 0.5rem; font-size: 1.35rem; }
+}
 html.ipad .votos-lado li .mr-cara { width: 2.75rem; height: 2.75rem; }
 html.ipad .duelo-cara { --dc: 11.875rem; gap: 2.125rem; }
+html.ipad .td-baixo > .card { margin-top: 0.625rem; padding: 0.75rem 1.125rem; }
+html.ipad .td-baixo > .card p { margin: 0; }
 html.ipad .so-armas { --dc: 10rem; gap: 3.5rem; }
 /* Deitado sobra pouco embaixo: os dois sobem um pouco, em todas as etapas. */
 @media (orientation: landscape) {
-    html.ipad .tela-duelo.active { grid-template-rows: minmax(0, 0.7fr) auto minmax(0, 1fr); }
+    html.ipad .tela-duelo:is(.active, .indo) { grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1.43fr); }
+    /* A manchete numa linha, ou em duas menores: em duas grandes ("Beide haben
+       geschossen!") não sobrava altura para o resto. --frase é o número de
+       letras (mostraDesfecho, em app.js). */
+    html.ipad .td-cima .scene-name.menor { font-size: clamp(2.1rem, calc(var(--coluna) / (var(--frase, 14) * 0.68)), 2.9rem); }
     html.ipad .tela-duelo .duelo-cara { --dc: 9.75rem; padding: 0.375rem 0; }
     html.ipad .tela-duelo .so-armas { --dc: 8.75rem; }
     html.ipad .td-baixo .scene-note { margin-top: 0.125rem; }
@@ -3519,8 +3622,10 @@ html.ipad .dc-lado .sheriff-plaque { font-size: 1.4rem; }
 html.ipad .mira-duelo { width: 14.375rem; }
 
 /* A vez de cada um: nome, carta e fichas. */
-html.ipad .scene-name { font-size: min(5.6rem, calc((var(--coluna) - 3.5rem) / (var(--letras) * 0.92 + 0.2))); }
-html.ipad .scene-name.menor { font-size: 2.9rem; }
+@media (min-width: 500px) {
+    html.ipad .scene-name { font-size: min(5.6rem, calc((var(--coluna) - 3.5rem) / (var(--letras) * 0.92 + 0.2))); }
+    html.ipad .scene-name.menor { font-size: 2.9rem; }
+}
 html.ipad .act-pass .scene-eyebrow, html.ipad .pass-stage .scene-eyebrow { font-size: 1.5rem; letter-spacing: 0.08em; text-transform: none; }
 html.ipad .act-pass .scene-note, html.ipad .pass-stage .scene-note {
     font-size: 1.1rem;
@@ -3540,10 +3645,10 @@ html.ipad .pass-stage { padding-bottom: 23dvh; }
 
 /* Mesa cheia (8 ou mais): a sala e o fim de jogo em duas colunas também em pé,
    para caber sem rolar. Deitado é sempre assim (abaixo). */
-html.ipad #waiting-players-list:has(> :nth-child(8)) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+html.ipad #waiting-players-list:has(> :nth-child(8)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
 html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto;
     grid-auto-flow: column;
     align-content: start;
@@ -3560,15 +3665,17 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     }
     /* A arte (vertical) aparece só em parte: a faixa certa é a das pessoas,
        não o meio do céu. A cidade fica centralizada, como a arte. */
-    html.ipad body[data-cena="fila"] #cenario { background-position: 50% 53%; }
+    html.ipad #cenario { --sol-y: 0.62; }
+    /* A mesma altura para a cidade e para as silhuetas: elas se cruzam na passagem. */
+    html.ipad body:is([data-cena="fila"], [data-cena="noite"], [data-cena="hora"]) #cenario, html.ipad #cenario > .turma { background-position: 50% 53%; }
     html.ipad body[data-cena="salao"] #cenario { background-position: 50% 72%; }
     html.ipad .act-pass { justify-content: flex-start; padding-top: 7dvh; padding-bottom: 0; }
     html.ipad .pass-stage { justify-content: flex-start; padding-top: 3dvh; padding-bottom: 0; }
 
     /* Tabuleiro: a trilha e o xerife à esquerda, a equipe à direita. */
-    html.ipad #screen-board.active, html.ipad #screen-online-board.active {
+    html.ipad :is(#screen-board, #screen-online-board):is(.active, .indo) {
         display: grid;
-        grid-template-columns: 5fr 7fr;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
         grid-template-rows: auto auto;
         align-content: center;
         align-items: center;
@@ -3583,9 +3690,9 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     html.ipad :is(#team-selection-area, #online-sheriff-area) .acoes-fixas { position: static; }
 
     /* Quem é você?: a figura e o nome à esquerda, as escolhas à direita. */
-    html.ipad #screen-online-profile.active {
+    html.ipad #screen-online-profile:is(.active, .indo) {
         display: grid;
-        grid-template-columns: 5fr 6fr;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
         align-content: center;
         align-items: center;
         gap: 1.375rem 2.75rem;
@@ -3598,12 +3705,12 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     html.ipad .perfil-figura { --figura: 13.375rem; }
 
     /* Os jogadores da sala em duas colunas, e no fim de jogo um time de cada lado. */
-    html.ipad #waiting-players-list { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+    html.ipad #waiting-players-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
     html.ipad #screen-online-waiting .setup-actions { padding-top: 0.625rem; gap: 0.5rem; }
     html.ipad .linha-sala .btn { min-height: 2.75rem; padding-top: 0.3125rem; padding-bottom: 0.3125rem; }
     html.ipad .roles-reveal-final {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: auto auto;
         grid-auto-flow: column;
         align-content: start;
@@ -3628,10 +3735,16 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     html:not(.ipad):not(.larga) .selectable-item.has-avatar { line-height: 1.1; padding-top: 0.25rem; padding-bottom: 0.25rem; }
     html:not(.ipad):not(.larga) .selectable-item.has-avatar .avatar-wrap { width: 2.125rem; height: 2.125rem; }
     html:not(.ipad):not(.larga) .acoes-fixas { padding-top: 0.5rem; }
+    html:not(.ipad):not(.larga) .selectable-list:has(> :nth-child(9)) { gap: 0.375rem; }
+    html:not(.ipad):not(.larga) .selectable-list:has(> :nth-child(9)) .selectable-item { min-height: 2.625rem; line-height: 2.625rem; }
+    html:not(.ipad):not(.larga) .selectable-list:has(> :nth-child(9)) .selectable-item.has-avatar { line-height: 1.1; padding-top: 0.1875rem; padding-bottom: 0.1875rem; }
 
-    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 0.4375rem; }
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0.4375rem; }
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .jogador-sala { min-height: 2.875rem; padding: 0.25rem 0.75rem 0.25rem 0.375rem; font-size: 1.35rem; }
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .av { width: 2.125rem; height: 2.125rem; }
+    /* A estrela do anfitrião vai no canto do rosto, e o nome fica com a linha. */
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .jogador-sala { position: relative; }
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .anfitriao { position: absolute; left: 1.6875rem; bottom: 0.25rem; width: 1.0625rem; height: 1.0625rem; display: grid; place-items: center; border-radius: 50%; background: var(--creme); font-size: 0.95rem; line-height: 1; }
 
     /* "Qui êtes-vous ?" numa linha só. */
     html:not(.ipad):not(.larga) #screen-online-profile > .titulo-tela { font-size: 1.4rem; white-space: nowrap; }
@@ -3662,6 +3775,6 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     #screen-online-game-over > h1.display { font-size: 1.6rem !important; margin-bottom: 0.375rem; }
     #screen-online-game-over .lore-text { font-size: 0.92rem; line-height: 1.3; margin-bottom: 0; }
     #screen-online-game-over .list-group { gap: 0.25rem; margin: 0; }
-    #screen-online-game-over .reveal-li { min-height: 2.25rem; padding-top: 0.1875rem; padding-bottom: 0.1875rem; font-size: 1.15rem; }
+    #screen-online-game-over .reveal-li { min-height: 2.6875rem; padding-top: 0.1875rem; padding-bottom: 0.1875rem; font-size: 1.15rem; }
     #screen-online-game-over .reveal-li .avatar-wrap { width: 1.8125rem; height: 1.8125rem; }
 }

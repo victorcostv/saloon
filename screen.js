@@ -246,9 +246,27 @@ function montaTelao(code, sala, { cena = 'hora', palco, trilha = true, vira = -1
     showScreen('screen-screen-board');
     ajustaCenario('', cena);
     const el = document.getElementById('screen-board-content');
+    const saida = despedePalco(el);
     el.innerHTML = `<div class="tl-topo"><span class="tl-codigo">${t('screen_room')} <b>${esc(code)}</b></span><div id="screen-relogio"></div></div>
         <div class="tl-palco">${palco}</div>`;
     if (trilha) el.appendChild(trilhaDoTelao(sala, resultados, vira));
+    if (saida) {
+        el.appendChild(saida);
+        setTimeout(() => saida.remove(), 220);
+    }
+}
+
+// O palco da fase anterior se apaga no lugar enquanto o novo entra, como as
+// telas no celular (despedeTela, em fx.js).
+function despedePalco(el) {
+    const palco = el.querySelector('.tl-palco:not(.saindo)');
+    if (REDUCED_MOTION || !palco || !palco.offsetHeight) return null;
+    Object.assign(palco.style, {
+        position: 'absolute', margin: '0', left: palco.offsetLeft + 'px', top: palco.offsetTop + 'px',
+        width: palco.offsetWidth + 'px', height: palco.offsetHeight + 'px'
+    });
+    palco.classList.add('saindo');
+    return palco;
 }
 
 // Montada direto na tela: a ficha recém-resolvida vira na frente de todos.
@@ -270,10 +288,16 @@ function trilhaDoTelao(sala, resultados, vira) {
 const letras = (txt) => `style="--l:${Math.max(1, [...String(txt)].length)}"`;
 const titulo = (txt) => `<h1 class="titulo-tela tl-titulo" ${letras(txt)}>${txt}</h1>`;
 
-// O rosto e o nome de alguém da mesa.
+// O rosto e o nome de alguém da mesa. Um nome comprido de duas palavras vai em
+// duas linhas (menos o do xerife da rodada, que tem a tela toda).
 const rosto = (sala, nome, classe = '') => {
-    const p = (sala.players && sala.players[nome]) || {};
-    return `<div class="tl-pessoa ${classe}" data-nome="${esc(nome)}" ${letras(nome)}><div class="tl-av"><img ${Personagem.img(p)} alt=""></div><span>${esc(nome)}</span></div>`;
+    const p = (sala.players && sala.players[nome]) || {}, partes = nome.split(' ');
+    const linhas = partes.slice(1).map((_, i) => [partes.slice(0, i + 1).join(' '), partes.slice(i + 1).join(' ')])
+        .sort((a, b) => Math.max(a[0].length, a[1].length) - Math.max(b[0].length, b[1].length))[0];
+    const duas = nome.length > 11 && linhas && !classe.includes('tl-xerife');
+    const maior = duas && linhas[0].length < linhas[1].length ? linhas[1] : duas ? linhas[0] : nome;
+    return `<div class="tl-pessoa ${classe}" data-nome="${esc(nome)}" ${letras(maior)}><div class="tl-av"><img ${Personagem.img(p)} alt=""></div>`
+        + `<span${duas ? ' class="duas-linhas"' : ''}>${esc(nome)}</span></div>`;
 };
 // Numa tela em pé, a partir de tantos (`cabem`) eles se dividem em duas linhas iguais.
 const rostos = (sala, nomes, classe = '', cabem = 5) => {
@@ -516,7 +540,7 @@ function renderScreenGameOver(code, sala) {
         jogadoresDe(sala).filter(p => (p.role === 'LAW') === daLei).map(linha).join('')}</ul></div>`;
     montaTelao(code, sala, {
         cena: 'fim', trilha: false, palco: `
-        <h1 class="titulo-tela tl-manchete">${t(lei ? 'law_wins' : 'outlaw_wins')}</h1>
+        <h1 class="titulo-tela tl-manchete" ${letras(t(lei ? 'law_wins' : 'outlaw_wins'))}>${t(lei ? 'law_wins' : 'outlaw_wins')}</h1>
         <p class="tl-frase">${t(motivo)}</p>
         <div class="tl-times">${time(true, t('team_law'))}${time(false, t('team_outlaws'))}</div>
         <div class="tl-botoes">

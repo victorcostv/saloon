@@ -588,7 +588,7 @@ const Aula = (() => {
     let mistura = 0;                                                    // quanto dele ainda aparece
     function mede() {
         const r = tela.getBoundingClientRect(), k = r.width ? tela.offsetWidth / r.width : 1;
-        dpr = Math.min(3, (window.devicePixelRatio || 1) / k);
+        dpr = Math.min(3.4, (window.devicePixelRatio || 1) * (window.saloonEscala || 1) / k);
         L = tela.offsetWidth;
         A = tela.offsetHeight;
         const papel = $('aula-legenda');

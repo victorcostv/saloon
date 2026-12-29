@@ -298,6 +298,8 @@ const Inicio = (() => {
         if (eraAbertura) document.dispatchEvent(new Event('saloon:inicio'));
     }
 
+    const semPorta = { relogio: 0 };
+
     // A tela nova sobe devagar, com a cidade terminando de chegar.
     function chegaNaRua() {
         const ir = trocaDeTela;
@@ -377,6 +379,17 @@ const Inicio = (() => {
         },
 
         // O salão reaparece sem a porta (fechando o "Como jogar", por exemplo).
-        mostra() { if (modo === 'parado') { mede(); anda(); } }
+        mostra() { if (modo === 'parado') { mede(); anda(); } },
+
+        // Entrar e sair sem a câmera: o salão acende, ou se apaga por cima da
+        // cidade, em vez de trocar de uma vez.
+        semPorta(saindo) {
+            const c = document.body.classList;
+            c.remove('sl-apaga', 'sl-acende');
+            void document.body.offsetWidth;
+            c.add(saindo ? 'sl-apaga' : 'sl-acende');
+            clearTimeout(semPorta.relogio);
+            semPorta.relogio = setTimeout(() => c.remove('sl-apaga', 'sl-acende'), 380);
+        }
     };
 })();

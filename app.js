@@ -313,6 +313,7 @@ const Haptics = {
         this.fire(p => p.vibrate({ duration: ms }), ms);
     },
 
+    light()   { this.impact('LIGHT', 10); },
     tap()     { this.impact('MEDIUM', 15); },
     select()  { this.impact('HEAVY', 30); },
     thud()    { this.buzz(220); },
@@ -370,27 +371,72 @@ function initNative() {
 // UTILITÁRIOS GERAIS
 // ============================================
 
+// Um toque duplo não vale para o que vem depois: o segundo caía no botão que
+// acabou de aparecer no mesmo lugar ("Propor equipe" virava "Maioria REJEITOU").
+// E numa tela que acabou de entrar (no online, a jogada de outra pessoa troca a
+// tela a qualquer hora) os toques só contam depois de ela aparecer.
+const TOQUE_DUPLO = 350, TELA_NOVA = 200;
+let _tocouEm = -Infinity, _trocouEm = -Infinity, _livreEm = -Infinity;
+const seguraToques = () => { _trocouEm = Infinity; };      // até a troca acabar
+function acabouDeTrocar(espera = 0) {
+    seguraToques();
+    requestAnimationFrame(() => {
+        _trocouEm = performance.now();
+        _livreEm = _trocouEm + espera;
+    });
+}
+document.addEventListener('click', (e) => {
+    if (!e.isTrusted) return;
+    const agora = performance.now();
+    if (_trocouEm < Infinity && agora >= _livreEm && !(_trocouEm > _tocouEm && agora - _tocouEm < TOQUE_DUPLO)) {
+        _tocouEm = agora;
+        return;
+    }
+    e.stopPropagation();
+    e.preventDefault();
+}, true);
+
 // Telas em que o brilho de vitória/derrota continua aceso. O site
 // acrescenta as telas online dele.
 const TELAS_DE_DESFECHO = ['screen-mesa', 'screen-mission-result', 'screen-game-over'];
 
 // direcao 'volta' faz a tela entrar pela esquerda (botões de voltar).
 function showScreen(screenId, direcao) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active', 'da-rua'));
     const target = document.getElementById(screenId);
+    const velha = document.querySelector('.screen.active');
+    const troca = !!target && !!velha && velha !== target;
+    if (troca) {
+        guardaFundo();
+        // Numa passagem a tela já se apagou, e a primeira, quando a câmera passa
+        // pela porta dela, tem a própria troca (inicio.js).
+        const corpo = document.body.classList, doInicio = velha.id === 'screen-mode-select';
+        if (!REDUCED_MOTION && !Passagem.mexendo && !corpo.contains('sl-ocupado')) {
+            if (doInicio || screenId === 'screen-mode-select') Inicio.semPorta(doInicio);
+            // Quem chega por um convite sai da primeira tela ainda no escuro: nada a despedir.
+            if (!doInicio || !corpo.contains('sl-abrindo')) despedeTela(velha, direcao);
+        }
+    }
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active', 'da-rua'));
     if (target) {
+        recebeTela(target);
         target.classList.toggle('volta', direcao === 'volta');
+        if (troca || !velha) target.classList.remove('na-passagem');
+        if (Passagem.mexendo) entraNaPassagem(target);
         target.classList.add('active');
+        if (troca) acabouDeTrocar(TELA_NOVA);
     }
     if (!TELAS_DE_DESFECHO.includes(screenId)) {
         document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
     }
+    if (troca) document.body.classList.remove('suspense-dim');
     // A cena da mesa é imersiva: sem gaveta por cima dela.
     document.body.classList.toggle('scene-mode', screenId === 'screen-mesa');
     updateTension(screenId);
     ajustaCenario(screenId);
     if (screenId === 'screen-mode-select') Inicio.mostra();
     SideMenu.close();
+    // Depois de quem chamou preencher a tela, e antes de ela aparecer.
+    if (target) queueMicrotask(() => encaixaNomes(target));
 }
 
 function shuffle(array) {
@@ -405,20 +451,6 @@ function showError(msg) {
     document.getElementById('setup-error-msg').innerText = msg;
 }
 
-function fadeToBlack(callback) {
-    const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:black;opacity:0;z-index:9999;transition:opacity 1s ease;';
-    document.body.appendChild(overlay);
-    setTimeout(() => overlay.style.opacity = '1', 50);
-    setTimeout(() => {
-        callback();
-        setTimeout(() => {
-            overlay.style.opacity = '0';
-            setTimeout(() => overlay.remove(), 1000);
-        }, 500);
-    }, 1100);
-}
-
 // ── A parede do saloon ──
 // Uma frase em cima, um título grande, um aviso e um único botão, com a
 // mesma cara do primeiro ato da mesa. Serve para passar o celular (duelo)
@@ -429,14 +461,17 @@ function showParede(o) {
     const titulo = document.getElementById('pass-device-target');
     titulo.innerText = o.titulo;
     marcaLetras(titulo);
-    carimba(titulo, 120);
+    carimba(titulo, Passagem.mexendo ? 220 : 120);
     document.getElementById('pass-device-note').innerText = o.nota;
 
     const velho = document.getElementById('btn-reveal-action');
     const btn = velho.cloneNode(true);
     velho.parentNode.replaceChild(btn, velho);
     btn.innerText = o.botao;
-    btn.onclick = o.aoTocar;
+    btn.onclick = () => {
+        btn.classList.add('surgindo');
+        Passagem.passa(o.aoTocar);
+    };
 
     // O botão aparece depois de um instante: dá tempo do celular trocar de
     // mão, e evita que um toque duplo pule a tela sem ninguém ver.
@@ -469,6 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
     applyLanguage();
     initNative();
     AudioManager.init();
+    vigiaNomes();
     // Quem jogou da última vez já aparece na lista (dá para apagar ou trocar).
     if (!state.players.length) state.players = nomesGuardados().map(name => ({ name, role: null }));
 
@@ -578,8 +614,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ['card-back.jpg', 'card-front-law.jpg', 'card-front-outlaw.jpg',
          // os cenários que entram depois da cidade
          ...(document.documentElement.classList.contains('larga')
-             ? ['fila-larga', 'salao-larga', 'cidade-larga-lei', 'cidade-larga-fora']
-             : ['fila', 'salao', 'cidade-lei', 'cidade-fora']).map(n => `cenarios/${n}.jpg`)]
+             ? ['fila-larga.jpg', 'turma-larga.webp', 'salao-larga.jpg', 'cidade-larga-lei.jpg', 'cidade-larga-fora.jpg']
+             : ['fila.jpg', 'turma.webp', 'salao.jpg', 'cidade-lei.jpg', 'cidade-fora.jpg']).map(n => 'cenarios/' + n)]
             .forEach(nome => {
                 const img = new Image();
                 // no iPad, a mesma arte em alta
@@ -746,7 +782,7 @@ function resetGameState() {
     state.bossIndex = -1;
     state.delegadoIndex = -1;
     state.delegadoTargetIndex = -1;
-    document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
+    apagaVitoria();
 }
 
 // ============================================
@@ -1005,22 +1041,9 @@ campoNome().addEventListener('blur', () => fecharBarraNome());
 document.getElementById('barra-ok').addEventListener('click', () => { fecharBarraNome(); campoNome().blur(); });
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { _posicionaBarra(); _marcaTeclado(); });
 
-// A tela de extras sai num fade curto antes da mesa entrar. Desenhar a mesa
-// pela primeira vez custa um quadro a mais no celular; num corte seco isso
-// aparecia como uma travadinha, e com a tela já apagada ninguém vê.
-let abrindoMesa = false;
-document.getElementById('btn-start-game').addEventListener('click', () => {
-    if (abrindoMesa) return;
-    if (REDUCED_MOTION) return initializeGame();
-    abrindoMesa = true;
-    const tela = document.getElementById('screen-setup-advanced');
-    tela.classList.add('saindo');
-    setTimeout(() => {
-        tela.classList.remove('saindo');
-        abrindoMesa = false;
-        initializeGame();
-    }, 260);
-});
+// Sortear os papéis e montar a primeira cena pesa no celular: é feito com a tela
+// de extras já apagada, sem ninguém ver.
+document.getElementById('btn-start-game').addEventListener('click', () => Passagem.passa(initializeGame));
 
 // ============================================
 // INICIALIZAÇÃO DA PARTIDA
@@ -1101,7 +1124,12 @@ function avisaPartida(fase, detail) {
 // LOOP DE INTERAÇÕES (PASS-AND-PLAY)
 // ============================================
 
+// Cada vez que o celular troca de mão (Passagem, em fx.js).
 function startInteractionLoop() {
+    Passagem.passa(proximaVez);
+}
+
+function proximaVez() {
     let targetIndex = -1;
 
     if (state.pendingAction === 'REVEAL') {
@@ -1117,16 +1145,10 @@ function startInteractionLoop() {
     }
 
     const name = state.players[targetIndex].name;
-    // A revelação tem cena própria: ela já começa com o "passe o celular"
-    // na parede do saloon e desce até a mesa.
-    if (state.pendingAction === 'REVEAL' || state.pendingAction === 'MISSION') {
-        executeInteraction(targetIndex);
-        return;
-    }
-    // Movimento de câmera sobre a mesa até o próximo jogador
-    cinematicTransition(() => {
-        showPassConfirm(name, 'pass_to', () => executeInteraction(targetIndex));
-    });
+    // A carta e as fichas têm cena própria, que já começa com o "passe o
+    // celular" (abrirMesa); o duelo usa a tela de passar.
+    if (state.pendingAction === 'REVEAL' || state.pendingAction === 'MISSION') executeInteraction(targetIndex);
+    else showPassConfirm(name, 'pass_to', () => executeInteraction(targetIndex));
 }
 
 function executeInteraction(targetIndex) {
@@ -1372,7 +1394,7 @@ function showSuspenseScreen() {
     // fichas caindo continua na própria tela de resultado.
     showParede({
         eyebrow: t('mission_ready'),
-        titulo:  t('mission_n', { n: state.currentMissionIndex + 1 }),
+        titulo:  numaLinha(t('mission_n', { n: state.currentMissionIndex + 1 })),
         nota:    t('mission_ready_note'),
         botao:   t('see_result'),
         espera:  1200,
@@ -1387,7 +1409,6 @@ function processMission() {
     const missionSuccess = sabotages < failsRequired;
     state.missionResults[state.currentMissionIndex] = missionSuccess;
     state._justResolvedMission = state.currentMissionIndex;
-    setTimeout(() => missionSuccess ? Haptics.success() : Haptics.failure(), 900);
 
     playMissionResult({
         rowId: 'result-chip-row',
@@ -1486,7 +1507,7 @@ function submitDuelAction(isShooter, didShoot) {
         state.duel.stage = 2;
         state.revolverPreviousOwnerIndex = state.duel.shooterIndex;
         state.revolverOwnerIndex = state.duel.targetIndex;
-        showDuelSuspense();
+        Passagem.passa(showDuelSuspense);
     }
 }
 
@@ -1494,7 +1515,7 @@ function showDuelSuspense() {
     showScreen('screen-duel-suspense');
     const nome = (i) => state.players[i].name;
     document.getElementById('duel-suspense-cara').innerHTML = frenteAFrente(nome(state.duel.shooterIndex), nome(state.duel.targetIndex), null);
-    AudioManager.playSFX('click', 1.3);   // os dois sacam
+    AudioManager.playSFX('click', Passagem.mexendo ? 1.45 : 1.3);   // os dois sacam
     document.getElementById('btn-reveal-duel-result').onclick = () => processDuelResult();
 }
 
@@ -1508,6 +1529,7 @@ function mostraDesfecho(chave, idManchete, idTexto) {
     const [titulo, texto] = frasesDoDuelo(chave);
     const manchete = document.getElementById(idManchete);
     manchete.textContent = titulo;
+    manchete.style.setProperty('--frase', [...titulo].length);
     carimba(manchete, 900);   // depois do tiro
     document.getElementById(idTexto).textContent = texto;
 }
@@ -1537,9 +1559,7 @@ function processDuelResult() {
     document.getElementById('btn-duel-result-next').onclick = () => {
         if (hasIntimidation) {
             const shooterName = state.players[state.duel.shooterIndex].name;
-            cinematicTransition(() => {
-                showPassConfirm(shooterName, 'confidential_to', () => showDuelReveal(state.duel.targetIndex));
-            });
+            Passagem.passa(() => showPassConfirm(shooterName, 'confidential_to', () => showDuelReveal(state.duel.targetIndex)));
         } else {
             finishDuelEntirely();
         }
@@ -1559,9 +1579,7 @@ function showDuelReveal(shownIdx) {
         rLabel.innerText  = t('outlaw_team');
         rLabel.className  = "neon-text red display";
     }
-    document.getElementById('btn-duel-understood').onclick = () => {
-        finishDuelEntirely();
-    };
+    document.getElementById('btn-duel-understood').onclick = () => Passagem.passa(finishDuelEntirely);
 }
 
 function finishDuelEntirely() {
@@ -1747,11 +1765,38 @@ function showTutorial(type, escrito = false) {
         lastScreenId = activeScreen.id;
     }
     const contentDiv = document.getElementById('tutorial-content');
+    const titulos = { GENERAL: 'how_to_play', DELEGADO: 'extra_roles', FARSANTE: 'extra_farsante', REVOLVER: 'extra_revolver', PARTY: 'party_mode_title' };
+    document.getElementById('tutorial-title').innerText = t(titulos[type] || 'how_to_play');
+
+    // O "Como jogar" é um filme em cenas; as regras por escrito ficam a um toque.
+    // Ao trocar de um para o outro, o que sai se apaga no lugar.
+    const geral = type === 'GENERAL', filme = geral && !escrito;
+    const aula = document.getElementById('aula'), regras = contentDiv.parentElement;
+    const [entra, sai] = filme ? [aula, regras] : [regras, aula];
+    recebeTela(entra);
+    if (!REDUCED_MOTION && activeScreen && activeScreen.id === 'screen-tutorial' && !sai.classList.contains('hidden')) despedeTela(sai);
+    if (!filme) _escreveRegras(type, contentDiv);
+    const mostra = (id, sim) => document.getElementById(id).classList.toggle('hidden', !sim);
+    aula.classList.toggle('hidden', !filme);
+    regras.classList.toggle('hidden', filme);
+    mostra('aula-proximo', filme);
+    mostra('aula-troca', geral);
+    const troca = document.getElementById('aula-troca');
+    troca.lastElementChild.textContent = t(filme ? 'aula_ler' : 'aula_ver');
+    troca.classList.toggle('no-texto', !filme);
+    troca.onclick = () => showTutorial('GENERAL', filme);
+    Aula.para();
+    if (!filme) _revelaAoRolar(contentDiv);
+    showScreen('screen-tutorial');
+    if (filme) Aula.abre().catch(() => showTutorial('GENERAL', true));
+    else _avisoRolar(contentDiv);
+}
+
+// As regras (ou a explicação de uma expansão) por escrito.
+function _escreveRegras(type, contentDiv) {
     // Tutorial que não existe neste idioma (o do Modo Party, do site): inglês.
     const tut = (lang) => (I18N[lang].tutorials || {})[type];
     contentDiv.innerHTML = tut(LANG) || tut('en') || tut('pt') || '';
-    const titulos = { GENERAL: 'how_to_play', DELEGADO: 'extra_roles', FARSANTE: 'extra_farsante', REVOLVER: 'extra_revolver', PARTY: 'party_mode_title' };
-    document.getElementById('tutorial-title').innerText = t(titulos[type] || 'how_to_play');
 
     // As cartinhas usam a moldura e o ícone das cartas de verdade, e começam
     // com o verso para cima: viram quando aparecem na tela.
@@ -1776,22 +1821,6 @@ function showTutorial(type, escrito = false) {
         }).join('');
     });
     contentDiv.scrollTop = 0;
-    // O "Como jogar" é um filme em cenas; as regras por escrito ficam a um toque.
-    const geral = type === 'GENERAL', filme = geral && !escrito;
-    const mostra = (id, sim) => document.getElementById(id).classList.toggle('hidden', !sim);
-    mostra('aula', filme);
-    mostra('aula-proximo', filme);
-    mostra('aula-troca', geral);
-    contentDiv.parentElement.classList.toggle('hidden', filme);
-    const troca = document.getElementById('aula-troca');
-    troca.lastElementChild.textContent = t(filme ? 'aula_ler' : 'aula_ver');
-    troca.classList.toggle('no-texto', !filme);
-    troca.onclick = () => showTutorial('GENERAL', filme);
-    Aula.para();
-    if (!filme) _revelaAoRolar(contentDiv);
-    showScreen('screen-tutorial');
-    if (filme) Aula.abre().catch(() => showTutorial('GENERAL', true));
-    else _avisoRolar(contentDiv);
 }
 
 // Cada parte do tutorial anima quando entra na tela ao rolar. As que já

@@ -1,32 +1,47 @@
 // ════════════════════════════════════════════
-// SALOON — FX: câmera e a carta de identidade
+// SALOON — FX: passar o celular, o cenário, a carta e as fichas
 // ════════════════════════════════════════════
 
 const REDUCED_MOTION = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ── Movimento de câmera entre jogadores ──────
-// Zoom-out + pan, como se a câmera deslizasse da carta do
-// jogador anterior até a posição do próximo.
-let camBusy = false;
-function cinematicTransition(swapFn) {
-    const container = document.getElementById('app-container');
-    if (REDUCED_MOTION || camBusy) {
-        swapFn();
-        return;
-    }
-    camBusy = true;
-    container.classList.add('cam-out');
-    setTimeout(() => {
-        container.classList.remove('cam-out');
-        swapFn();
-        container.classList.add('cam-in');
+// ════════════════════════════════════════════
+// PASSAR O CELULAR — de uma mão para outra
+// ════════════════════════════════════════════
+// Toda vez que o celular troca de mão (e no começo da partida), o que está na
+// tela se apaga, a troca acontece sem ninguém ver, e a rua leva de uma cena à
+// outra (guardaFundo): a luz do sol traz as cinco silhuetas, e a câmera passa
+// entre elas quando chega a hora do segredo.
+//
+//   Passagem.passa(troca)   apaga a tela, faz a `troca` e deixa a nova chegar
+//   Passagem.mexendo        true enquanto a troca acontece: o que entra por ela
+//                           espera um instante para se mexer
+const Passagem = (() => {
+    const APAGA = 170;                                       // .screen.atras, no style.css
+    let troca = null;
+    const api = { mexendo: false };
+    api.passa = (fn) => {
+        if (REDUCED_MOTION || api.mexendo) return fn();      // já está no meio de uma
+        // Já estão indo para outra troca: as duas acontecem juntas.
+        if (troca) { const antes = troca; troca = () => { antes(); fn(); }; return; }
+        troca = fn;
+        seguraToques();
+        const velha = document.querySelector('.screen.active');
+        if (velha) velha.classList.add('atras');
         setTimeout(() => {
-            container.classList.remove('cam-in');
-            camBusy = false;
-        }, 720);
-    }, 540);
-}
+            const agora = troca;
+            troca = null;
+            if (velha) velha.classList.remove('atras');
+            Haptics.light();                                 // igual para todos: não conta nada
+            api.mexendo = true;
+            try { agora(); } finally {
+                api.mexendo = false;
+                acabouDeTrocar();
+            }
+        }, APAGA);
+    };
+    return api;
+})();
 
 // ── Carimbo ──────────────────────────────────
 // Manchetes entram grandes e assentam com um quique, como no vídeo de
@@ -101,15 +116,175 @@ function cenaDaTela(screenId) { return CENARIOS[screenId] || 'cidade'; }
 
 // `cena` força uma cena dentro da mesma tela (a mesa tem dois atos).
 function ajustaCenario(screenId, cena) {
-    document.body.dataset.cena = cena || cenaDaTela(screenId);
+    const nova = cena || cenaDaTela(screenId);
+    if (nova !== document.body.dataset.cena) guardaFundo();
+    document.body.dataset.cena = nova;
+}
+
+// O fundo não troca de uma vez: a arte e a luz (o degradê e o brilho de
+// vitória) de antes ficam por cima, dentro do #cenario, e se apagam. A cópia é
+// tirada antes da primeira mudança; só no fim do mesmo lance se decide se ela é
+// precisa, porque uma tela pode trocar de cena e de cor várias vezes antes de
+// aparecer. A primeira tela tem a própria passagem (inicio.js).
+//
+// O "passe o celular" (fila) é a mesma rua com as silhuetas na frente:
+//   chega  a luz se abre em volta do sol e, com ela, aparecem as cinco
+//   sai    a câmera passa entre elas (a .turma, a mesma gente recortada, mais
+//          perto que a cidade) e anoitece
+const FUNDO_MS = { '': 420, chega: 780, sai: 640 };
+let _fundoAntes = null, _relogioDoFundo = 0;
+function guardaFundo() {
+    const c = document.getElementById('cenario');
+    if (_fundoAntes || REDUCED_MOTION || !c) return;
+    const b = document.body;
+    const chave = () => b.dataset.cena + (b.classList.contains('bg-winner-law') ? ' lei' : '')
+        + (b.classList.contains('bg-winner-outlaw') ? ' fora' : '');
+    const pinta = (e) => ({
+        backgroundColor: e.backgroundColor, backgroundImage: e.backgroundImage, backgroundSize: e.backgroundSize,
+        backgroundPosition: e.backgroundPosition, backgroundRepeat: e.backgroundRepeat, opacity: e.opacity
+    });
+    _fundoAntes = { chave: chave(), arte: pinta(getComputedStyle(c)), luzes: [pinta(getComputedStyle(c, '::after')), pinta(getComputedStyle(b, '::before'))] };
+    queueMicrotask(() => {
+        const antes = _fundoAntes, cena = b.dataset.cena;
+        _fundoAntes = null;
+        if (chave() === antes.chave || !antes.chave || /^(inicio|undefined)/.test(antes.chave)) return;
+        // O salão cobre a cidade: só há o que apagar quando ele acende por cima dela.
+        if (cena === 'inicio' && !b.classList.contains('sl-acende')) return;
+        const rua = /^(cidade|hora|noite)$/;
+        const rumo = cena === 'fila' && rua.test(antes.chave) ? 'chega' : antes.chave === 'fila' && rua.test(cena) ? 'sai' : '';
+        const camada = (classe, ...estilos) => {
+            const e = document.createElement('div');
+            e.className = classe;
+            estilos.forEach(estilo => Object.assign(e.appendChild(document.createElement('i')).style, estilo));
+            return c.appendChild(e);
+        };
+        limpaFundo();
+        void c.offsetWidth;
+        // A luz se abrindo é uma máscara animada; sem ela (antes do iOS 16.4), as artes se cruzam.
+        c.className = 'trocando ' + rumo + (rumo === 'chega' && window.CSS && CSS.registerProperty ? ' sol' : '');
+        camada('arte-antes', antes.arte);
+        if (rumo === 'sai') camada('turma');
+        camada('luz-antes', ...antes.luzes);
+        _relogioDoFundo = setTimeout(limpaFundo, FUNDO_MS[rumo]);
+    });
+}
+function limpaFundo() {
+    const c = document.getElementById('cenario');
+    clearTimeout(_relogioDoFundo);
+    c.className = '';
+    c.replaceChildren();
+}
+
+// O brilho de quem venceu (e a cidade azul ou vermelha) também sai devagar.
+function apagaVitoria() {
+    const c = document.body.classList;
+    if (!c.contains('bg-winner-law') && !c.contains('bg-winner-outlaw')) return;
+    guardaFundo();
+    c.remove('bg-winner-law', 'bg-winner-outlaw');
+}
+
+// A tela que sai (ou uma parte dela) se apaga no lugar enquanto a nova chega. Ela deixa de ser a
+// tela ativa na hora (quem procura .screen.active acha só a nova); .indo guarda
+// a forma dela até sumir. `lado` é para onde vai: o contrário de onde a outra vem.
+const _saidas = new Map();
+function despedeTela(tela, lado) {
+    const cs = getComputedStyle(tela), presa = cs.position === 'fixed';
+    tela.style.display = cs.display;
+    if (!presa) {
+        Object.assign(tela.style, {
+            position: 'absolute', margin: '0',
+            left: tela.offsetLeft + 'px', top: tela.offsetTop + 'px',
+            width: tela.offsetWidth + 'px', height: tela.offsetHeight + 'px'
+        });
+    }
+    tela.style.setProperty('--vai', !tela.classList.contains('screen') ? '0px' : lado === 'volta' ? '18px' : '-18px');
+    tela.classList.add('indo');
+    _saidas.set(tela, setTimeout(() => recebeTela(tela), 200));
+}
+function recebeTela(tela) {
+    if (!_saidas.has(tela)) return;
+    clearTimeout(_saidas.get(tela));
+    _saidas.delete(tela);
+    tela.classList.remove('indo');
+    ['display', 'position', 'margin', 'left', 'top', 'width', 'height', '--vai'].forEach(p => tela.style.removeProperty(p));
 }
 
 // O nome da vez é Ultra em caixa alta, e nomes longos (GUILHERME, MAXIMILIANO)
 // quebravam no meio. Marca quantas letras tem a palavra mais longa; o CSS da
 // .scene-name encolhe a letra para essa palavra caber numa linha.
+// "Missão 3" conta como uma palavra só (numaLinha prende o número): sem isso ele
+// ia sozinho para a linha de baixo no iPad.
+const numaLinha = (texto) => texto.replace(/ /g, '\u00A0');
 function marcaLetras(el) {
-    const maior = Math.max(1, ...String(el.innerText || el.textContent || '').split(/\s+/).map(p => [...p].length));
+    const maior = Math.max(1, ...String(el.innerText || el.textContent || '').split(/[ \t\n]+/).map(p => [...p].length));
     el.style.setProperty('--letras', maior);
+}
+
+// Nas listas (equipe, votos, sala, fim de jogo) o nome cabe na pílula: a letra
+// encolhe só o necessário, e um nome de duas palavras pode ir para duas linhas,
+// se a altura da linha deixar. As reticências ficam para o que nem assim couber.
+// Mede tudo de uma vez e só depois escreve, para a página ser recalculada uma vez só.
+const NOMES_EM_LISTA = '.selectable-item:not(.has-avatar), .selectable-item .player-name, .dc-lado .sheriff-plaque,'
+    + ' .equipe-rostos .sheriff-plaque, .mr-nome, .votos-lado li > span:last-child, .reveal-name, .final-nome, .jogador-sala .nome';
+const NOMES_EM_DUAS = '.player-name, .sheriff-plaque, .votos-lado span, .reveal-name, .final-nome, .nome';
+const LETRA_MINIMA = 0.62;
+function encaixaNomes(raiz = document.querySelector('.screen.active')) {
+    if (!raiz) return;
+    encaixaTitulo(raiz.querySelector('.screen.active > :is(h1, h2):first-child'));
+    const nomes = [...raiz.querySelectorAll(NOMES_EM_LISTA)].filter(e => e.offsetParent && e.textContent);
+    nomes.forEach(e => { e.style.fontSize = e.style.letterSpacing = ''; e.classList.remove('duas-linhas'); });
+    const faixa = document.createRange(), folga = (cs, ...lados) => lados.reduce((s, l) => s + parseFloat(cs['padding' + l]), 0);
+    nomes.map(e => {
+        const cs = getComputedStyle(e), caixa = e.getBoundingClientRect().width, letra = parseFloat(cs.fontSize);
+        // k: a escala de uma animação de entrada (com meio ponto de folga, pelo arredondamento).
+        const parado = Math.abs(caixa - e.offsetWidth) < 1, k = parado ? 1 : caixa / e.offsetWidth;
+        const cabe = caixa / k - folga(cs, 'Left', 'Right') + (parado ? 0.05 : -0.5);
+        faixa.selectNodeContents(e);
+        const texto = faixa.getBoundingClientRect().width / k;
+        let emDuas = 0;
+        const no = e.firstChild, linha = e.parentElement;
+        if (texto > cabe && e.matches(NOMES_EM_DUAS) && no.nodeType === 3) {
+            const largura = (a, b) => { faixa.setStart(no, a); faixa.setEnd(no, b); return faixa.getBoundingClientRect().width / k; };
+            const fim = no.data.trimEnd().length;
+            for (let i = no.data.indexOf(' ', 1); i > 0 && i < fim; i = no.data.indexOf(' ', i + 1)) {
+                emDuas = Math.max(emDuas, cabe / Math.max(largura(0, i), largura(i + 1, fim)));
+            }
+            // As duas linhas não esticam a pílula mais do que um tiquinho.
+            const alto = e.matches('.sheriff-plaque') ? Infinity
+                : linha.clientHeight - folga(getComputedStyle(linha), 'Top', 'Bottom') - folga(cs, 'Top', 'Bottom');
+            emDuas = Math.min(0.86, emDuas * 0.97, (alto + 4) / (2.1 * letra));
+        }
+        return { e, letra, espaco: parseFloat(cs.letterSpacing) || 0, fator: cabe / (texto || 1), emDuas };
+    }).forEach(({ e, letra, espaco, fator, emDuas }) => {
+        if (fator >= 1) return;
+        const emUma = fator >= LETRA_MINIMA ? fator * 0.985 : 0;
+        const duas = emDuas > Math.max(emUma * 1.12, 0.5);
+        e.classList.toggle('duas-linhas', duas);
+        e.style.fontSize = (letra * (duas ? emDuas : emUma || LETRA_MINIMA)).toFixed(2) + 'px';
+        e.style.letterSpacing = (espaco / letra).toFixed(3) + 'em';      // herdado em px, não encolhia junto
+    });
+}
+// O título tem folga dos dois lados, por causa do botão do menu. Uma palavra
+// comprida ("Einschüchterung") passava dela e saía do centro: a letra encolhe.
+function encaixaTitulo(e) {
+    if (!e || !e.offsetParent) return;
+    if (e.dataset.letra === undefined) e.dataset.letra = e.style.fontSize;      // a do index.html
+    e.style.fontSize = e.dataset.letra;
+    const cs = getComputedStyle(e), faixa = document.createRange();
+    faixa.selectNodeContents(e);
+    const texto = faixa.getBoundingClientRect().width * e.offsetWidth / (e.getBoundingClientRect().width || 1);
+    const cabe = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (texto > cabe + 1) e.style.fontSize = (parseFloat(cs.fontSize) * cabe / texto * 0.99).toFixed(2) + 'px';
+}
+// Confere de novo quando uma lista é refeita, quando a tela gira e quando as
+// letras terminam de carregar. (Trocas só de texto, como o relógio, não contam.)
+function vigiaNomes() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(lista => {
+        if (lista.some(m => [...m.addedNodes].some(n => n.nodeType === 1))) encaixaNomes();
+    }).observe(document.getElementById('app-container'), { childList: true, subtree: true });
+    window.addEventListener('resize', () => requestAnimationFrame(() => encaixaNomes()));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => encaixaNomes());
 }
 
 // ════════════════════════════════════════════
@@ -184,6 +359,7 @@ function mesaMostrar(id) {
         const el = document.getElementById(b);
         if (el) el.classList.toggle('hidden', b !== id);
     });
+    if (id) acabouDeTrocar();
 }
 
 // Clonar remove os listeners da rodada anterior e devolve o nó vivo.
@@ -194,12 +370,12 @@ function mesaTrocaBotao(id) {
     return novo;
 }
 
-// Ato 1 → 2. `grupoId` é o que fica esperando sobre o feltro.
+// Ato 1 → 2. `grupoId` é o que fica esperando sobre o feltro. Quem chama já
+// está no meio da passagem (startInteractionLoop, em app.js): os textos trocam sem
+// ninguém ver, e o nome carimba quando as silhuetas chegam.
 function abrirMesa(nome, grupoId, aoChegarNaMesa) {
     const cam = document.getElementById('scene-cam');
     const nomeEl = document.getElementById('scene-target');
-    // Vindo da mesa, a câmera ainda está subindo: o nome carimba quando ela chega.
-    const vemDaMesa = cam.classList.contains('at-table');
     nomeEl.innerText = nome;
     marcaLetras(nomeEl);
     document.querySelectorAll('#screen-mesa .mesa-grupo')
@@ -207,7 +383,8 @@ function abrirMesa(nome, grupoId, aoChegarNaMesa) {
 
     ajustaCenario('screen-mesa', 'fila');
     cam.classList.remove('at-table');
-    carimba(nomeEl, vemDaMesa ? 650 : 150);
+    entraNaPassagem(document.getElementById('screen-mesa'));
+    carimba(nomeEl, 220);
     const bIm = mesaTrocaBotao('btn-scene-im');
     bIm.innerText = t('im_name', { name: nome });
     mesaMostrar(null);
@@ -218,23 +395,33 @@ function abrirMesa(nome, grupoId, aoChegarNaMesa) {
     bIm.onclick = () => {
         Haptics.select();
         mesaMostrar(null);
-        ajustaCenario('screen-mesa', 'noite');
-        cam.classList.add('at-table');
-        setTimeout(aoChegarNaMesa, mesaEspera(820));
+        Passagem.passa(() => {
+            ajustaCenario('screen-mesa', 'noite');
+            cam.classList.add('at-table');
+            entraNaPassagem(document.getElementById('screen-mesa'));
+            aoChegarNaMesa();
+        });
     };
 }
 
+// A tela que chega por uma passagem dá um passo à frente, em vez de deslizar
+// de lado. A classe fica até a tela sair: tirá-la antes faria a
+// animação de entrada das outras telas começar do zero.
+function entraNaPassagem(tela) {
+    if (REDUCED_MOTION || !tela) return;
+    tela.classList.remove('na-passagem');
+    void tela.offsetWidth;
+    tela.classList.add('na-passagem');
+}
+
 // Direto no ato 2, sem o "passe o celular": no modo online cada um joga no
-// próprio aparelho (só o site usa). A câmera já nasce na mesa, sem descer.
+// próprio aparelho. A cena já nasce na mesa.
 function mesaDireto(grupoId, aoChegarNaMesa) {
     const cam = document.getElementById('scene-cam');
     document.querySelectorAll('#screen-mesa .mesa-grupo')
         .forEach(g => g.classList.toggle('hidden', g.id !== grupoId));
     ajustaCenario('screen-mesa', 'noite');
-    cam.style.transition = 'none';
     cam.classList.add('at-table');
-    void cam.offsetHeight;
-    cam.style.transition = '';
     mesaMostrar(null);
     aoChegarNaMesa();
 }
@@ -312,9 +499,8 @@ function runRevealScene(roleData, targetName, onDone, opts = {}) {
     }
 
     // Montar e medir a carta pesa no celular (travava a entrada da cena).
-    // Ela só aparece quando a câmera desce até a mesa, então é montada
-    // depois que a cena entrou e a câmera parou (sobe em 0,85 s; o botão
-    // "Sou eu" só aparece aos 2 s) — ou na hora, se alguém já chegou.
+    // Ela só aparece no segundo ato, então é montada depois que o nome carimbou
+    // (o botão "Sou eu" só aparece aos 2 s), ou na hora, se alguém já chegou.
     const face = document.getElementById('role-card-display');
     let pronta = false;
     const prepara = () => {
@@ -332,12 +518,16 @@ function runRevealScene(roleData, targetName, onDone, opts = {}) {
         prepara();
         const bFlip = mesaTrocaBotao('btn-flip-card');
         bFlip.innerText = t('reveal_card');
-        setTimeout(() => mesaMostrar('btn-flip-card'), opts.direto ? mesaEspera(550) : 0);
+        // Quando a carta já foi dada.
+        setTimeout(() => mesaMostrar('btn-flip-card'), mesaEspera(550));
 
         bFlip.onclick = () => {
             AudioManager.playSFX('card');
             Haptics.select();
             mesaMostrar(null);
+            // A entrada da carta já foi: com a classe, ela era dada de novo ao
+            // encolher (sumia e voltava voando) quando alguém a escondia.
+            card.classList.remove('dada');
             card.classList.add('big');
             setTimeout(() => inner.classList.add('flipped'), mesaEspera(220));
 
@@ -345,12 +535,14 @@ function runRevealScene(roleData, targetName, onDone, opts = {}) {
                 const bDone = mesaTrocaBotao('btn-role-understood');
                 bDone.innerText = opts.rotuloFim || t('hide_card');
                 mesaMostrar('btn-role-understood');
-                // A carta desvira, volta ao lugar, e só então o próximo
-                // jogador entra (senão as duas cartas se cruzam).
+                // A carta desvira e o celular passa adiante (onDone). No online
+                // ninguém passa nada: ela desvira, volta ao lugar, e só então
+                // a tela segue.
                 bDone.onclick = () => {
                     AudioManager.playSFX('card');
                     mesaMostrar(null);
                     inner.classList.remove('flipped');
+                    if (!opts.direto) return setTimeout(onDone, mesaEspera(260));
                     setTimeout(() => card.classList.remove('big'), mesaEspera(300));
                     setTimeout(onDone, mesaEspera(920));
                 };
@@ -386,8 +578,14 @@ function renderChipTable(opts) {
     const nextBtn = opts.nextBtnId ? mesaTrocaBotao(opts.nextBtnId) : null;
     mesaMostrar(null);
 
-    warnEl.classList.remove('on');
-    confEl.classList.remove('on');
+    // O aviso e o "Escolha registrada!" de quem jogou antes somem na hora: indo
+    // embora aos poucos, apareciam para o próximo.
+    [warnEl, confEl].forEach(e => {
+        e.style.transition = 'none';
+        e.classList.remove('on');
+        void e.offsetWidth;
+        e.style.transition = '';
+    });
 
     // Sorteia posição: cumprir/sabotar à esquerda ou direita
     const cumprirPrimeiro = Math.random() < 0.5;
@@ -413,11 +611,12 @@ function renderChipTable(opts) {
     let travado  = false;
 
     // Arremesso
+    const chegada = Passagem.mexendo ? 330 : 250;
     fichas.forEach((f, i) => {
         setTimeout(() => {
             f.classList.add('thrown');
             AudioManager.playSFX('chip');
-        }, REDUCED_MOTION ? 0 : 250 + i * 220);
+        }, REDUCED_MOTION ? 0 : chegada + i * 220);
     });
 
     fichas.forEach(f => {
@@ -454,7 +653,11 @@ function renderChipTable(opts) {
     });
 
     // Botão "passar o celular" / avançar (só offline)
-    if (nextBtn) nextBtn.onclick = () => { if (travado) opts.onNext(); };
+    if (nextBtn) nextBtn.onclick = () => {
+        if (!travado) return;
+        mesaMostrar(null);
+        opts.onNext();
+    };
 }
 
 // ════════════════════════════════════════════
@@ -468,7 +671,11 @@ function renderChipTable(opts) {
 // opts: { rowId, boardId, numId, outcomeId, loreId, nextBtnId,
 //         sabotages, total, missionSuccess, onNext() }
 // ════════════════════════════════════════════
+//
+// opts.sorte (0 a 1, só no online) decide o rufar da missão limpa: o mesmo
+// número em todos os celulares, para as fichas caírem juntas na mesa inteira.
 const CHANCE_SUSPENSE_LIMPO = 0.45;
+let _vezDoResultado = 0;
 
 function playMissionResult(opts) {
     const row     = document.getElementById(opts.rowId);
@@ -484,11 +691,26 @@ function playMissionResult(opts) {
     nextBtn.style.opacity = '0';
     nextBtn.style.pointerEvents = 'none';
 
+    const veredito = opts.missionSuccess ? t_('mission_success_t') : t_('mission_fail_t');
+    // Sucesso com sabotagem só acontece na missão que precisa de 2: sem
+    // explicar, a caveira na mesa parecia um erro do jogo.
+    const explica = !opts.missionSuccess ? t_('mission_fail_lore')
+        : opts.sabotages > 0 ? t_('needed_two_fails') : t_('mission_success_lore');
+
     board.classList.remove('on', 'zero');
-    outEl.className = 'display text-center';
-    outEl.innerText = '';
     loreEl.classList.remove('on');
     document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
+    // O lugar das duas frases já fica guardado: sem isso, as fichas subiam de
+    // uma vez quando o veredito aparecia. Mede com o texto (e a letra) de
+    // verdade e esvazia de novo.
+    outEl.className = 'display text-center neon-text ' + (opts.missionSuccess ? 'blue' : 'red');
+    [[outEl, veredito], [loreEl, explica]].forEach(([el, frase]) => {
+        el.style.minHeight = '';
+        el.innerText = frase;
+        el.style.minHeight = el.offsetHeight + 'px';
+        el.innerText = '';
+    });
+    outEl.className = 'display text-center';
 
     const azuis = opts.total - opts.sabotages;
     // ordem: azuis, depois vermelhas
@@ -519,11 +741,17 @@ function playMissionResult(opts) {
     });
 
     const RM = REDUCED_MOTION;
-    let timeouts = [];
-    const later = (fn, ms) => timeouts.push(setTimeout(fn, RM ? 0 : ms));
+    // Online, o xerife pode seguir enquanto outro celular ainda está no meio das
+    // fichas; e a tela pode ser refeita. O que falta então não acontece: o som e
+    // o brilho do veredito caíam na tela seguinte.
+    const vez = ++_vezDoResultado, tela = row.closest('.screen');
+    const later = (fn, ms) => setTimeout(() => {
+        if (vez === _vezDoResultado && row.isConnected && !row.closest('.saindo') && tela.classList.contains('active')) fn();
+    }, RM ? 0 : ms);
 
-    const suspenseLimpo = opts.sabotages === 0 && Math.random() < CHANCE_SUSPENSE_LIMPO;
-    let t = 300;
+    const sorte = opts.sorte === undefined ? Math.random() : opts.sorte;
+    const suspenseLimpo = opts.sabotages === 0 && sorte < CHANCE_SUSPENSE_LIMPO;
+    let t = Passagem.mexendo ? 420 : 300;
 
     els.forEach((el, i) => {
         const red = chips[i];
@@ -554,6 +782,7 @@ function playMissionResult(opts) {
                 el.style.opacity = '1';
                 el.classList.add('slam');
                 AudioManager.playSFX('thud');
+                Haptics.thud();
                 clarao('vermelho');
                 const stage = document.getElementById('app-container');
                 stage.classList.add('result-shake');
@@ -580,22 +809,21 @@ function playMissionResult(opts) {
     later(() => {
         if (opts.missionSuccess) {
             AudioManager.playSFX('success');
-            outEl.innerText = t_('mission_success_t');
+            Haptics.success();
+            outEl.innerText = veredito;
             outEl.classList.add('neon-text', 'blue');
             carimba(outEl);
             clarao('azul');
-            // Sucesso com sabotagem só acontece na missão que precisa de 2:
-            // sem explicar, a caveira na mesa parecia um erro do jogo.
-            loreEl.innerText = opts.sabotages > 0 ? t_('needed_two_fails') : t_('mission_success_lore');
             document.body.classList.add('bg-winner-law');
         } else {
             AudioManager.playSFX('fail');
-            outEl.innerText = t_('mission_fail_t');
+            Haptics.failure();
+            outEl.innerText = veredito;
             outEl.classList.add('neon-text', 'red', 'torto');
             carimba(outEl);
-            loreEl.innerText = t_('mission_fail_lore');
             document.body.classList.add('bg-winner-outlaw');
         }
+        loreEl.innerText = explica;
         loreEl.classList.add('on');
         if (opts.aoVeredito) opts.aoVeredito();
     }, t);
@@ -605,10 +833,8 @@ function playMissionResult(opts) {
         nextBtn.style.pointerEvents = 'auto';
     }, t + 450);
 
-    nextBtn.onclick = () => {
-        document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
-        opts.onNext();
-    };
+    // O brilho azul ou vermelho sai junto com a tela (showScreen).
+    nextBtn.onclick = () => opts.onNext();
 }
 
 // atalho seguro p/ t() (evita sombra de variável local 't')

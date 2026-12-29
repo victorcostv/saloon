@@ -450,7 +450,8 @@ function salaSumiu(msg) {
     myRoleData = null;
     isScreenDevice = false;
     esqueceSessao();
-    document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw', 'is-screen', 'suspense-dim');
+    apagaVitoria();
+    document.body.classList.remove('is-screen', 'suspense-dim');
     if (window.ajustaTela) ajustaTela();
     if (eraTelao) irParaInicio();
     else showScreen('screen-online-lobby', 'volta');
@@ -580,7 +581,7 @@ function saiDaSala() {
     currentRoom = null;
     myRoleData = null;
     esqueceSessao();
-    document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
+    apagaVitoria();
     if (!code || (sala && sala.status !== 'waiting' && !fimDeJogo(sala.status))) return;
     banco().ref('rooms/' + code).transaction(s => {
         if (!s) return s;
@@ -634,9 +635,19 @@ function rota(code, sala, de) {
         fechaJanela('janela-expansoes');
         fechaPerguntaTempo();
     }
-    document.querySelectorAll('.phone-mini-timer').forEach(p => p.remove());
     const st = sala.status;
     if (st !== 'waiting') garanteMinhaCarta(sala);
+    mostraFase(code, sala, de);
+    // O relógio some junto com a tela em que estava (tirá-lo antes fazia tudo
+    // subir enquanto ela se apagava).
+    document.querySelectorAll('.phone-mini-timer').forEach(p => {
+        if (p.closest('.screen.active')) p.remove();
+        else setTimeout(() => p.remove(), 220);
+    });
+}
+
+function mostraFase(code, sala, de) {
+    const st = sala.status;
     if (st === 'waiting')                 return mostraSalaDeEspera(code, sala);
     if (st === 'revealing')               return mostraRevelacao(code, sala, de);
     if (st === 'board')                   return mostraTabuleiro(code, sala, de);
@@ -855,7 +866,7 @@ const souAnfitriao = () => {
 
 function mostraSalaDeEspera(code, sala) {
     myRoleData = null;
-    document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
+    apagaVitoria();
     document.getElementById('room-code-display').innerText = code;
     showScreen('screen-online-waiting');
 }
@@ -1074,8 +1085,8 @@ function mostraRevelacao(code, sala, de) {
     if (sala.ready && sala.ready[onlineProfile.name]) return mostraEsperaDasCartas(code);
     const fase = faseAtual;
     const abre = () => { if (faseAtual === fase && currentRoom === code) mostrarMinhaCarta(code, true); };
-    // Saindo da sala de espera, a tela escurece antes da carta.
-    if (de && de.split('|')[0] === 'waiting') fadeToBlack(abre);
+    // Saindo da sala de espera, a lista se apaga e a carta é dada.
+    if (de && de.split('|')[0] === 'waiting') Passagem.passa(abre);
     else abre();
 }
 
@@ -1265,7 +1276,9 @@ function mostraResultadoVotacao(code, sala, fase) {
 function esperaMissao(sala, texto) {
     showScreen('screen-online-mission');
     document.getElementById('online-mission-waiting-text').innerText = texto;
-    document.getElementById('online-mission-wait-num').innerText = t('mission_n', { n: (sala.currentMissionIndex || 0) + 1 });
+    const missao = document.getElementById('online-mission-wait-num');
+    missao.innerText = numaLinha(t('mission_n', { n: (sala.currentMissionIndex || 0) + 1 }));
+    marcaLetras(missao);
 }
 
 function mostraMissao(code, sala) {
@@ -1302,6 +1315,13 @@ function mostraMissao(code, sala) {
     }));
 }
 
+// Um número de 0 a 1 que sai igual em todos os celulares da sala.
+function sorteDaSala(code, sala, n) {
+    let h = 2166136261;
+    for (const c of `${code}|${sala.partida || 0}|${n}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return ((h >>> 0) % 1000) / 1000;
+}
+
 function mostraResultadoMissao(code, sala) {
     const eu = onlineProfile.name, fase = faseAtual;
     showScreen('screen-online-mission-result');
@@ -1321,6 +1341,7 @@ function mostraResultadoMissao(code, sala) {
         sabotages: sabotagens,
         total: res.total || cfg.missions[res.missionIndex || 0],
         missionSuccess: missaoCumprida(sala, res),
+        sorte: sorteDaSala(code, sala, res.missionIndex || 0),
         onNext: () => avancaSala(code, fase, aplicaResultadoMissao)
     });
 

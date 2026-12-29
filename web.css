@@ -43,7 +43,15 @@ html.larga body:not(.is-screen):is([data-cena="cidade"], [data-cena="hora"], [da
 html.larga body.bg-winner-law:not(.is-screen)[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade-larga-lei.jpg'); }
 html.larga body.bg-winner-outlaw:not(.is-screen)[data-cena="fim"] #cenario { background-image: url('images/cenarios/cidade-larga-fora.jpg'); }
 html.larga body:not(.is-screen)[data-cena="salao"] #cenario { background-image: url('images/cenarios/salao-larga.jpg'); background-position: 50% 66%; }
-html.larga body[data-cena="fila"] #cenario { background-image: url('images/cenarios/fila-larga.jpg'); background-position: 50% 36%; }
+/* A rua da fila-larga.jpg é a da cidade-larga.jpg, um pouco menor e mais acima:
+   com estas medidas as duas se encaixam em qualquer janela, e na troca só mudam a
+   luz e as pessoas. --rua é a largura da fila; a turma é recortada dela. */
+html.larga { --rua: max(100vw, 131.4vh); }
+html.larga body:not(.is-screen):is([data-cena="cidade"], [data-cena="hora"], [data-cena="noite"], [data-cena="fim"]) #cenario { background-size: calc(var(--rua) * 1.00765) auto; }
+html.larga body[data-cena="fila"] #cenario { background-image: url('images/cenarios/fila-larga.jpg'); }
+html.larga body[data-cena="fila"] #cenario, html.larga #cenario > .turma { background-size: var(--rua) auto; background-position: 50% calc(42% - 0.00507 * var(--rua)); }
+html.larga #cenario > .turma { background-image: url('images/cenarios/turma-larga.webp'); }
+html.larga #cenario { --sol-x: 0.47; --sol-y: 0.625; }
 html.larga body[data-cena="fila"] #cenario::after {
     background: linear-gradient(180deg, rgba(58, 12, 4, 0.6) 0%, rgba(84, 18, 3, 0.36) 34%, rgba(84, 18, 3, 0) 58%, rgba(42, 11, 6, 0.6) 100%);
 }
@@ -78,14 +86,15 @@ html.larga .screen > div:not([class]) > p, html.larga :is(#online-duel-owner-are
    ficam juntas no meio da janela. */
 html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-duel-action, #screen-duel-reveal, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary) > :first-child { margin-top: auto !important; }
 html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-duel-action, #screen-duel-reveal, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary)::after { content: ''; margin-top: auto; }
-html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary) > :is(.setup-actions, .acoes-fixas, .btn, .aviso-espera) { margin-top: 1.625rem !important; }
+html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary) > :is(.setup-actions, .acoes-fixas, .pe-fixo, .btn, .aviso-espera) { margin-top: 1.625rem !important; }
 html.larga :is(#screen-duel-action, #screen-duel-reveal) > div { margin: 1.625rem 0 !important; }
 /* O duelo já fica no meio: o resto encosta nele. */
 html.larga .td-cima { justify-content: flex-end; padding-bottom: 0.875rem; }
 html.larga .td-baixo { padding-top: 0.5rem; }
 html.larga .td-baixo > :is(.btn, .aviso-espera) { margin-top: 1rem; }
 html.larga .pe-duplo > * { align-self: start; margin-top: 0.5rem; }
-html.larga .tela-duelo.active { grid-template-rows: minmax(0, 0.7fr) auto minmax(0, 1fr); }
+html.larga .tela-duelo:is(.active, .indo) { grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1.43fr); }
+html.larga .td-cima .scene-name.menor { font-size: clamp(2.1rem, calc(var(--coluna) / (var(--frase, 14) * 0.68)), 2.9rem); }
 html.larga .mesa-rostos { max-width: 40rem; gap: 0.875rem; margin-top: 1rem; }
 html.larga .mesa-rostos li { width: 4.75rem; }
 html.larga .mesa-rostos .mr-cara { width: 3.5rem; height: 3.5rem; }
@@ -112,9 +121,9 @@ html.larga .modo-card { min-height: 4.25rem; font-size: 1.45rem; }
 
 /* ── Quem é você? ── a figura e o nome de um lado, as escolhas do outro. */
 html.larga #screen-online-profile { --abre: 58rem; }
-html.larga #screen-online-profile.active {
+html.larga #screen-online-profile:is(.active, .indo) {
     display: grid;
-    grid-template-columns: 5fr 6fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     align-content: center;
     align-items: center;
     gap: 1.75rem 3.25rem;
@@ -128,7 +137,7 @@ html.larga :is(#screen-online-profile, #screen-online-lobby) :is(.titulo-tela, .
 
 /* ── Lobby ── */
 html.larga #screen-online-lobby { --abre: 40rem; }
-html.larga #screen-online-lobby.active { justify-content: center; gap: 1.625rem; }
+html.larga #screen-online-lobby:is(.active, .indo) { justify-content: center; gap: 1.625rem; }
 html.larga #screen-online-lobby .titulo-tela { font-size: 2.1rem; }
 html.larga .lobby-card { align-self: center; width: 30rem; }
 html.larga #screen-online-lobby .setup-actions { align-self: center; width: 30rem; }
@@ -156,7 +165,7 @@ html.larga .tut-scroll {
 }
 
 /* ── A sala ── os jogadores em duas colunas. */
-html.larga #waiting-players-list { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+html.larga #waiting-players-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
 html.larga #waiting-players-list .jogador-sala { font-size: 1.7rem; }
 html.larga .linha-sala { flex-wrap: nowrap; }
 html.larga .linha-sala > * { flex: 1 1 8.25rem; }
@@ -168,6 +177,11 @@ html.larga #screen-setup-players .action-row .btn-ghost { font-size: 1.1rem; }
 html.larga .scene-name { font-size: min(5.6rem, calc((var(--coluna) - 3.5rem) / (var(--letras) * 0.92 + 0.2))); }
 html.larga .scene-name.menor { font-size: 2.9rem; }
 html.larga :is(.act-pass, .pass-stage) .scene-eyebrow { font-size: 1.5rem; letter-spacing: 0.08em; text-transform: none; }
+html.larga body[data-cena="fila"] :is(.act-pass, .pass-stage) .scene-eyebrow {
+    color: var(--creme);
+    font-weight: 600;
+    text-shadow: 0 0.0625rem 0.5rem rgba(42, 11, 6, 0.7);
+}
 html.larga :is(.act-pass, .pass-stage) .scene-note {
     font-size: 1.1rem;
     max-width: 34rem;
@@ -184,9 +198,9 @@ html.larga .chip-row { gap: 2.5rem; }
 html.larga .screen:not(.telao) .result-chip { width: 5.5rem; height: 5.5rem; }
 
 /* ── Tabuleiro ── a trilha e o xerife de um lado, a equipe do outro. */
-html.larga #screen-board.active, html.larga #screen-online-board.active {
+html.larga :is(#screen-board, #screen-online-board):is(.active, .indo) {
     display: grid;
-    grid-template-columns: 5fr 7fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-rows: auto auto;
     align-content: center;
     align-items: center;
@@ -214,7 +228,7 @@ html.larga #online-duel-action-area > :not(.btn) { flex-basis: 100%; text-align:
 html.larga #screen-game-over #game-over-title, html.larga #screen-online-game-over > h1 { font-size: 2.4rem !important; }
 html.larga .roles-reveal-final {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto;
     grid-auto-flow: column;
     align-content: start;
@@ -228,4 +242,4 @@ html.larga .roles-reveal-final .final-li { font-size: 1.6rem; padding: 0.1875rem
 html.larga .final-li .final-icone { width: 1.875rem; height: 1.875rem; }
 
 /* ── No Party, quem joga pelo computador ── */
-html.larga #phone-roles-grid { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+html.larga #phone-roles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
