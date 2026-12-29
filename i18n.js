@@ -283,6 +283,26 @@ const I18N = {
         aula: {
             nomes: ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'],
             escolhe: ['Caio ', 'e Duda!'], sabotada: 'Sabotada!', cumprir: 'Cumprir', sabotar: 'Sabotar', dupla: 'Dupla',
+            // As expansões, na ordem das cenas de cada filme (FILMES, em aula.js).
+            expansoes: {
+                desafio: 'Duelo, Beto!', traicao: 'Traição!', acertou: 'Acertou!', doisNomes: 'Delegado?',
+                DELEGADO: [
+                    ['O Delegado', 'Alguém da <b class="lei">Lei</b> é o <b>Delegado</b>.', 'Ele já começa sabendo o nome de <b>um</b> <b class="fora">Fora&nbsp;da&nbsp;Lei</b>.'],
+                    ['O Chefe da Gangue', 'Um dos <b class="fora">Fora&nbsp;da&nbsp;Lei</b> é o <b>Chefe da Gangue</b>.', 'O Delegado <b>não</b> recebe o nome do Chefe.'],
+                    ['A última bala', 'A <b class="lei">Lei</b> completou <b>3 fichas</b>? Ainda não acabou.', 'O Chefe tem <b>uma bala</b> para acertar quem é o Delegado.', 'Se acertar, os <b class="fora">Fora&nbsp;da&nbsp;Lei</b> roubam a vitória.', 'Por isso, Delegado: ajude a Lei <b>sem dar na cara</b>.']
+                ],
+                FARSANTE: [
+                    ['Mais dois papéis', 'Com o <b>Distintivo</b> ligado, entram o <b>Escrivão</b> e o <b>Falsificador</b>.'],
+                    ['O Escrivão', 'O <b>Escrivão</b> é da <b class="lei">Lei</b> e recebe <b>dois nomes</b>.', 'Um é o <b>Delegado</b>, o outro é o <b>Falsificador</b>. Qual é qual?'],
+                    ['O Falsificador', 'O <b>Falsificador</b> é <b class="fora">Fora&nbsp;da&nbsp;Lei</b> e se passa pelo Delegado.', 'O Delegado não sabe dele. Com 5 ou 6 na mesa, sabe do <b>Chefe</b>.', 'E, no <b>duelo</b>, ele aparece como se fosse da <b class="lei">Lei</b>.']
+                ],
+                REVOLVER: [
+                    ['O revólver', 'No começo, o <b>revólver</b> é sorteado para um jogador.', 'Depois das missões <b>2</b> e <b>3</b>, o dono dele pode <b>desafiar</b> alguém.'],
+                    ['O combinado', 'Em <b>segredo</b>, cada um decide: <b>abaixar a arma</b> ou <b>atirar</b>.', 'O combinado é <b>os dois abaixarem</b> a arma.', 'Fizeram igual? Quem desafiou descobre o <b>time</b> do outro.'],
+                    ['A traição', 'Quem atira é <b>traidor</b>, e ninguém descobre nada.', 'Acha que o outro vai atirar? <b>Atire também</b>, e o time aparece.'],
+                    ['E depois?', 'O revólver passa para quem foi <b>desafiado</b>.', 'Ele só não pode devolver o duelo em seguida.']
+                ]
+            },
             cenas: [
                 ['As cartas', 'Cada jogador recebe uma carta <b>secreta</b>: 3&nbsp;da&nbsp;<b class="lei">Lei</b> e 2&nbsp;<b class="fora">Fora&nbsp;da&nbsp;Lei</b>.', 'Quem é da <b class="lei">Lei</b> não sabe quem é quem.', 'Já os <b class="fora">Fora da Lei</b> se conhecem: a carta traz o nome da dupla.'],
                 ['O Xerife', 'A cada rodada, um jogador é o <b>Xerife</b>.', 'Ele escolhe quem vai na missão. O número da ficha diz <b>quantos</b>.', 'A <b>maioria</b> precisa aprovar para a missão acontecer.'],
@@ -337,16 +357,17 @@ const I18N = {
                 <div class="card">
                     <h2>Delegado e Chefe</h2>
                     <p>Dois personagens especiais entram no baralho — um para cada time.</p>
-                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Delegado</span><span class="meta">Da Lei. Começa sabendo quem é Fora da Lei.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Chefe da Gangue</span><span class="meta">O único bandido que o Delegado NÃO conhece.</span></div></div>
+                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Delegado</span><span class="meta">Da Lei. Começa sabendo o nome de um Fora&nbsp;da&nbsp;Lei.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Chefe da Gangue</span><span class="meta">Fora da Lei. O Delegado não recebe o nome dele.</span></div></div>
                     <p>O Delegado precisa usar o que sabe com <strong>cautela</strong>: se agir na cara, vira alvo.</p>
                     <div class="alerta"><span class="bang">!</span><span>Se a Lei vencer as 3 missões, o Chefe tem <strong>uma última bala</strong>: tentar adivinhar quem é o Delegado. Se acertar, os Fora da Lei <strong>roubam a vitória</strong>.</span></div>
                 </div>`,
             REVOLVER: `
                 <div class="card">
-                    <h2><img class="tut-h2-img" src="images/extras/duelo.jpg" alt=""> Revólver e duelo</h2>
+                    <h2><img class="tut-h2-img" src="images/extras/duelo.svg" alt=""> Revólver e duelo</h2>
                     <p>Um jogador começa com o <strong>revólver</strong>. Após as missões 2 e 3, ele pode desafiar alguém para um <strong>duelo de olhares</strong> (ou pular).</p>
-                    <p>No duelo, os dois escolhem em segredo: <strong>atirar</strong> ou <strong>abaixar a arma</strong>.</p>
-                    <div class="nota">Se os dois escolherem o <strong>mesmo</strong>, o dono do revólver descobre o <strong>time</strong> do oponente — em sigilo. Se escolherem diferente, só a tensão fica no ar.</div>
+                    <p>No duelo, cada um decide em segredo: <strong>abaixar a arma</strong> ou <strong>atirar</strong>. O combinado é <strong>os dois abaixarem</strong>.</p>
+                    <div class="nota">Se os dois fizerem <strong>igual</strong>, o dono do revólver descobre, em segredo, o <strong>time</strong> do oponente. Se fizerem diferente, ninguém descobre nada.</div>
+                    <div class="alerta"><span class="bang">!</span><span>Quem quebra o combinado e atira é <strong>traidor</strong>. Mas, se você acha que o outro vai atirar, <strong>atire também</strong>: fica igual, e o time aparece.</span></div>
                     <p style="margin-top:10px">Depois do duelo, o revólver passa para o desafiado (sem devolução imediata).</p>
                 </div>`
         }
@@ -618,6 +639,25 @@ const I18N = {
         aula: {
             nomes: ['Ann', 'Bill', 'Cole', 'Dolly', 'Eve'],
             escolhe: ['Cole ', 'and Dolly!'], sabotada: 'Sabotaged!', cumprir: 'Complete', sabotar: 'Sabotage', dupla: 'Partner',
+            expansoes: {
+                desafio: 'Duel, Bill!', traicao: 'Betrayed!', acertou: 'Got you!', doisNomes: 'Marshal?',
+                DELEGADO: [
+                    ['The Marshal', 'Someone from the <b class="lei">Law</b> is the <b>Marshal</b>.', 'They start out knowing the name of <b>one</b> <b class="fora">Outlaw</b>.'],
+                    ['The Gang Boss', 'One of the <b class="fora">Outlaws</b> is the <b>Gang Boss</b>.', 'The Marshal is <b>not</b> given that name.'],
+                    ['The last bullet', 'The <b class="lei">Law</b> has <b>3 chips</b>? It\'s not over yet.', 'The Boss has <b>one bullet</b> to guess who the Marshal is.', 'Guess right, and the <b class="fora">Outlaws</b> steal the win.', 'So, Marshal: help the Law <b>without giving yourself away</b>.']
+                ],
+                FARSANTE: [
+                    ['Two more roles', 'With the <b>Badge</b> on, the <b>Clerk</b> and the <b>Forger</b> join in.'],
+                    ['The Clerk', 'The <b>Clerk</b> is with the <b class="lei">Law</b> and gets <b>two names</b>.', 'One is the <b>Marshal</b>, the other the <b>Forger</b>. Which is which?'],
+                    ['The Forger', 'The <b>Forger</b> is an <b class="fora">Outlaw</b> posing as the Marshal.', 'The Marshal isn\'t told. With 5 or 6 players, they get the <b>Boss</b>\'s name.', 'And in a <b>duel</b>, they look like the <b class="lei">Law</b>.']
+                ],
+                REVOLVER: [
+                    ['The revolver', 'At the start, the <b>revolver</b> goes to a random player.', 'After missions <b>2</b> and <b>3</b>, whoever holds it can <b>challenge</b> someone.'],
+                    ['The deal', 'In <b>secret</b>, each one decides: <b>lower the gun</b> or <b>shoot</b>.', 'The deal is that <b>both lower</b> their guns.', 'Same choice? The challenger learns the other\'s <b>team</b>.'],
+                    ['The betrayal', 'Whoever shoots is a <b>traitor</b>, and nobody learns a thing.', 'Think they\'ll shoot? <b>Shoot too</b>, and the team is revealed.'],
+                    ['And then?', 'The revolver goes to whoever was <b>challenged</b>.', 'They just can\'t challenge you right back.']
+                ]
+            },
             cenas: [
                 ['The cards', 'Every player gets a <b>secret</b> card: 3&nbsp;from&nbsp;the&nbsp;<b class="lei">Law</b> and 2&nbsp;<b class="fora">Outlaws</b>.', 'The <b class="lei">Law</b> doesn\'t know who\'s who.', 'But the <b class="fora">Outlaws</b> know each other: the card names the partner.'],
                 ['The Sheriff', 'Each round, one player is the <b>Sheriff</b>.', 'They pick who goes on the mission. The chip says <b>how many</b>.', 'A <b>majority</b> must approve for the mission to happen.'],
@@ -672,16 +712,17 @@ const I18N = {
                 <div class="card">
                     <h2>Marshal and Boss</h2>
                     <p>Two special characters join the deck — one for each team.</p>
-                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Marshal</span><span class="meta">On the Law's side. Starts out knowing who the Outlaws are.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Gang Boss</span><span class="meta">The only outlaw the Marshal does NOT know.</span></div></div>
+                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Marshal</span><span class="meta">On the Law's side. Starts out knowing the name of one Outlaw.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Gang Boss</span><span class="meta">Outlaw. The Marshal isn't given this name.</span></div></div>
                     <p>The Marshal must use that knowledge with <strong>care</strong>: act too openly and they become a target.</p>
                     <div class="alerta"><span class="bang">!</span><span>If the Law wins 3 missions, the Boss gets <strong>one last bullet</strong>: guess who the Marshal is. A hit means the Outlaws <strong>steal the victory</strong>.</span></div>
                 </div>`,
             REVOLVER: `
                 <div class="card">
-                    <h2><img class="tut-h2-img" src="images/extras/duelo.jpg" alt=""> Revolver and duel</h2>
+                    <h2><img class="tut-h2-img" src="images/extras/duelo.svg" alt=""> Revolver and duel</h2>
                     <p>One player starts with the <strong>revolver</strong>. After missions 2 and 3, they may challenge someone to a <strong>staredown duel</strong> (or skip).</p>
-                    <p>In the duel, both secretly choose: <strong>shoot</strong> or <strong>lower your gun</strong>.</p>
-                    <div class="nota">If both pick the <strong>same</strong>, the revolver owner learns the opponent's <strong>team</strong> — in secret. If they differ, only the tension lingers.</div>
+                    <p>In the duel, each one decides in secret: <strong>lower the gun</strong> or <strong>shoot</strong>. The deal is that <strong>both lower</strong> their guns.</p>
+                    <div class="nota">If both do the <strong>same</strong>, the revolver's owner secretly learns the opponent's <strong>team</strong>. If they differ, nobody learns a thing.</div>
+                    <div class="alerta"><span class="bang">!</span><span>Whoever breaks the deal and shoots is a <strong>traitor</strong>. But if you think the other one will shoot, <strong>shoot too</strong>: same choice, and the team is revealed.</span></div>
                     <p style="margin-top:10px">After the duel, the revolver passes to the challenged player, who can't challenge you right back.</p>
                 </div>`
         }
@@ -953,6 +994,25 @@ const I18N = {
         aula: {
             nomes: ['Ana', 'Bruno', 'Carlos', 'Diana', 'Eva'],
             escolhe: ['¡Carlos ', 'y Diana!'], sabotada: '¡Saboteada!', cumprir: 'Cumplir', sabotar: 'Sabotear', dupla: 'Cómplice',
+            expansoes: {
+                desafio: '¡Duelo, Bruno!', traicao: '¡Traición!', acertou: '¡Acertó!', doisNomes: '¿Alguacil?',
+                DELEGADO: [
+                    ['El Alguacil', 'Alguien de la <b class="lei">Ley</b> es el <b>Alguacil</b>.', 'Empieza sabiendo el nombre de <b>un</b> <b class="fora">Forajido</b>.'],
+                    ['El Jefe de la Banda', 'Uno de los <b class="fora">Forajidos</b> es el <b>Jefe de la Banda</b>.', 'Ese nombre el Alguacil <b>no</b> lo recibe.'],
+                    ['La última bala', '¿La <b class="lei">Ley</b> completó <b>3 fichas</b>? Aún no ha terminado.', 'El Jefe tiene <b>una bala</b> para acertar quién es el Alguacil.', 'Si acierta, los <b class="fora">Forajidos</b> roban la victoria.', 'Por eso, Alguacil: ayuda a la Ley <b>sin delatarte</b>.']
+                ],
+                FARSANTE: [
+                    ['Dos papeles más', 'Con la <b>Placa</b> activada, entran el <b>Escribano</b> y el <b>Falsificador</b>.'],
+                    ['El Escribano', 'El <b>Escribano</b> es de la <b class="lei">Ley</b> y recibe <b>dos nombres</b>.', 'Uno es el <b>Alguacil</b>, el otro el <b>Falsificador</b>. ¿Cuál es cuál?'],
+                    ['El Falsificador', 'El <b>Falsificador</b> es un <b class="fora">Forajido</b> que finge ser el Alguacil.', 'El Alguacil no sabe de él. Con 5 o 6 en la mesa, sabe del <b>Jefe</b>.', 'Y en el <b>duelo</b>, parece de la <b class="lei">Ley</b>.']
+                ],
+                REVOLVER: [
+                    ['El revólver', 'Al empezar, el <b>revólver</b> le toca a un jugador al azar.', 'Tras las misiones <b>2</b> y <b>3</b>, quien lo tiene puede <b>desafiar</b> a alguien.'],
+                    ['El trato', 'En <b>secreto</b>, cada uno decide: <b>bajar el arma</b> o <b>disparar</b>.', 'El trato es que <b>los dos bajen</b> el arma.', '¿Hicieron lo mismo? Quien desafió descubre el <b>equipo</b> del otro.'],
+                    ['La traición', 'Quien dispara es un <b>traidor</b>, y nadie descubre nada.', '¿Crees que va a disparar? <b>Dispara también</b>, y se ve el equipo.'],
+                    ['¿Y después?', 'El revólver pasa a quien fue <b>desafiado</b>.', 'Solo que no puede devolver el duelo enseguida.']
+                ]
+            },
             cenas: [
                 ['Las cartas', 'Cada jugador recibe una carta <b>secreta</b>: 3&nbsp;de&nbsp;la&nbsp;<b class="lei">Ley</b> y 2&nbsp;<b class="fora">Forajidos</b>.', 'Los de la <b class="lei">Ley</b> no saben quién es quién.', 'Los <b class="fora">Forajidos</b> sí se conocen: la carta nombra al cómplice.'],
                 ['El Sheriff', 'En cada ronda, un jugador es el <b>Sheriff</b>.', 'Él elige quién va a la misión. El número de la ficha dice <b>cuántos</b>.', 'La <b>mayoría</b> tiene que aprobar para que haya misión.'],
@@ -1007,16 +1067,17 @@ const I18N = {
                 <div class="card">
                     <h2>Alguacil y Jefe</h2>
                     <p>Entran en la baraja dos personajes especiales, uno para cada equipo.</p>
-                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Alguacil</span><span class="meta">De la Ley. Empieza sabiendo quiénes son los Forajidos.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Jefe de la Banda</span><span class="meta">El único bandido que el Alguacil NO conoce.</span></div></div>
+                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Alguacil</span><span class="meta">De la Ley. Empieza sabiendo el nombre de un Forajido.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Jefe de la Banda</span><span class="meta">Forajido. El Alguacil no recibe su nombre.</span></div></div>
                     <p>El Alguacil tiene que usar lo que sabe con <strong>cautela</strong>: si se delata, se vuelve un blanco.</p>
                     <div class="alerta"><span class="bang">!</span><span>Si la Ley gana las 3 misiones, el Jefe tiene <strong>una última bala</strong>: adivinar quién es el Alguacil. Si acierta, los Forajidos <strong>roban la victoria</strong>.</span></div>
                 </div>`,
             REVOLVER: `
                 <div class="card">
-                    <h2><img class="tut-h2-img" src="images/extras/duelo.jpg" alt=""> Revólver y duelo</h2>
+                    <h2><img class="tut-h2-img" src="images/extras/duelo.svg" alt=""> Revólver y duelo</h2>
                     <p>Un jugador empieza con el <strong>revólver</strong>. Después de las misiones 2 y 3, puede desafiar a alguien a un <strong>duelo de miradas</strong> (o saltarlo).</p>
-                    <p>En el duelo, los dos eligen en secreto: <strong>disparar</strong> o <strong>bajar el arma</strong>.</p>
-                    <div class="nota">Si los dos eligen <strong>lo mismo</strong>, el dueño del revólver descubre el <strong>equipo</strong> del rival, en secreto. Si eligen distinto, solo queda la tensión en el aire.</div>
+                    <p>En el duelo, cada uno decide en secreto: <strong>bajar el arma</strong> o <strong>disparar</strong>. El trato es que <strong>los dos la bajen</strong>.</p>
+                    <div class="nota">Si los dos hacen <strong>lo mismo</strong>, el dueño del revólver descubre, en secreto, el <strong>equipo</strong> del rival. Si no, nadie descubre nada.</div>
+                    <div class="alerta"><span class="bang">!</span><span>Quien rompe el trato y dispara es un <strong>traidor</strong>. Pero si crees que el otro va a disparar, <strong>dispara también</strong>: queda igual, y se ve el equipo.</span></div>
                     <p style="margin-top:10px">Después del duelo, el revólver pasa al desafiado (sin devolución inmediata).</p>
                 </div>`
         }
@@ -1289,6 +1350,25 @@ const I18N = {
         aula: {
             nomes: ['Anne', 'Bruno', 'Cyril', 'Diane', 'Eva'],
             escolhe: ['Cyril ', 'et Diane !'], sabotada: 'Sabotée !', cumprir: 'Accomplir', sabotar: 'Saboter', dupla: 'Complice',
+            expansoes: {
+                desafio: 'En duel, Bruno !', traicao: 'Trahison !', acertou: 'Touché !', doisNomes: 'Marshal ?',
+                DELEGADO: [
+                    ['Le Marshal', 'Quelqu\'un de la <b class="lei">Loi</b> est le <b>Marshal</b>.', 'Dès le départ, il connaît le nom d\'<b>un</b> <b class="fora">hors-la-loi</b>.'],
+                    ['Le Chef de gang', 'L\'un des <b class="fora">hors-la-loi</b> est le <b>Chef de gang</b>.', 'Ce nom-là, le Marshal <b>ne le reçoit pas</b>.'],
+                    ['La dernière balle', 'La <b class="lei">Loi</b> a <b>3 jetons</b>&nbsp;? Ce n\'est pas fini.', 'Le Chef a <b>une balle</b> pour deviner qui est le Marshal.', 'S\'il vise juste, les <b class="fora">hors-la-loi</b> volent la victoire.', 'Alors, Marshal, aidez la Loi <b>sans vous trahir</b>.']
+                ],
+                FARSANTE: [
+                    ['Deux rôles de plus', 'Avec l\'<b>Insigne</b>, le <b>Greffier</b> et le <b>Faussaire</b> entrent en jeu.'],
+                    ['Le Greffier', 'Le <b>Greffier</b> est de la <b class="lei">Loi</b> et reçoit <b>deux noms</b>.', 'L\'un est le <b>Marshal</b>, l\'autre le <b>Faussaire</b>. Qui est qui&nbsp;?'],
+                    ['Le Faussaire', 'Le <b>Faussaire</b> est un <b class="fora">hors-la-loi</b> qui joue les Marshals.', 'Le Marshal l\'ignore. À 5 ou 6 joueurs, il connaît le <b>Chef</b>.', 'Et en <b>duel</b>, il semble être de la <b class="lei">Loi</b>.']
+                ],
+                REVOLVER: [
+                    ['Le revolver', 'Au début, le <b>revolver</b> est confié à un joueur au hasard.', 'Après les missions <b>2</b> et <b>3</b>, son porteur peut <b>défier</b> quelqu\'un.'],
+                    ['Le pacte', 'En <b>secret</b>, chacun décide&nbsp;: <b>baisser son arme</b> ou <b>tirer</b>.', 'Le pacte&nbsp;: <b>les deux baissent</b> leur arme.', 'Même choix&nbsp;? Celui qui a défié découvre l\'<b>équipe</b> de l\'autre.'],
+                    ['La trahison', 'Qui tire est un <b>traître</b>, et personne n\'apprend rien.', 'Il va tirer, selon vous&nbsp;? <b>Tirez aussi</b>, et l\'équipe apparaît.'],
+                    ['Et après ?', 'Le revolver passe au joueur <b>défié</b>.', 'Mais il ne peut pas rendre le duel tout de suite.']
+                ]
+            },
             cenas: [
                 ['Les cartes', 'Chacun reçoit une carte <b>secrète</b>&nbsp;: 3&nbsp;de&nbsp;la&nbsp;<b class="lei">Loi</b> et 2&nbsp;<b class="fora">hors-la-loi</b>.', 'Ceux de la <b class="lei">Loi</b> ne savent pas qui est qui.', 'Les <b class="fora">hors-la-loi</b> se connaissent&nbsp;: la carte nomme le complice.'],
                 ['Le Shérif', 'À chaque manche, un joueur est le <b>Shérif</b>.', 'Il choisit qui part en mission. Le nombre sur le jeton dit <b>combien</b>.', 'La <b>majorité</b> doit approuver pour que la mission ait lieu.'],
@@ -1343,16 +1423,17 @@ const I18N = {
                 <div class="card">
                     <h2>Marshal et Chef</h2>
                     <p>Deux personnages spéciaux entrent dans le paquet, un pour chaque équipe.</p>
-                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Marshal</span><span class="meta">Côté Loi. Commence en sachant qui sont les hors-la-loi.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Chef de gang</span><span class="meta">Le seul bandit que le Marshal ne connaît PAS.</span></div></div>
+                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Marshal</span><span class="meta">Côté Loi. Connaît dès le départ le nom d'un <span style="white-space:nowrap">hors-la-loi</span>.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Chef de gang</span><span class="meta">Hors-la-loi. Le Marshal ne reçoit pas son nom.</span></div></div>
                     <p>Le Marshal doit utiliser ce qu'il sait avec <strong>prudence</strong>&nbsp;: s'il se dévoile trop, il devient une cible.</p>
                     <div class="alerta"><span class="bang">!</span><span>Si la Loi remporte 3 missions, le Chef a <strong>une dernière balle</strong>&nbsp;: deviner qui est le Marshal. S'il vise juste, les hors-la-loi <strong>volent la victoire</strong>.</span></div>
                 </div>`,
             REVOLVER: `
                 <div class="card">
-                    <h2><img class="tut-h2-img" src="images/extras/duelo.jpg" alt=""> Revolver et duel</h2>
+                    <h2><img class="tut-h2-img" src="images/extras/duelo.svg" alt=""> Revolver et duel</h2>
                     <p>Un joueur commence avec le <strong>revolver</strong>. Après les missions 2 et 3, il peut défier quelqu'un en <strong>duel de regards</strong> (ou passer).</p>
-                    <p>Pendant le duel, les deux choisissent en secret&nbsp;: <strong>tirer</strong> ou <strong>baisser l'arme</strong>.</p>
-                    <div class="nota">Si les deux font le <strong>même</strong> choix, le propriétaire du revolver découvre l'<strong>équipe</strong> de l'adversaire, en secret. S'ils choisissent différemment, seule la tension reste dans l'air.</div>
+                    <p>Pendant le duel, chacun décide en secret&nbsp;: <strong>baisser son arme</strong> ou <strong>tirer</strong>. Le pacte&nbsp;: <strong>les deux baissent</strong> leur arme.</p>
+                    <div class="nota">Si les deux font le <strong>même</strong> choix, le propriétaire du revolver découvre, en secret, l'<strong>équipe</strong> de l'adversaire. Sinon, personne n'apprend rien.</div>
+                    <div class="alerta"><span class="bang">!</span><span>Qui rompt le pacte et tire est un <strong>traître</strong>. Mais si vous pensez que l'autre va tirer, <strong>tirez aussi</strong>&nbsp;: même choix, et l'équipe apparaît.</span></div>
                     <p style="margin-top:10px">Après le duel, le revolver passe au joueur défié (sans retour immédiat).</p>
                 </div>`
         }
@@ -1624,6 +1705,25 @@ const I18N = {
         aula: {
             nomes: ['Anna', 'Ben', 'Carl', 'Doris', 'Eva'],
             escolhe: ['Carl ', 'und Doris!'], sabotada: 'Sabotiert!', cumprir: 'Erfüllen', sabotar: 'Sabotieren', dupla: 'Partner',
+            expansoes: {
+                desafio: 'Duell, Ben!', traicao: 'Verrat!', acertou: 'Treffer!', doisNomes: 'Marshal?',
+                DELEGADO: [
+                    ['Der Marshal', 'Jemand vom <b class="lei">Gesetz</b> ist der <b>Marshal</b>.', 'Er kennt von Anfang an den Namen <b>eines</b> <b class="fora">Gesetzlosen</b>.'],
+                    ['Der Bandenboss', 'Einer der <b class="fora">Gesetzlosen</b> ist der <b>Bandenboss</b>.', 'Diesen Namen erfährt der Marshal <b>nicht</b>.'],
+                    ['Die letzte Kugel', 'Das <b class="lei">Gesetz</b> hat <b>3 Chips</b>? Noch ist es nicht vorbei.', 'Der Boss hat <b>eine Kugel</b>, um den Marshal zu erraten.', 'Trifft er, stehlen die <b class="fora">Gesetzlosen</b> den Sieg.', 'Also, Marshal: Hilf dem Gesetz, <b>ohne dich zu verraten</b>.']
+                ],
+                FARSANTE: [
+                    ['Zwei neue Rollen', 'Mit dem <b>Abzeichen</b> kommen <b>Schreiber</b> und <b>Fälscher</b> dazu.'],
+                    ['Der Schreiber', 'Der <b>Schreiber</b> gehört zum <b class="lei">Gesetz</b> und bekommt <b>zwei Namen</b>.', 'Einer ist der <b>Marshal</b>, einer der <b>Fälscher</b>. Wer ist wer?'],
+                    ['Der Fälscher', 'Der <b>Fälscher</b> ist ein <b class="fora">Gesetzloser</b> und spielt den Marshal.', 'Der Marshal ahnt nichts. Zu fünft oder sechst kennt er den <b>Boss</b>.', 'Und im <b>Duell</b> wirkt er wie einer vom <b class="lei">Gesetz</b>.']
+                ],
+                REVOLVER: [
+                    ['Der Revolver', 'Am Anfang bekommt ein zufälliger Spieler den <b>Revolver</b>.', 'Nach Mission <b>2</b> und <b>3</b> darf er jemanden <b>herausfordern</b>.'],
+                    ['Die Abmachung', '<b>Geheim</b> entscheidet jeder: <b>Waffe senken</b> oder <b>schießen</b>.', 'Abgemacht ist: <b>Beide senken</b> die Waffe.', 'Gleiche Wahl? Wer gefordert hat, erfährt das <b>Team</b> des anderen.'],
+                    ['Der Verrat', 'Wer schießt, ist ein <b>Verräter</b>, und keiner erfährt etwas.', 'Glaubst du, er schießt? <b>Schieß auch</b>, und das Team wird gezeigt.'],
+                    ['Und danach?', 'Der Revolver geht an den <b>Herausgeforderten</b>.', 'Nur sofort zurückfordern darf er nicht.']
+                ]
+            },
             cenas: [
                 ['Die Karten', 'Jeder bekommt eine <b>geheime</b> Karte: 3&nbsp;<b class="lei">Gesetz</b>, 2&nbsp;<b class="fora">Gesetzlose</b>.', 'Das <b class="lei">Gesetz</b> weiß nicht, wer wer ist.', 'Die <b class="fora">Gesetzlosen</b> kennen sich: Die Karte nennt den Partner.'],
                 ['Der Sheriff', 'In jeder Runde ist ein Spieler der <b>Sheriff</b>.', 'Er wählt, wer auf Mission geht. Der Chip zeigt, <b>wie viele</b>.', 'Die <b>Mehrheit</b> muss zustimmen, damit die Mission stattfindet.'],
@@ -1678,16 +1778,17 @@ const I18N = {
                 <div class="card">
                     <h2>Marshal und Boss</h2>
                     <p>Zwei Spezialfiguren kommen ins Deck, eine für jedes Team.</p>
-                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Marshal</span><span class="meta">Gesetz. Weiß von Anfang an, wer die Gesetzlosen sind.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Bandenboss</span><span class="meta">Der einzige Bandit, den der Marshal NICHT kennt.</span></div></div>
+                    <div class="teams"><div class="mini-card" data-papel="DELEGADO"><span class="nome">Marshal</span><span class="meta">Gesetz. Kennt von Anfang an den Namen eines Gesetzlosen.</span></div><div class="mini-card" data-papel="BOSS"><span class="nome">Bandenboss</span><span class="meta">Gesetzloser. Seinen Namen erfährt der Marshal nicht.</span></div></div>
                     <p>Der Marshal muss sein Wissen <strong>vorsichtig</strong> einsetzen: Wer zu offen handelt, wird zur Zielscheibe.</p>
                     <div class="alerta"><span class="bang">!</span><span>Gewinnt das Gesetz 3 Missionen, hat der Boss <strong>eine letzte Kugel</strong>: Er muss erraten, wer der Marshal ist. Trifft er, <strong>stehlen die Gesetzlosen den Sieg</strong>.</span></div>
                 </div>`,
             REVOLVER: `
                 <div class="card">
-                    <h2><img class="tut-h2-img" src="images/extras/duelo.jpg" alt=""> Revolver und Duell</h2>
+                    <h2><img class="tut-h2-img" src="images/extras/duelo.svg" alt=""> Revolver und Duell</h2>
                     <p>Ein Spieler beginnt mit dem <strong>Revolver</strong>. Nach den Missionen 2 und 3 kann er jemanden zu einem <strong>Blickduell</strong> herausfordern (oder aussetzen).</p>
-                    <p>Im Duell wählen beide geheim: <strong>schießen</strong> oder <strong>Waffe senken</strong>.</p>
-                    <div class="nota">Wählen beide <strong>dasselbe</strong>, erfährt der Besitzer des Revolvers geheim das <strong>Team</strong> des Gegners. Wählen sie unterschiedlich, bleibt nur die Spannung in der Luft.</div>
+                    <p>Im Duell entscheidet jeder geheim: <strong>Waffe senken</strong> oder <strong>schießen</strong>. Abgemacht ist: <strong>Beide senken</strong> die Waffe.</p>
+                    <div class="nota">Wählen beide <strong>dasselbe</strong>, erfährt der Besitzer des Revolvers heimlich das <strong>Team</strong> des Gegners. Sonst erfährt niemand etwas.</div>
+                    <div class="alerta"><span class="bang">!</span><span>Wer die Abmachung bricht und schießt, ist ein <strong>Verräter</strong>. Glaubst du aber, dass der andere schießt, dann <strong>schieß auch</strong>: gleiche Wahl, und das Team wird gezeigt.</span></div>
                     <p style="margin-top:10px">Nach dem Duell geht der Revolver an den Herausgeforderten (ohne sofortige Rückgabe).</p>
                 </div>`
         }

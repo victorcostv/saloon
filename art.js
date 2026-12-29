@@ -211,34 +211,63 @@ function missionFrontSVG(status) { return chipFull(status === 'fail' ? 'red' : '
 function rejectChipSVG(filled) { return _chipArt(filled ? 'fora' : 'vazia'); }
 
 // ════════════════════════════════════════════
-// REVÓLVER — na carta ("tem o revólver") e na mira do Chefe
+// REVÓLVER — na carta, no duelo e na mira do Chefe
 // ════════════════════════════════════════════
-// Os ícones dos extras são ilustrações (images/extras/). O revólver continua
-// SVG: o index.html marca o lugar com data-arte="revolver" e o preencheArte()
-// desenha.
+// Um Colt de faroeste no traço dos personagens: silhueta quase preta, filete de
+// luz laranja e cabo de madeira. É o mesmo desenho do ícone do Duelo
+// (images/extras/duelo.svg). O quadro tem 1005 × 630: a boca do cano fica em
+// 97% da largura e 20% da altura, e a mão, em 17% e 72% (ver .dc-arma).
+const REVOLVER_QUADRO = '-545 -125 1005 630';
+const REVOLVER_SILHUETA = 'M354-43l-338-4c-5-6-12-17-20-20c-3-1-5-1-7-1c-48-1-97 0-145 0l-48 0c-8 0-15-1-23 0c-7 1-13 4-19 8c-1-9-5-18-11-25c-27-26-58 5-86 7c-7 1-13 0-19-2c-6-2-14-10-21-5c-3 2-5 7-4 11c6 35 48 28 69 49c11 11 13 22 15 37c-51 3-65 51-74 93l-12 54c-8 33-18 65-32 96c-16 37-40 68-67 97c-5 5-10 9-14 14c-11 15-4 25 8 36c11 9 22 17 33 26c19 13 68 46 91 46c22 1 22-19 23-36l0-28c1-19 2-38 6-57c9-39 30-70 64-91c11-7 23-12 33-21c6 10 14 18 23 25c28 19 73 21 104 9c11-5 21-11 29-20c21-23 28-56 28-86c53-4 75-45 76-94l304 0l4 11c3 7 39 14 36-9c-1-5-3-7-8-8c7-8 5-20-3-26l46-1l17 0c4 0 14 2 17-2c4-4 2-13 2-17l0-23l0-23c0-4 2-13-2-17c-3-3-12-2-15-2c-1-8-1-18-4-25c-2-4-5-6-9-7c-16-3-37 20-47 31zM-199 174c-1 11-1 22 3 33c1 5 3 9 5 14c4 6 20 32 29 25c1-1 1-2 1-3c1-5-6-11-8-15c-3-4-5-9-6-13c-5-14-5-28-3-42l95-3c-2 26-8 54-27 72c-30 30-99 22-117-18c-7-16-5-32-4-49l32-1z';
+const REVOLVER_PECAS = [
+    ['#841C10', 'M-288 32c-47 1-58 40-67 79l-12 53c-8 33-18 67-31 98c-19 43-49 79-82 112c29 29 63 55 100 74c13 7 14-9 14-17l0-14c0-12 1-23 1-34c2-21 6-42 14-61c14-34 43-59 71-80c22-17 31-27 31-56c0-12-1-23-2-35c-4-42-16-83-37-119z'],
+    ['#5E110A', 'M-268 80c4 40 7 94-22 126c-15 17-35 31-52 46c-15 14-29 30-39 48c-21 40-18 87-29 130c8 6 17 11 26 16c20 11 18-7 18-22c1-37 1-75 18-109c15-30 40-52 67-72c5-4 11-8 15-12c19-18 18-39 16-63c-2-30-7-60-18-88z'],
+    ['#B23A1C', 'M-444 370c51-44 94-127 100-194c-19 75-50 135-100 194z'],
+    ['#5E110A', 'M-412 398c11-24 22-48 33-71c21-43 47-84 57-131c-15 42-34 74-54 114c-14 28-27 58-36 88z'],
+    ['#B23A1C', 'M-350 150c4-16 7-32 10-48l10-42c-14 27-20 60-20 90z'],
+    ['#FF6126', 'M-474 372l2 0c6-2 29-26 35-32c58-63 73-131 90-212c5-23 7-47 20-67c6-9 14-16 25-19c4-1 7-2 11-4l-1-1c-4-2-14-1-18 0c-35 10-42 60-49 90c-4 19-8 39-13 58c-8 30-18 60-31 88c-8 16-18 31-28 46l-18 22c-4 5-23 23-25 29l0 2z'],
+    ['#260804', 'M-309 124c-4-1-9-3-14-5c-1 0-3 1-4 1c-4 4-2 8 0 12l4 8l-6 7c-2 4-6 7-2 11c1 2 2 3 4 2c5 0 10-1 15-1c2 4 5 8 8 12c1 1 3 1 4 1c6 0 6-5 7-9l1-9l9-2c4-2 9-3 9-8c0-1-1-3-2-4c-4-3-9-5-13-7c0-5 0-10 0-15c0-1-1-3-2-4c-5-3-8 1-11 4l-7 6z'],
+    ['#FFB23E', 'M-308 130c-2-1-15-8-17-6c-1 2 6 14 7 17c-1 2-11 12-10 14c2 2 15-1 18-1c1 2 8 14 11 14c2-1 3-15 3-17c3-1 17-4 17-6c0-3-12-8-15-9c0-3 2-17 0-18c-3-1-12 10-14 12z'],
+    ['#FF6126', 'M24-30c73 8 148 9 221 10l62 0c11 0 21 1 32 0c32-2 46-37 65-35c0-3 0-6-2-8c-8-8-29 12-35 16c-4 4-8 7-13 9c-6 3-12 4-18 4c-64-2-129-2-193-2c-40 1-80 1-119 6z'],
+    ['#A52C16', 'M40-8c21 1 42 2 63 3c38 1 76 1 113 2c39 0 78-1 117-2c21 0 42-1 63-2c-21-1-42-1-63-2l-113-1l-115 1c-22 0-43 0-65 1z'],
+    ['#C8361A', 'M409-34c-2 8-2 60 0 68c9-16 9-52 0-68z'],
+    ['#260804', 'M0 29l0 51l210 0l84 0l30 0c6 0 11 0 17 0c12-2 20-11 20-23c0-12-10-19-20-24c-3-1-7-3-10-4c-6-1-13 0-19 0l-42 0l-78 0l-192 0z'],
+    ['#3A0D07', 'M20 39l0 30l304 0c10 0 26 2 26-12c0-8-6-12-13-15c-3-1-6-3-9-3c-6-1-17 0-24 0l-59 0l-225 0z'],
+    ['#C8361A', 'M22 44c5 1 10 1 15 2c25 1 49 1 74 1l113 2l71 1c12 0 37 2 48-1c-10-4-29-4-40-5c-81-7-162-8-242-4c-11 1-29 0-39 4z'],
+    ['#170301', 'M271 61l1-2l-1-2c-1-1-2-1-3-1c-18-1-191-1-193 0l-2 1l0 2l0 2c1 1 2 1 3 1c18 1 191 1 193 0l2-1z'],
+    ['#C8361A', 'M326 84c11 9 30 3 29-8l-1-2c-11 10-15 7-28 10z'],
+    ['#170301', 'M-206 145c6 5 15 3 22 3l18 0l42 0l60 0c7 0 15 1 22 0c18-3 16-24 16-38l0-59l0-41l0-18c0-10 2-24-7-32c-6-6-15-4-23-4l-17 0l-41 0l-53 0l-17 0c-8 0-20-2-25 6c-2 3-2 6-3 10c-1 9 0 18 0 27l0 59l0 52c0 8-1 16 0 24c1 4 3 8 6 11z'],
+    ['#3A0D07', 'M-196 139c4 2 75 1 87 1l35 0l18 0c7 0 12 0 17-6c8-12 5-34 5-46l0-36l0-36c0-12 3-39-8-49c-5-5-13-3-20-3l-18 0l-41 0l-53 0c-7 0-14-1-20 0c-2 0-3 1-4 2c-8 6-6 22-6 30l0 18l0 41l0 41l0 18c0 8-1 21 8 25z'],
+    ['#521509', 'M-204-6c57 4 113 4 170 1c0-10-1-28-14-31c-6-1-13 0-20 0l-53 0l-59 0c-5 0-10-1-14 0c-12 3-10 22-10 30z'],
+    ['#170301', 'M-34-29l-52 0c-6 0-52-3-52 12c0 15 46 12 52 12l52 0l0-24zM-34 29l-46 0c-15 0-68-5-68 24c0 29 53 24 68 24l46 0l0-48zM-34 109l-52 0c-6 0-52-3-52 12c0 15 46 12 52 12l52 0l0-24z'],
+    ['#C8361A', 'M-34 77l0-9l-51-1c-19 0-48 3-63-11c6 26 51 21 68 21l46 0z'],
+    ['#FF6126', 'M-34-5l0-8l-58 0c-12 0-35 2-46-2c5 13 49 10 57 10l47 0z'],
+    ['#A52C16', 'M-34 133l0-6l-52 0c-17 0-34 1-51-3c7 12 47 9 56 9l47 0z'],
+    ['#FF6126', 'M-198-31l5 2c11 2 141 3 150 0c6-1-3 2 3-1l-1-1c-13-7-143-8-156-1l-1 1z'],
+    ['#170301', 'M-186 3l0 18c5 0 12 1 17-1c7-2 8-13 1-16c-5-2-13-1-18-1zM-186 85l0 18c5 0 12 1 17-1c7-2 8-13 1-16c-5-2-13-1-18-1z'],
+    ['#A52C16', 'M-157-22c1 51 1 101 0 152c7-41 8-111 0-152z'],
+    ['#FF6126', 'M-297 13c45-3 33-53 68-61c13-3 30-1 43-1l72 0l66 0c19 0 39-2 58 5c-14-20-16-18-42-18l-53 0l-95 0c-16 0-31-1-46 0c-47 2-38 51-71 75z'],
+    ['#C8361A', 'M4-32c-2 11-1 22-1 33c-1 33 0 78-10 109c-4 10-9 20-16 28c-8 8-17 14-27 20c9-1 17-6 24-11c37-26 37-85 35-126c0-16-1-38-5-53zM-222-34c-41 35-40 101-19 146c5 12 13 25 25 32c-30-31-36-98-25-138c4-15 10-28 19-40z'],
+    ['#A52C16', 'M-280 24c25 56 31 96 38 156c4-52-8-113-38-156z'],
+    ['#170301', 'M-231 157c-1-10-16-8-14 2c1 10 16 8 14-2z'],
+    ['#C8361A', 'M-231 157c-3-16-24 1-10 8c0 0-1-2-2-3c0-3 0-6 3-7c2-2 4-2 7-1l2 3z'],
+    ['#170301', 'M-103 164c8-1 6-14-2-12c-8 1-6 14 2 12z'],
+    ['#C8361A', 'M-98 158c-1-15-21 0-8 6l-2-3c0-2 0-3 1-4l2-2l2 0l1 0l2 0l2 3z'],
+    ['#FF6126', 'M-379-82l-4 8c55 36 79-17 114-4c7 3 12 10 18 14c0-6-4-13-9-17c-24-26-56 6-85 7c-10 1-15-2-24-5l-10-3z'],
+    ['#260804', 'M-350-58c3 0 2-5 3-7l2-10l-4 0l-2 10c0 1-2 6 1 7zM-360-59c3 1 2-5 3-6l2-10l-3-1l-3 10c0 1-2 6 1 7zM-370-61c3 1 3-5 3-6l2-11l-3-1l-2 11c-1 1-3 6 0 7z'],
+    ['#A52C16', 'M-266-58c-8 14-14 30-18 46c10-13 16-29 18-46z'],
+    ['#C8361A', 'M-75 184c-3 5-4 11-7 17c-6 16-13 32-25 44c-9 8-19 14-30 17c-26 7-67-2-84-23c-9-12-15-24-19-38l-3-15c-2 9-1 19 1 28c8 36 39 56 74 61c17 2 35 0 50-9c15-9 26-23 33-39c5-13 11-29 10-43z'],
+    ['#FF6126', 'M-181 172c-15 20-5 57 16 69c-3-9-8-17-11-26c-3-10-5-19-5-29c0-5 1-9 0-14z']
+];
+const REVOLVER_CORES = REVOLVER_PECAS.map(([cor, d]) => `<path fill="${cor}" d="${d}"/>`).join('');
 
-// O revólver de faroeste redesenhado (quadro de 42 × 40, a partir de 4,4):
-// corpo, cano e tambor em `corpo`; sulcos do tambor e o cabo em `detalhe`.
-function _revolverDesenho(corpo, detalhe) {
-    return `<g fill="${corpo}">`
-        + `<rect x="21" y="15" width="24" height="4.4" rx="1"/>`
-        + `<rect x="41.2" y="13.3" width="1.8" height="2.4" rx=".5"/>`
-        + `<rect x="22" y="19.4" width="14" height="2.6" rx="1.3"/>`
-        + `<path d="M23 13.5H12.5C11 15.5 10.4 18 10.2 20.5C9.5 26 6.8 31 5.4 36C4.9 38 6 39.6 8 39.6H11.8C13.2 39.6 14 38.7 14.1 37.4C14.4 32.6 14.8 28.2 16 24.5H23z"/>`
-        + `<path d="M12.8 14C11.6 12.2 10.4 10.4 9.2 9.2C8.6 8.6 8.9 7.8 9.8 7.9C11.6 8.1 13.4 10.6 14.6 13.2z"/>`
-        + `<rect x="13.6" y="12.3" width="9.6" height="11.4" rx="2.3"/></g>`
-        + `<path d="M16 14.6v6.8M18.4 14.6v6.8M20.8 14.6v6.8" stroke="${detalhe}" stroke-width="1.1" stroke-linecap="round"/>`
-        + `<path d="M11.2 26.2C10 30 8.6 33.2 7.8 36.4" fill="none" stroke="${detalhe}" stroke-width=".8" stroke-linecap="round" opacity=".7"/>`
-        + `<circle cx="11.6" cy="31.2" r=".85" fill="${detalhe}"/>`
-        + `<g fill="none" stroke="${corpo}" stroke-linecap="round">`
-        + `<path d="M16.4 24.5C16.6 28.9 22.2 29.4 22.6 24.5" stroke-width="1.7"/>`
-        + `<path d="M19.8 24.5C19.8 25.9 19.2 26.8 18.3 27.2" stroke-width="1.5"/></g>`;
+// `contorno`: a borda clara que o destaca quando ele fica solto sobre a cena.
+function revolverSVG(contorno = '') {
+    return `<svg class="revolver" viewBox="${REVOLVER_QUADRO}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
+        + (contorno ? `<path d="${REVOLVER_SILHUETA}" fill="${contorno}" stroke="${contorno}" stroke-width="44" stroke-linejoin="round"/>` : '')
+        + `<path fill="#260804" d="${REVOLVER_SILHUETA}"/>${REVOLVER_CORES}</svg>`;
 }
-
-function revolverSVG(corpo = '#E8B86A', detalhe = '#2A0B06') {
-    return `<svg class="revolver" viewBox="4 4 42 40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
-        + _revolverDesenho(corpo, detalhe) + `</svg>`;
-}
+const CONTORNO_DA_ARMA = '#FFD9A0';
 
 // O revólver na mão de quem duela: com contorno, porque passa na frente do
 // retrato, e com o clarão e a fumaça que só aparecem no tiro (style.css).
@@ -246,12 +275,7 @@ const CLARAO_DO_TIRO = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path 
 const NUVEM_DO_TIRO = `<svg viewBox="-64 -48 128 88" aria-hidden="true"><g fill="#2A0B06"><circle cx="-41" cy="10" r="20"/><circle cx="-24" cy="-6" r="25"/><circle cx="0" cy="-17" r="29"/><circle cx="25" cy="-8" r="25"/><circle cx="43" cy="9" r="19"/><circle cx="18" cy="13" r="23"/><circle cx="-10" cy="15" r="25"/></g><g fill="#D79A5E"><circle cx="-41" cy="10" r="17"/><circle cx="-24" cy="-6" r="22"/><circle cx="0" cy="-17" r="26"/><circle cx="25" cy="-8" r="22"/><circle cx="43" cy="9" r="16"/><circle cx="18" cy="13" r="20"/><circle cx="-10" cy="15" r="22"/></g><g fill="#F6DDB4"><circle cx="2" cy="4" r="17"/><circle cx="-43" cy="6.5" r="12.5"/><circle cx="-26" cy="-9.5" r="17.5"/><circle cx="-2" cy="-20.5" r="21.5"/><circle cx="23" cy="-11.5" r="17.5"/><circle cx="41" cy="5.5" r="11.5"/><circle cx="16" cy="9.5" r="15.5"/><circle cx="-12" cy="11.5" r="17.5"/></g></svg>`;
 const FUMO_DO_TIRO = `<svg viewBox="-16 -64 34 66" aria-hidden="true"><g fill="none" stroke="#F6DDB4" stroke-linecap="round"><path stroke-width="5" d="M0 0C9-11-8-20 1-33"/><path stroke-width="3.6" d="M1-33C6-41-3-48 4-59"/><path stroke-width="3" d="M7-8C14-17 6-24 12-35"/></g></svg>`;
 function armaDoDuelo() {
-    // Em silhueta, como os personagens: o contorno claro é o que a desenha.
-    const corpo = _revolverDesenho('#2A0B06', '#E8501F');
-    const contorno = _revolverDesenho('#FFD9A0', '#FFD9A0').replace('<g fill="#FFD9A0">', '<g fill="#FFD9A0" stroke="#FFD9A0" stroke-width="2.6" stroke-linejoin="round">')
-        .replace('stroke-width="1.7"', 'stroke-width="4"').replace('stroke-width="1.5"', 'stroke-width="2.6"');
-    return `<span class="dc-arma" aria-hidden="true"><span class="dc-gira">`
-        + `<svg viewBox="2 2 46 42" xmlns="http://www.w3.org/2000/svg">${contorno}${corpo}</svg>`
+    return `<span class="dc-arma" aria-hidden="true"><span class="dc-gira">${revolverSVG(CONTORNO_DA_ARMA)}`
         + `<span class="dc-clarao">${CLARAO_DO_TIRO}</span><span class="dc-fumo">${FUMO_DO_TIRO}</span></span></span>`;
 }
 
@@ -270,7 +294,7 @@ function frenteAFrente(nome1, nome2, cara, fim = '') {
 
 // Desenha cada [data-arte="revolver"] da página (a mira do Chefe).
 function preencheArte(raiz = document) {
-    raiz.querySelectorAll('[data-arte="revolver"]').forEach(el => { el.innerHTML = revolverSVG(); });
+    raiz.querySelectorAll('[data-arte="revolver"]').forEach(el => { el.innerHTML = revolverSVG(CONTORNO_DA_ARMA); });
 }
 if (typeof document !== 'undefined') preencheArte();
 

@@ -327,7 +327,7 @@ function buildCardFace(faceEl, roleData) {
         extraHtml += `<div class="face-extra falsificador-notice"><p>${t('falsificador_notice')}</p></div>`;
     }
     if (roleData.hasRevolver) {
-        extraHtml += `<div class="face-extra revolver-line">${t('has_revolver')} ${revolverSVG('#2A0B06', '#FFF1D8')}</div>`;
+        extraHtml += `<div class="face-extra revolver-line">${t('has_revolver')} ${revolverSVG()}</div>`;
     }
 
     faceEl.innerHTML = `

@@ -1768,9 +1768,9 @@ function showTutorial(type, escrito = false) {
     const titulos = { GENERAL: 'how_to_play', DELEGADO: 'extra_roles', FARSANTE: 'extra_farsante', REVOLVER: 'extra_revolver', PARTY: 'party_mode_title' };
     document.getElementById('tutorial-title').innerText = t(titulos[type] || 'how_to_play');
 
-    // O "Como jogar" é um filme em cenas; as regras por escrito ficam a um toque.
-    // Ao trocar de um para o outro, o que sai se apaga no lugar.
-    const geral = type === 'GENERAL', filme = geral && !escrito;
+    // O "Como jogar" e as expansões são filmes em cenas; as regras por escrito
+    // ficam a um toque. Ao trocar de um para o outro, o que sai se apaga no lugar.
+    const temFilme = Aula.tem(type), filme = temFilme && !escrito;
     const aula = document.getElementById('aula'), regras = contentDiv.parentElement;
     const [entra, sai] = filme ? [aula, regras] : [regras, aula];
     recebeTela(entra);
@@ -1780,15 +1780,15 @@ function showTutorial(type, escrito = false) {
     aula.classList.toggle('hidden', !filme);
     regras.classList.toggle('hidden', filme);
     mostra('aula-proximo', filme);
-    mostra('aula-troca', geral);
+    mostra('aula-troca', temFilme);
     const troca = document.getElementById('aula-troca');
     troca.lastElementChild.textContent = t(filme ? 'aula_ler' : 'aula_ver');
     troca.classList.toggle('no-texto', !filme);
-    troca.onclick = () => showTutorial('GENERAL', filme);
+    troca.onclick = () => showTutorial(type, filme);
     Aula.para();
     if (!filme) _revelaAoRolar(contentDiv);
     showScreen('screen-tutorial');
-    if (filme) Aula.abre().catch(() => showTutorial('GENERAL', true));
+    if (filme) Aula.abre(type).catch(() => showTutorial(type, true));
     else _avisoRolar(contentDiv);
 }
 

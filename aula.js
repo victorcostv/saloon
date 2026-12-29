@@ -1,19 +1,21 @@
 // ════════════════════════════════════════════
-// AULA — o "Como jogar" contado em cenas
+// AULA — o "Como jogar" e as expansões, contados em cenas
 // ════════════════════════════════════════════
 //
-// Uma rodada numa mesa vista de cima, sempre com os mesmos cinco jogadores.
+// Uma mesa vista de cima, sempre com os mesmos cinco jogadores. São quatro
+// filmes (FILMES): o jogo e uma expansão cada (os nomes são os do showTutorial).
 // Cada toque traz uma frase: a animação dela acontece e espera o próximo
 // toque. Uma cena é uma função do tempo: dado o segundo, ela desenha o quadro
 // num <canvas>. Por isso dá para parar, voltar e filmar.
 //
-//   Aula.abre()     começa da primeira frase (showTutorial, em app.js)
+//   Aula.abre(qual) começa da primeira frase (showTutorial, em app.js)
 //   Aula.para()     a tela fechou
 //   Aula.vai(n, k)  vai para a frase k da cena n
 //
 // As medidas são em unidades da mesa: o centro dela é (0, 0) e a borda fica a
 // 112. A câmera ([x, y, zoom]) diz que pedaço aparece. As frases e os nomes
-// ficam no i18n.js (`aula`), uma lista por cena, na ordem em que entram.
+// ficam no i18n.js (`aula.cenas` e `aula.expansoes`), uma lista por cena, na
+// ordem em que entram.
 //
 // Quem prefere menos movimento (REDUCED_MOTION) vê o último quadro de cada
 // frase, parado.
@@ -55,6 +57,7 @@ const Aula = (() => {
     const arte = {};
     let artePronta = null, idiomaDaArte = '';
     const textos = () => I18N[LANG].aula || I18N.pt.aula;
+    const t18 = (chave) => t(chave);                                    // nas cenas, `t` é o tempo
 
     // ── As peças, desenhadas uma vez e reaproveitadas em todo quadro ──
     function folha(larg, alt, k, desenho) {
@@ -73,9 +76,10 @@ const Aula = (() => {
         i.onerror = falha;
         i.src = src;
     });
-    const doSVG = (texto, lado = 300) => {
+    const doSVG = (texto, larg = 300, alt = larg) => {
+        const xmlns = texto.includes('xmlns=') ? '' : 'xmlns="http://www.w3.org/2000/svg" ';
         const svg = texto.slice(texto.indexOf('<svg'), texto.lastIndexOf('</svg>') + 6)
-            .replace('<svg ', `<svg width="${lado}" height="${lado}" `);
+            .replace('<svg ', `<svg ${xmlns}width="${larg}" height="${alt}" `);
         return foto('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
     };
     function caixa(x, l, a, r) {
@@ -167,8 +171,10 @@ const Aula = (() => {
         });
     }
 
-    // `dupla`: [rótulo, nome] do parceiro, que só vem na carta dos fora da lei.
-    function carta(moldura, naipe, nome, cor, dupla) {
+    // `dupla`: [rótulo, nome] na caixinha de baixo (o parceiro, na carta dos fora
+    // da lei; quem o Delegado e o Escrivão conhecem, nas deles). `corDupla` é a
+    // cor da caixinha, se não for a do time.
+    function carta(moldura, naipe, nome, cor, dupla, corDupla = cor) {
         return folha(58, 78, 11, (x) => {
             sombra(x, 'rgba(24, 5, 2, 0.55)', 34, 18);
             x.fillStyle = CREME;
@@ -194,12 +200,13 @@ const Aula = (() => {
             if (!dupla) return;
             x.save();
             x.translate(0, 18);
-            x.fillStyle = cor; caixa(x, 26, 14.4, 2.6); x.fill();
+            const larga = dupla[1].length > 7 ? 32 : 26;
+            x.fillStyle = corDupla; caixa(x, larga, 14.4, 2.6); x.fill();
             x.fillStyle = CREME;
             x.font = '700 4.1px "Barlow Condensed", sans-serif';
-            x.fillText(dupla[0].toUpperCase(), 0, -2.3);
+            x.fillText(dupla[0].toUpperCase(), 0, -2.3, larga - 3);
             x.font = '700 7.6px "Barlow Condensed", sans-serif';
-            x.fillText(dupla[1].toUpperCase(), 0, 5, 23);
+            x.fillText(dupla[1].toUpperCase(), 0, 5, larga - 3);
             x.restore();
         });
     }
@@ -209,6 +216,15 @@ const Aula = (() => {
         roda(x, 0, 0, 17.4); x.fill();
         sombra(x, 'transparent', 0, 0);
         x.drawImage(img, -17, -17, 34, 34);
+    });
+    // O ícone de uma expansão, redondo.
+    const medalha = (img) => folha(80, 80, 6, (x) => {
+        sombra(x, 'rgba(16, 3, 1, 0.75)', 34, 18);
+        x.fillStyle = SILHUETA;
+        roda(x, 0, 0, 30.6); x.fill();
+        sombra(x, 'transparent', 0, 0);
+        roda(x, 0, 0, 30.4); x.clip();
+        x.drawImage(img, -30.4, -30.4, 60.8, 60.8);
     });
     const estrela = (img) => folha(40, 40, 9, (x) => { sombra(x, 'rgba(24, 5, 2, 0.7)', 16, 8); x.drawImage(img, -15.5, -15.5, 31, 31); });
     async function retrato(look) {
@@ -237,6 +253,7 @@ const Aula = (() => {
             if (document.fonts) await Promise.all(['700 20px "Barlow Condensed"', '400 20px "Ultra"'].map(x => document.fonts.load(x).catch(() => {})));
             arte.chao = arte.chao || assoalho();
             arte.mesa = arte.mesa || mesa();
+            Object.assign(arte, { frenteLei, frenteFora, naipeLei, naipeFora });
             arte.verso = carta(verso);
             arte.lei = carta(frenteLei, naipeLei, t('role_law'), LEI);
             for (const [i, par] of [[BETO, DUDA], [DUDA, BETO]]) arte['fora' + i] = carta(frenteFora, naipeFora, t('role_outlaw'), FORA, [textos().dupla, textos().nomes[par]]);
@@ -244,6 +261,31 @@ const Aula = (() => {
             arte.xerife = estrela(astro);
             arte.caras = arte.caras || await Promise.all(GENTE.map(g => retrato(g.look)));
         })().catch(e => { artePronta = null; throw e; }));
+    }
+
+    // Só para as expansões: as cartas dos personagens, o revólver e o tiro.
+    let extrasProntos = null, idiomaDosExtras = '';
+    function preparaExtras() {
+        if (extrasProntos && idiomaDosExtras === LANG) return extrasProntos;
+        idiomaDosExtras = LANG;
+        return (extrasProntos = (async () => {
+            const [delegado, chefe, escrivao, falsificador, arma, clarao, distintivo] = await Promise.all([
+                ...['DELEGADO', 'BOSS', 'ESCRIVAO', 'FALSIFICADOR'].map(x => doSVG(suitSVG(x))),
+                doSVG(revolverSVG(CONTORNO_DA_ARMA), 1005, 630), doSVG(CLARAO_DO_TIRO, 420),
+                foto('images/extras/distintivo.svg')]);
+            const n = textos().nomes, x = textos().expansoes;
+            arte.delegado = carta(arte.frenteLei, delegado, t('role_delegado'), LEI);
+            arte.delegadoSabe = carta(arte.frenteLei, delegado, t('role_delegado'), LEI, [t('role_outlaw'), n[DUDA]], FORA);
+            arte.delegadoChefe = carta(arte.frenteLei, delegado, t('role_delegado'), LEI, [t('role_outlaw'), n[BETO]], FORA);
+            arte.chefe = carta(arte.frenteFora, chefe, t('role_boss'), FORA);
+            arte.escrivao = carta(arte.frenteLei, escrivao, t('role_escrivao'), LEI);
+            arte.escrivaoSabe = carta(arte.frenteLei, escrivao, t('role_escrivao'), LEI, [x.doisNomes, `${n[EVA]} · ${n[DUDA]}`]);
+            arte.falsificador = carta(arte.frenteFora, falsificador, t('role_falsificador'), FORA);
+            arte.foraSo = carta(arte.frenteFora, arte.naipeFora, t('role_outlaw'), FORA);
+            arte.arma = folha(1100, 730, 1, (y) => { sombra(y, 'rgba(24, 5, 2, 0.55)', 26, 16); y.drawImage(arma, -502.5, -315, 1005, 630); });
+            arte.clarao = clarao;
+            arte.distintivo = medalha(distintivo);
+        })().catch(e => { extrasProntos = null; throw e; }));
     }
 
     // ── O que se desenha em cada quadro ──
@@ -266,8 +308,12 @@ const Aula = (() => {
     }
     // `vira`: 0 mostra o verso, 1 a frente; no meio, a carta fica de lado.
     function poeCarta(i, x, y, { giro = 0, vira = 0, s = 1, alfa = 1, brilho = 0 } = {}) {
+        poeFace(arte[GENTE[i].lei ? 'lei' : 'fora' + i], x, y, { giro, vira, s, alfa, brilho });
+    }
+    // Qualquer carta: `frente` é a face, `verso` o que se vê antes de virar.
+    function poeFace(frente, x, y, { verso = arte.verso, giro = 0, vira = 0, s = 1, alfa = 1, brilho = 0 } = {}) {
         const lado = Math.cos(PI * vira), k = s * 1.08 * (1 + 0.07 * brilho);
-        poe(lado > 0 ? arte.verso : arte[GENTE[i].lei ? 'lei' : 'fora' + i], x, y - Math.sin(PI * vira) * 9, 58, 78,
+        poe(lado > 0 ? verso : frente, x, y - Math.sin(PI * vira) * 9, 58, 78,
             { giro, ex: k * Math.max(0.02, Math.abs(lado)), ey: k * (1 + 0.06 * Math.sin(PI * vira)), alfa });
     }
     // De uma face para a outra (vira de 0 a 1), com o número na ficha de couro.
@@ -297,15 +343,17 @@ const Aula = (() => {
         c.fillText(texto, x, y);
     }
     // Uma pessoa: o retrato, o aro (a cor do time, que só quem assiste vê) e o
-    // nome.
-    function pessoa(i, { s = 1, apaga = 0, aro = 1, luz = 0, dy = 0 } = {}) {
+    // nome. `em` é o lugar, se não for a cadeira dela; `lado` -1 olha para a
+    // esquerda (nas expansões, quem senta à direita olha para a mesa).
+    const olhar = (i) => (filme !== 'GENERAL' && (i === BETO || i === CAIO) ? -1 : 1);
+    function pessoa(i, { s = 1, apaga = 0, aro = 1, luz = 0, dy = 0, em = CADEIRA[i], lado = olhar(i), treme = 0 } = {}) {
         if (s <= 0.01) return;
-        const { x, y } = CADEIRA[i], nome = textos().nomes[i].toUpperCase();
+        const { x, y } = em, nome = textos().nomes[i].toUpperCase();
         c.save();
-        c.translate(x, y + dy);
+        c.translate(x + treme, y + dy);
         c.scale(s, s);
         halo(0, 0, 50, OURO, luz);
-        c.drawImage(arte.caras[i], -36, -36, 72, 72);
+        poe(arte.caras[i], 0, 0, 72, 72, { ex: lado });
         c.lineWidth = 3.4;
         c.strokeStyle = CREME;
         roda(c, 0, 0, 28.8); c.stroke();
@@ -337,9 +385,14 @@ const Aula = (() => {
     // olho; o resto é texto.
     function balao(i, texto, p, cor = CREME, tinta = SILHUETA) {
         if (p <= 0) return;
-        const direita = i === BETO || i === DUDA ? -1 : 1, m = mola(p);
+        const direita = i === BETO || i === DUDA ? -1 : 1;
+        balaoEm(CADEIRA[i].x + direita * (i === ANA ? 37 : 27), CADEIRA[i].y - (i === ANA ? 16 : 37), direita, texto, p, cor, tinta);
+    }
+    function balaoEm(x, y, direita, texto, p, cor = CREME, tinta = SILHUETA) {
+        if (p <= 0) return;
+        const m = mola(p);
         c.save();
-        c.translate(CADEIRA[i].x + direita * (i === ANA ? 37 : 27), CADEIRA[i].y - (i === ANA ? 16 : 37)); c.scale(m, m);
+        c.translate(x, y); c.scale(m, m);
         c.fillStyle = 'rgba(16, 3, 1, 0.45)'; c.translate(0, 1.8); caixa(c, 28, 24, 9); c.fill(); c.translate(0, -1.8);
         c.fillStyle = cor;
         c.beginPath(); c.moveTo(-direita * 2, 8); c.lineTo(-direita * 12, 8); c.lineTo(-direita * 12, 18.5); c.closePath(); c.fill();
@@ -352,10 +405,10 @@ const Aula = (() => {
         } else letra(texto, 0, texto === '?' ? 6.8 : 3.4, 19, tinta, 'Ultra');
         c.restore();
     }
-    // A Ana diz quem vai: cada parte da fala aparece na sua vez.
-    function fala(partes, p, quanto) {
+    // Alguém fala (a Ana, dizendo quem vai): cada parte aparece na sua vez.
+    function fala(partes, p, quanto, i = ANA) {
         if (p <= 0) return;
-        const m = freia(p), { x, y } = CADEIRA[ANA];
+        const m = freia(p), x = CADEIRA[i].x, y = CADEIRA[i].y - (i === EVA ? 30 : 0);
         c.save();
         c.font = '700 18px "Barlow Condensed", sans-serif';
         const larguras = partes.map(q => c.measureText(q).width), total = larguras.reduce((a, b) => a + b, 0), k = Math.min(1, 92 / total), l = total * k + 18;
@@ -396,6 +449,135 @@ const Aula = (() => {
             c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(ate.x, ate.y); c.stroke();
         }
         c.restore();
+    }
+
+    // ── As peças das expansões ──
+    // O revólver na mão de alguém: (x, y) é a mão. `lado` -1 aponta para a
+    // esquerda; `giro`, em graus, baixa o cano.
+    const ALTO_DA_ARMA = 630 / 1005, MAO = { x: 0.17, y: 0.72 }, BOCA = { x: 0.97, y: 0.2 };
+    function revolver(x, y, larg, { lado = 1, giro = 0, alfa = 1, meio = MAO } = {}) {
+        if (alfa <= 0.004) return;
+        const k = larg / 1005;
+        c.save();
+        c.globalAlpha *= Math.min(1, alfa);
+        c.translate(x, y); c.scale(lado, 1); c.rotate(giro * PI / 180);
+        c.drawImage(arte.arma, -47.5 * k - larg * meio.x, -50 * k - larg * ALTO_DA_ARMA * meio.y, 1100 * k, 730 * k);
+        c.restore();
+    }
+    // Onde está a boca do cano (ou outro ponto da arma) de quem segura em (x, y).
+    function pontoDaArma(x, y, larg, lado, giro, onde = BOCA) {
+        const g = giro * PI / 180, dx = larg * (onde.x - MAO.x), dy = larg * ALTO_DA_ARMA * (onde.y - MAO.y);
+        return { x: x + lado * (dx * Math.cos(g) - dy * Math.sin(g)), y: y + dx * Math.sin(g) + dy * Math.cos(g) };
+    }
+    const coice = (t, t0) => (t < t0 ? 0 : t < t0 + 0.09 ? passa(t, t0, t0 + 0.09) : 1 - freia(passa(t, t0 + 0.09, t0 + 0.55)));
+    // O tiro que sai em t0: o clarão, e a fumaça que sobe da boca do cano.
+    function tiro(t, t0, x, y, r) {
+        const p = (t - t0) / 0.36, f = (t - t0 - 0.12) / 1.5;
+        if (f > 0 && f < 1) for (let k = 0; k < 3; k++) {
+            const q = lim(f * 1.25 - k * 0.12);
+            if (q > 0 && q < 1) { c.fillStyle = `rgba(246, 221, 180, ${0.5 * Math.sin(PI * q)})`; roda(c, x + Math.sin(q * 5 + k * 2) * 5, y - 6 - q * 34, (3 + 7 * q) * r / 22); c.fill(); }
+        }
+        if (p <= 0 || p >= 1) return;
+        const e = p < 0.35 ? entre(0.25, 1.12, p / 0.35) : 1, a = 1 - passa(p, 0.7, 1);
+        halo(x, y, r * 3, OURO, a);
+        poe(arte.clarao, x, y, 2 * r, 2 * r, { ex: e, ey: e, giro: entre(-0.24, 0.08, lim(p / 0.35)), alfa: a });
+    }
+    // Um botão do jogo (atirar, abaixar a arma), com a letra do tamanho que couber.
+    function botao(x, y, texto, cor, p, { alfa = 1, brilha = 0 } = {}) {
+        if (p <= 0 || alfa <= 0.004) return;
+        const l = 86, a = 19, e = mola(p) * (1 + 0.07 * brilha);
+        c.save();
+        c.globalAlpha *= alfa;
+        halo(x, y, 52, OURO, brilha * (0.45 + 0.3 * pulsa()));
+        c.translate(x, y); c.scale(e, e);
+        c.fillStyle = 'rgba(16, 3, 1, 0.5)'; c.translate(0, 1.8); caixa(c, l, a, 5.5); c.fill(); c.translate(0, -1.8);
+        c.fillStyle = cor; caixa(c, l, a, 5.5); c.fill();
+        c.strokeStyle = LATAO_CLARO; c.lineWidth = 1.1; c.stroke();
+        c.font = '700 10.5px "Barlow Condensed", sans-serif';
+        letra(texto, 0, 3.6, 10.5 * Math.min(1, (l - 8) / c.measureText(texto).width), CREME);
+        c.restore();
+    }
+    // Os dois escolheram igual (=) ou diferente (≠)?
+    function sinal(x, y, igual, p, alfa = 1) {
+        if (p <= 0 || alfa <= 0.004) return;
+        const e = mola(p);
+        c.save();
+        c.globalAlpha *= alfa;
+        c.translate(x, y); c.scale(e, e);
+        c.fillStyle = 'rgba(16, 3, 1, 0.5)'; roda(c, 0, 1.8, 14); c.fill();
+        c.fillStyle = igual ? CREME : FORA; roda(c, 0, 0, 14); c.fill();
+        c.strokeStyle = SILHUETA; c.lineWidth = 1.6; c.stroke();
+        c.strokeStyle = igual ? SILHUETA : CREME; c.lineWidth = 3.4; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-6, -3.4); c.lineTo(6, -3.4); c.moveTo(-6, 3.4); c.lineTo(6, 3.4);
+        if (!igual) { c.moveTo(-4.4, 8.4); c.lineTo(4.4, -8.4); }
+        c.stroke();
+        c.restore();
+    }
+    // O furo de bala na carta: escuro, com a beira rasgada e as trincas.
+    function buraco(x, y, r, a) {
+        c.save();
+        c.globalAlpha *= a;
+        c.translate(x, y);
+        c.fillStyle = SILHUETA;
+        for (const [g, k] of [[0.3, 2.7], [1.35, 2.1], [2.5, 2.9], [3.6, 2.2], [4.6, 2.8], [5.6, 2.1]]) {
+            c.beginPath(); c.moveTo(Math.cos(g - 0.32) * r, Math.sin(g - 0.32) * r); c.lineTo(Math.cos(g + 0.08) * r * k, Math.sin(g + 0.08) * r * k); c.lineTo(Math.cos(g + 0.32) * r, Math.sin(g + 0.32) * r); c.fill();
+        }
+        roda(c, 0, 0, r * 1.18); c.fill();
+        c.fillStyle = '#8A2D10'; roda(c, 0, 0, r * 0.98); c.fill();
+        c.fillStyle = '#120302'; roda(c, r * 0.08, r * 0.1, r * 0.8); c.fill();
+        c.restore();
+    }
+    function mira(x, y, r, a) {
+        if (a <= 0.004) return;
+        c.save();
+        c.globalAlpha *= a;
+        c.translate(x, y); c.rotate(vida * 0.5); c.lineCap = 'round';
+        for (const [cor, l] of [[SILHUETA, 7], [ARO_FORA, 3.6]]) {
+            c.strokeStyle = cor; c.lineWidth = l;
+            roda(c, 0, 0, r); c.stroke();
+            c.beginPath();
+            for (let k = 0; k < 4; k++) { const g = k * PI / 2; c.moveTo(Math.cos(g) * r * 0.62, Math.sin(g) * r * 0.62); c.lineTo(Math.cos(g) * r * 1.3, Math.sin(g) * r * 1.3); }
+            c.stroke();
+        }
+        c.restore();
+    }
+
+    // ── O duelo, cara a cara no meio da mesa ──
+    const PALCO = [0, 20, 1.22], ESQUERDA = { x: -67, y: -10 }, DIREITA = { x: 67, y: -10 };
+    // Alguém que não duela. Com os dois no palco (`p` de 0 a 1), quase some; a
+    // Ana, que o papel da frase cortaria, some de vez.
+    function aoFundo(i, p, mais = {}) {
+        c.save();
+        c.globalAlpha *= 1 - p * (i === ANA ? 1 : 0.62);
+        pessoa(i, { aro: 0, ...mais });
+        c.restore();
+    }
+    // Quem duela: `giro` é o cano (0 aponta, 50 abaixado), `tiros` quando atira.
+    function duelista(t, i, em, lado, { s = 1.5, giro = 0, arma = 1, tiros = [], cara = lado, ...resto } = {}) {
+        const c1 = Math.max(0, ...tiros.map(t0 => coice(t, t0))), g = giro - 21 * c1;
+        const lugar = { x: em.x - lado * 6 * c1, y: em.y }, mao = { x: lugar.x + lado * 1 * s, y: lugar.y + 15 * s }, larg = 48 * s;
+        pessoa(i, { ...resto, s, em: lugar, lado: cara });
+        revolver(mao.x, mao.y, larg, { lado, giro: g, alfa: arma });
+        const b = pontoDaArma(mao.x, mao.y, larg, lado, g);
+        tiros.forEach(t0 => tiro(t, t0, b.x + lado * 6, b.y, 21));
+    }
+    // Os dois botões embaixo de quem duela. Ficam na dúvida até `decide`; aí o
+    // escolhido ('lei' é abaixar, 'fora' é atirar) brilha e o outro some.
+    function escolhas(t, em, escolha, { nasce, decide, some }) {
+        const p = passa(t, nasce, nasce + 0.35), d = passa(t, decide, decide + 0.25), alfa = 1 - passa(t, some, some + 0.25);
+        const duvida = passa(t, nasce + 0.4, nasce + 0.6) * (1 - passa(t, decide - 0.25, decide));
+        [['lei', t18('lower_gun')], ['fora', t18('shoot')]].forEach(([q, texto], k) => {
+            const pula = duvida * Math.max(0, Math.sin(vida * 4.6 + k * PI + (em.x > 0 ? 1.4 : 0))) * 3.5;
+            botao(em.x, em.y + 77 + k * 23 - pula, texto, q === 'lei' ? LEI : FORA, p, { alfa: alfa * (q === escolha ? 1 : 1 - 0.86 * d), brilha: q === escolha ? d * (1 - passa(t, some - 0.1, some + 0.1)) : 0 });
+        });
+    }
+    // A carta de quem foi desafiado vai para o meio e vira: só quem desafiou vê.
+    function cartaRevelada(t, frente, de, t0) {
+        const p = freia(passa(t, t0, t0 + 0.6));
+        if (p <= 0) return;
+        const pos = vaiAte({ x: de.x, y: de.y + 24 }, { x: 0, y: 92 }, p), v = suave(passa(t, t0 + 0.75, t0 + 1.25));
+        halo(pos.x, pos.y, 62, frente === arte.lei ? AZUL : VERMELHO, passa(v, 0.5, 1) * (0.55 + 0.35 * pulsa()));
+        poeFace(frente, pos.x, pos.y, { giro: entre(0.5, -0.04, p), vira: v, s: entre(0.5, 1.12, p), alfa: lim(p * 4) });
     }
 
     // ── A câmera ──
@@ -580,31 +762,311 @@ const Aula = (() => {
             }
         }
     ];
-    const comeco = (n, k) => CENAS[n].frases[k];
-    const final = (n, k) => (k < CENAS[n].frases.length - 1 ? CENAS[n].frases[k + 1] : CENAS[n].fim);
+
+    // As cinco cartas chegando à mesa. `faces[i]`: { frente, vira, verso, brilho }.
+    function cartas(t, faces = {}, { nasce = 0.15, some = 99 } = {}) {
+        if (t < nasce) return;
+        GENTE.forEach((g, i) => {
+            const p = freia(passa(t, nasce + i * 0.09, nasce + 0.4 + i * 0.09)), pos = vaiAte({ x: 0, y: 0 }, VAGA[i], p), f = faces[i] || {};
+            const alfa = passa(t, nasce, nasce + 0.1) * (1 - passa(t, some, some + 0.3));
+            if (f.brilho) halo(pos.x, pos.y, 58, f.cor || (g.lei ? AZUL : VERMELHO), f.brilho * alfa);
+            poeFace(f.frente || arte.verso, pos.x, pos.y, { verso: f.verso, giro: entre(-3.4, TORTA[i], p), vira: f.vira || 0, alfa, brilho: Math.min(1, f.brilho || 0) });
+        });
+    }
+    const perto = (i, z = 2.2) => [CADEIRA[i].x * 0.4 + VAGA[i].x * 0.6, CADEIRA[i].y * 0.4 + VAGA[i].y * 0.6, z];
+    // As fichas das cinco missões. `r[i]`: [de que lado, quando vira].
+    function missoes(t, nasce, r = {}, { some = 99, y = 0, brilho = () => 0, apaga = () => 0 } = {}) {
+        const alfa = 1 - passa(t, some, some + 0.3);
+        NUMEROS.forEach((n, i) => {
+            const p = passa(t, nasce + i * 0.07, nasce + 0.4 + i * 0.07), x = FILA(i), [cor, quando] = r[i] || ['vazia', 99];
+            if (p <= 0) return;
+            const b = brilho(i);
+            halo(x, y, 36, OURO, b * alfa);
+            poeFicha(x, y - 30 * (1 - mola(p)), 18 * (1 + 0.12 * b), 'vazia', { para: cor, vira: suave(passa(t, quando, quando + 0.4)), n, alfa: lim(p * 2) * alfa, apaga: apaga(i) });
+        });
+    }
+
+    // ── O filme do Distintivo: a Eva é a Delegada, o Beto é o Chefe ──
+    const DISTINTIVO = [
+        {   // 1. O Delegado sabe o nome de um fora da lei
+            frases: [0, 3.5], fim: 7.4,
+            sons: [[0.2, 'card'], [0.35, 'card'], [0.5, 'card'], [1.7, 'card'], [3.75, 'chip'], [5.9, 'card']],
+            desenha(t) {
+                camera(t, [[0, ...TUDO], [1.0, ...TUDO], [1.95, ...perto(EVA)], [4.75, ...perto(EVA)], [5.65, ...TUDO]]);
+                sala();
+                const sabe = passa(t, 3.65, 3.95), acha = passa(t, 5.7, 6.05);
+                todos(i => ({ aro: i === EVA ? passa(t, 1.9, 2.3) : i === DUDA ? acha : 0, luz: i === DUDA ? acha * (0.6 + 0.4 * pulsa()) : 0, apaga: i === EVA || i === DUDA ? 0 : 0.65 * acha }));
+                cartas(t, { [EVA]: { frente: arte.delegado, vira: suave(passa(t, 1.7, 2.25)), brilho: pulso(t, 1.9, 3.2) * 0.8 },
+                    [DUDA]: { frente: arte.foraSo, vira: suave(passa(t, 5.85, 6.35)), brilho: acha * (0.5 + 0.35 * pulsa()) } });
+                if (sabe > 0) poeFace(arte.delegadoSabe, VAGA[EVA].x, VAGA[EVA].y, { giro: TORTA[EVA], vira: 1, alfa: sabe, s: 1 + 0.08 * pulso(t, 3.65, 4.2) });
+                balao(EVA, 'olho', passa(t, 6.2, 6.55), ARO_LEI, CREME);
+            }
+        },
+        {   // 2. O Chefe: esse nome o Delegado não recebe
+            frases: [0, 3.0], fim: 5.6,
+            sons: [[1.15, 'card'], [3.95, 'card'], [4.7, 'chip']],
+            desenha(t) {
+                camera(t, [[0, ...TUDO], [0.95, ...perto(BETO)], [3.1, ...perto(BETO)], [3.95, ...TUDO]]);
+                sala();
+                const esconde = suave(passa(t, 3.95, 4.45)), duvida = passa(t, 4.45, 4.75);
+                todos(i => ({ aro: i === EVA || i === DUDA ? 1 : i === BETO ? passa(t, 1.35, 1.7) : 0, luz: i === BETO ? duvida * (0.5 + 0.4 * pulsa()) : 0, apaga: i === ANA || i === CAIO ? 0.65 : 0 }));
+                cartas(t, { [EVA]: { frente: arte.delegadoSabe, vira: 1 }, [DUDA]: { frente: arte.foraSo, vira: 1 },
+                    [BETO]: { frente: arte.chefe, vira: suave(passa(t, 1.15, 1.7)) * (1 - esconde), brilho: pulso(t, 1.4, 3.9) * 0.8 } }, { nasce: -2 });
+                balao(EVA, '?', duvida);
+                balao(BETO, '?', passa(t, 4.7, 5.05), ARO_FORA, CREME);
+            }
+        },
+        {   // 3. A última bala
+            frases: [0, 3.5, 8.2, 12.2], fim: 14.4,
+            sons: [[0.2, 'chip'], [0.9, 'chip'], [1.15, 'chip'], [1.4, 'chip'], [1.65, 'chip'], [3.05, 'click'], [4.5, 'tique'], [5.6, 'taque'], [6.8, 'tique'], [8.75, 'shot'], [9.35, 'thud'], [10.55, 'chip'], [10.8, 'chip'], [11.05, 'chip']],
+            desenha(t) {
+                camera(t, [[0, ...TUDO]]);
+                sala();
+                const festa = pulso(t, 2.0, 3.0), tensao = passa(t, 2.9, 3.3) * (1 - passa(t, 10.0, 10.3)), roubo = passa(t, 11.2, 11.5) * (1 - passa(t, 12.2, 12.5)), calma = passa(t, 12.2, 12.6);
+                // a mira passa por quem é da Lei e para na Eva
+                const ALVOS = [[3.9, BETO], [4.5, ANA], [5.6, CAIO], [6.8, EVA]];
+                let de = CADEIRA[BETO], para = de, q = 1;
+                for (const [quando, i] of ALVOS) if (t >= quando) { de = para; para = CADEIRA[i]; q = suave(passa(t, quando, quando + 0.55)); }
+                const alvo = vaiAte(de, para, q), acerto = passa(t, 8.75, 8.85);
+                todos(i => {
+                    const lei = GENTE[i].lei;
+                    return { aro: i === BETO || i === DUDA ? 1 : Math.max(festa, i === EVA ? passa(t, 8.9, 9.2) : 0, roubo) * (1 - calma), treme: i === EVA ? 5 * Math.sin(t * 60) * pulso(t, 8.75, 9.15, 0.08) : 0,
+                        luz: Math.max(lei ? festa * (0.6 + 0.4 * pulsa()) : 0, lei ? 0 : roubo * (0.6 + 0.4 * pulsa()), i === EVA ? calma * (0.45 + 0.3 * pulsa()) : 0),
+                        dy: -4 * (lei ? festa : roubo) * Math.max(0, Math.sin(vida * 5 + i * 1.3)), apaga: (lei ? roubo : festa) * 0.75 };
+                });
+                missoes(t, 0.1, { 0: ['lei', 0.9], 1: ['fora', 1.15], 2: ['lei', 1.4], 3: ['lei', 1.65] }, { some: 3.5, brilho: (i) => (i !== 1 && i < 4 ? festa * 0.7 : 0) });
+                penumbra(alvo.x, alvo.y, 210, 0.75 * tensao);
+                // o revólver do Chefe acompanha a mira
+                const mao = { x: CADEIRA[BETO].x - 12, y: CADEIRA[BETO].y + 15 }, dx = mao.x - alvo.x, dy = alvo.y - mao.y;
+                const giro = t < 3.9 ? entre(70, 0, mola(passa(t, 3.0, 3.4))) : Math.max(-60, Math.min(70, Math.atan2(dy, Math.max(30, dx)) * 180 / PI));
+                const g = giro - 21 * coice(t, 8.75), alfa = passa(t, 3.0, 3.15) * (1 - passa(t, 9.9, 10.2));
+                revolver(mao.x, mao.y, 62, { lado: -1, giro: g, alfa });
+                const b = pontoDaArma(mao.x, mao.y, 62, -1, g);
+                tiro(t, 8.75, b.x - 6, b.y, 24);
+                mira(alvo.x, alvo.y, 30 * (1 + 0.5 * (1 - passa(t, 4.4, 4.9))) * (1 - 0.18 * pulso(t, 7.6, 8.8, 0.3)), passa(t, 4.4, 4.7) * (1 - acerto));
+                // a carta da Delegada, furada; depois as fichas viram: a vitória foi roubada
+                const sai = freia(passa(t, 8.95, 9.4)), foi = passa(t, 10.0, 10.25);
+                if (sai > 0 && foi < 1) {
+                    const p = vaiAte(CADEIRA[EVA], { x: 0, y: -16 }, sai), v = suave(passa(t, 9.0, 9.45)), k = entre(0.6, 1.45, sai);
+                    halo(p.x, p.y, 92, VERMELHO, sai * (1 - foi) * 0.8);
+                    poeFace(arte.delegado, p.x, p.y, { vira: v, s: k, giro: entre(-0.8, 0.05, sai), alfa: 1 - foi });
+                    if (v > 0.6) buraco(p.x + 0.6 * k, p.y - 11.6 * k, 5.4 * k, 1 - foi);
+                }
+                carimbo(textos().expansoes.acertou, 0, 47, 20, passa(t, 9.4, 9.85) * (1 - foi), FORA, 130);
+                if (t > 10.0) NUMEROS.forEach((n, i) => {
+                    const p = passa(t, 10.05 + i * 0.05, 10.4 + i * 0.05), azul = i !== 1 && i < 4, k = [0, 0, 1, 2, 0][i], v = azul ? suave(passa(t, 10.55 + k * 0.25, 10.95 + k * 0.25)) : 0, x = FILA(i), a = lim(p * 2) * (1 - passa(t, 12.2, 12.5));
+                    halo(x, 0, 34, VERMELHO, (azul || i === 1 ? roubo : 0) * (0.6 + 0.4 * pulsa()));
+                    poeFicha(x, 0, 18, azul ? 'lei' : i === 1 ? 'fora' : 'vazia', { para: 'fora', vira: v, n, alfa: a });
+                });
+                balao(EVA, '...', passa(t, 12.7, 13.05));
+                for (const i of [BETO, DUDA]) balao(i, 'olho', passa(t, i === BETO ? 13.0 : 13.2, i === BETO ? 13.35 : 13.55), ARO_FORA, CREME);
+            }
+        }
+    ];
+
+    // ── O filme da Farsante: o Caio é o Escrivão, a Duda é a Falsificadora ──
+    const FARSANTE = [
+        {   // 1. Com o Distintivo, entram dois
+            frases: [0], fim: 3.7,
+            sons: [[0.2, 'chip'], [1.35, 'card'], [1.5, 'card'], [2.2, 'card'], [2.6, 'card']],
+            desenha(t) {
+                camera(t, [[0, ...TUDO]]);
+                sala();
+                const sai = passa(t, 1.2, 1.5), p = mola(passa(t, 0.15, 0.55)), liga = passa(t, 0.6, 0.9);
+                todos(() => ({ aro: 0, apaga: 0.7 }));
+                halo(0, 0, 100, OURO, liga * (1 - sai) * 0.8);
+                if (sai < 1) poe(arte.distintivo, 0, 0, 80, 80, { ex: 1.5 * p, ey: 1.5 * p, alfa: 1 - sai });
+                [[-33, arte.escrivao, 2.2, AZUL], [33, arte.falsificador, 2.6, VERMELHO]].forEach(([x, frente, vira, cor], k) => {
+                    const q = freia(passa(t, 1.35 + k * 0.15, 1.85 + k * 0.15)), v = suave(passa(t, vira, vira + 0.5));
+                    if (q <= 0) return;
+                    halo(x * q, 2, 70, cor, passa(v, 0.5, 1) * (0.5 + 0.35 * pulsa(4, k * 2)));
+                    poeFace(frente, x * q, 2, { vira: v, s: entre(0.7, 1.3, q), giro: entre(1.2 * (k ? 1 : -1), k ? 0.07 : -0.07, q), alfa: lim(q * 3) });
+                });
+            }
+        },
+        {   // 2. O Escrivão recebe dois nomes: o do Delegado e o do Falsificador
+            frases: [0, 3.8], fim: 7.8,
+            sons: [[0.15, 'card'], [0.3, 'card'], [0.45, 'card'], [1.6, 'card'], [2.75, 'chip'], [5.0, 'card'], [5.4, 'card'], [6.5, 'chip']],
+            desenha(t) {
+                camera(t, [[0, ...TUDO], [0.8, ...TUDO], [1.7, ...perto(CAIO, 2.1)], [3.9, ...perto(CAIO, 2.1)], [4.8, ...TUDO]]);
+                sala();
+                const sabe = passa(t, 2.65, 2.95), dois = passa(t, 4.8, 5.1);
+                todos(i => ({ aro: i === CAIO ? passa(t, 1.8, 2.2) : 0, luz: i === EVA || i === DUDA ? dois * (0.6 + 0.4 * pulsa()) : 0, apaga: i === ANA || i === BETO ? 0.7 * dois : 0 }));
+                // os dois mostram a mesma carta: um está mentindo
+                cartas(t, { [CAIO]: { frente: arte.escrivao, vira: suave(passa(t, 1.6, 2.15)), brilho: pulso(t, 1.8, 3.6) * 0.8 },
+                    [EVA]: { frente: arte.delegado, vira: suave(passa(t, 5.0, 5.5)), brilho: dois * 0.7, cor: OURO }, [DUDA]: { frente: arte.delegado, vira: suave(passa(t, 5.4, 5.9)), brilho: dois * 0.7, cor: OURO } }, { nasce: 0.05 });
+                if (sabe > 0) poeFace(arte.escrivaoSabe, VAGA[CAIO].x, VAGA[CAIO].y, { giro: TORTA[CAIO], vira: 1, alfa: sabe, s: 1 + 0.08 * pulso(t, 2.65, 3.2) });
+                balao(CAIO, '?', passa(t, 6.5, 6.85));
+            }
+        },
+        {   // 3. O Falsificador: finge ser o Delegado, some para ele e engana no duelo
+            frases: [0, 3.6, 7.6], fim: 12.2,
+            sons: [[1.35, 'card'], [5.0, 'card'], [5.6, 'chip'], [8.75, 'click'], [10.2, 'card'], [10.9, 'chip']],
+            desenha(t) {
+                const palco = suave(passa(t, 7.7, 8.5));
+                camera(t, [[0, ...TUDO], [0.95, ...perto(DUDA, 2.1)], [3.7, ...perto(DUDA, 2.1)], [4.6, ...TUDO], [7.7, ...TUDO], [8.5, ...PALCO]]);
+                sala();
+                const cai = suave(passa(t, 1.35, 1.95)), chefe = passa(t, 5.5, 5.85), some = passa(t, 7.6, 7.9), carinha = passa(t, 6.2, 6.55) * (1 - some);
+                const noPalco = (i) => i === EVA || i === DUDA;
+                GENTE.forEach((_, i) => { if (!palco || (!noPalco(i) && i !== BETO)) aoFundo(i, palco, { aro: i === DUDA ? passa(t, 1.6, 1.95) : i === EVA ? 1 : i === BETO ? chefe : 0,
+                    luz: i === BETO ? chefe * (1 - some) * (0.6 + 0.4 * pulsa()) : 0, apaga: Math.max(noPalco(i) || i === BETO ? 0 : 0.7 * passa(t, 4.6, 5.0), noPalco(i) ? 0 : palco) }); });
+                cartas(t, { [DUDA]: { frente: arte.falsificador, verso: arte.delegado, vira: cai, brilho: pulso(t, 1.6, 3.6) * 0.8 },
+                    [EVA]: { frente: arte.delegadoChefe, vira: suave(passa(t, 5.0, 5.5)), brilho: pulso(t, 5.2, 7.4) * 0.5 },
+                    [BETO]: { frente: arte.chefe, vira: suave(passa(t, 5.6, 6.1)), brilho: chefe * 0.8 } }, { nasce: -2, some: 7.6 });
+                if (t > 3.6) { balao(EVA, 'olho', passa(t, 5.7, 6.05) * (1 - some), ARO_LEI, CREME); balao(DUDA, '?', carinha); }
+                if (!palco) return;
+                if (palco < 1) { c.save(); c.globalAlpha *= 1 - palco; pessoa(BETO, { aro: 1 }); c.restore(); }
+                penumbra(0, 0, 200, palco);
+                const baixa = 50 * suave(passa(t, 9.4, 9.9)), arma = passa(t, 8.75, 8.9), saca = 80 * (1 - mola(passa(t, 8.75, 9.1)));
+                duelista(t, EVA, vaiAte(CADEIRA[EVA], ESQUERDA, palco), 1, { s: entre(1, 1.5, palco), giro: baixa + saca, arma });
+                duelista(t, DUDA, vaiAte(CADEIRA[DUDA], DIREITA, palco), -1, { s: entre(1, 1.5, palco), giro: baixa + saca, arma, cara: entre(1, -1, passa(palco, 0.3, 0.7)) });
+                sinal(0, -34, true, passa(t, 9.9, 10.2));
+                cartaRevelada(t, arte.lei, DIREITA, 10.1);
+                balaoEm(-108, -66, -1, 'olho', passa(t, 11.3, 11.65), ARO_LEI, CREME);
+            }
+        }
+    ];
+
+    // ── O filme do Duelo: a Eva desafia o Beto ──
+    const quemDuela = (i) => i === EVA || i === BETO;
+    const DUELO = [
+        {   // 1. O revólver: sorteado no começo; depois das missões 2 e 3, desafia
+            frases: [0, 3.7], fim: 8.6,
+            sons: [[0.35, 'thud'], [2.5, 'click'], [3.3, 'chip'], [3.95, 'chip'], [4.6, 'chip'], [4.9, 'chip'], [5.2, 'chip'], [7.3, 'click']],
+            desenha(t) {
+                camera(t, [[0, ...TUDO]]);
+                sala();
+                const larg = 46, mao = { x: CADEIRA[EVA].x + 9, y: CADEIRA[EVA].y + 17 };
+                const cai = passa(t, 0.1, 0.42), roda_ = 1 - Math.pow(1 - passa(t, 0.4, 2.5), 3), leva = suave(passa(t, 2.75, 3.4)), chama = passa(t, 7.25, 7.6);
+                todos(i => ({ aro: 0, s: 1 + (i === BETO ? 0.12 * chama : 0), apaga: quemDuela(i) ? 0 : 0.75 * chama,
+                    luz: i === EVA ? Math.max(passa(t, 2.4, 2.7) * (1 - passa(t, 3.7, 4.1)), 0.6 * chama) : i === BETO ? chama * (0.65 + 0.35 * pulsa()) : 0 }));
+                missoes(t, 3.85, { 0: ['lei', 4.6], 1: ['fora', 4.9], 2: ['lei', 5.2] }, { some: 6.6, brilho: (i) => (i === 1 || i === 2 ? pulso(t, 5.4, 6.7) * (0.6 + 0.4 * pulsa(5)) : 0) });
+                // gira na mesa como uma garrafa, para na Eva e vai para a mão dela
+                const alvo = Math.atan2(CADEIRA[EVA].y, CADEIRA[EVA].x), l = entre(108, larg, leva), meio = { x: 0.5, y: 0.5 };
+                const naMao = { x: mao.x + larg * (0.5 - MAO.x), y: mao.y + larg * ALTO_DA_ARMA * (0.5 - MAO.y) }, pos = vaiAte({ x: 0, y: 0 }, naMao, leva);
+                if (cai > 0) { const e = 1 + 0.7 * (1 - freia(cai)); revolver(pos.x, pos.y - 10 * Math.sin(PI * leva), l * e, { giro: (alvo - 6 * PI * (1 - roda_)) * 180 / PI * (1 - leva), alfa: lim(cai * 3), meio }); }
+                fala([textos().expansoes.desafio], passa(t, 7.0, 7.3), [1], EVA);
+            }
+        },
+        {   // 2. O combinado: os dois abaixam a arma
+            frases: [0, 3.2, 5.6], fim: 8.9,
+            sons: [[1.0, 'click'], [1.6, 'chip'], [3.45, 'chip'], [3.95, 'taque'], [5.75, 'chip'], [6.0, 'card'], [6.8, 'card']],
+            desenha(t) {
+                const v = suave(passa(t, 0.1, 0.95));
+                camera(t, [[0, ...TUDO], [0.95, ...PALCO]]);
+                sala();
+                GENTE.forEach((_, i) => { if (!quemDuela(i)) aoFundo(i, v, { apaga: 0.75 + 0.25 * v }); });
+                penumbra(0, 0, 200, v);
+                const giro = 80 * (1 - mola(passa(t, 1.0, 1.35))) + 50 * suave(passa(t, 3.85, 4.4)), arma = passa(t, 1.0, 1.12), s = entre(1, 1.5, v);
+                duelista(t, EVA, vaiAte(CADEIRA[EVA], ESQUERDA, v), 1, { s, giro, arma, aro: 0, luz: 0.4 * v });
+                duelista(t, BETO, vaiAte(CADEIRA[BETO], DIREITA, v), -1, { s, giro, arma, aro: passa(t, 7.15, 7.5), luz: 0.4 * v });
+                for (const em of [ESQUERDA, DIREITA]) escolhas(t, em, 'lei', { nasce: 1.55, decide: 3.4, some: 5.6 });
+                sinal(0, -34, true, passa(t, 5.75, 6.05));
+                cartaRevelada(t, arte.foraSo, DIREITA, 6.0);
+                balaoEm(-108, -66, -1, 'olho', passa(t, 7.5, 7.85), CREME);
+            }
+        },
+        {   // 3. A traição, e o troco: se o outro vai atirar, atira também
+            frases: [0, 4.6], fim: 10.4,
+            sons: [[0.3, 'chip'], [1.25, 'chip'], [1.55, 'chip'], [2.1, 'taque'], [2.7, 'shot'], [3.2, 'thud'], [5.0, 'chip'], [6.6, 'chip'], [7.2, 'shot'], [7.36, 'shot'], [7.95, 'chip'], [8.1, 'card'], [8.9, 'card']],
+            desenha(t) {
+                camera(t, [[0, ...PALCO]]);
+                sala();
+                GENTE.forEach((_, i) => { if (!quemDuela(i)) aoFundo(i, 1, { apaga: 1 }); });
+                penumbra(0, 0, 200, 1);
+                const limpa = passa(t, 4.6, 4.9), volta_ = suave(passa(t, 4.65, 5.1));
+                const giroEva = 50 * suave(passa(t, 2.05, 2.5)) * (1 - volta_), pena = pulso(t, 5.0, 6.7, 0.3);
+                duelista(t, EVA, ESQUERDA, 1, { giro: giroEva, aro: 0, luz: 0.4, tiros: [7.2], treme: 3.5 * Math.sin(t * 55) * pulso(t, 2.7, 3.1, 0.08) });
+                duelista(t, BETO, DIREITA, -1, { aro: passa(t, 9.25, 9.6), luz: 0.4, tiros: [2.7, 7.36] });
+                escolhas(t, ESQUERDA, 'lei', { nasce: 0.2, decide: 1.25, some: 2.3 });
+                escolhas(t, DIREITA, 'fora', { nasce: 0.2, decide: 1.55, some: 2.3 });
+                sinal(0, -34, false, passa(t, 3.05, 3.35), 1 - limpa);
+                carimbo(textos().expansoes.traicao, 0, 84, 21, passa(t, 3.2, 3.65) * (1 - limpa), FORA, 170);
+                balaoEm(-108, -66, -1, '?', passa(t, 3.7, 4.05) * (1 - limpa));
+                // a Eva imagina o tiro do Beto
+                if (pena > 0) pensamento(-60, -86, pena, t);
+                for (const em of [ESQUERDA, DIREITA]) escolhas(t, em, 'fora', { nasce: 5.7, decide: 6.6, some: 7.75 });
+                sinal(0, -34, true, passa(t, 7.95, 8.25));
+                cartaRevelada(t, arte.foraSo, DIREITA, 8.1);
+                balaoEm(-108, -66, -1, 'olho', passa(t, 9.6, 9.95));
+            }
+        },
+        {   // 4. O revólver passa para quem foi desafiado
+            frases: [0, 2.7], fim: 5.6,
+            sons: [[1.9, 'click'], [3.0, 'tique'], [3.45, 'tique'], [3.9, 'tique'], [4.6, 'thud']],
+            desenha(t) {
+                const v = suave(passa(t, 0, 0.8)), leva = suave(passa(t, 1.0, 1.95)), nao = passa(t, 4.55, 4.85);
+                camera(t, [[0, ...PALCO], [0.8, ...TUDO]]);
+                sala();
+                const vez = (i) => { const k = [ANA, CAIO, DUDA].indexOf(i); return k < 0 ? 0 : pulso(t, 3.0 + k * 0.45, 3.6 + k * 0.45, 0.2); };
+                GENTE.forEach((_, i) => { if (!quemDuela(i)) aoFundo(i, 1 - v, { apaga: 1 - v, luz: vez(i), s: 1 + 0.1 * vez(i) }); });
+                penumbra(0, 0, 200, 1 - v);
+                const s = entre(1.5, 1, v);
+                pessoa(EVA, { em: vaiAte(ESQUERDA, CADEIRA[EVA], v), s, aro: 0, luz: 0.7 * (1 - leva), apaga: 0.75 * nao });
+                pessoa(BETO, { em: vaiAte(DIREITA, CADEIRA[BETO], v), s, aro: 0, luz: leva * (0.6 + 0.3 * pulsa()) });
+                // da mão de uma para a do outro, virando no meio do caminho
+                const larg = 46, a = { x: CADEIRA[EVA].x + 9, y: CADEIRA[EVA].y + 17 }, b = { x: CADEIRA[BETO].x - 9, y: CADEIRA[BETO].y + 17 }, lado = Math.cos(PI * leva), pos = vaiAte(a, b, leva);
+                revolver(pos.x, pos.y - 26 * Math.sin(PI * leva), larg * (1 + 0.8 * Math.sin(PI * leva)), { lado: Math.abs(lado) < 0.03 ? 0.03 : lado, giro: -14 * Math.sin(PI * leva), alfa: passa(t, 0.7, 0.95) });
+                if (nao > 0) xis(CADEIRA[EVA].x, CADEIRA[EVA].y, 17 * mola(nao), CREME, 6.5);
+            }
+        }
+    ];
+    // O balão de pensamento: um tiro vindo do outro lado.
+    function pensamento(x, y, p, t) {
+        const e = mola(lim(p));
+        c.save();
+        c.translate(x, y); c.scale(e, e);
+        for (const [cor, d] of [['rgba(16, 3, 1, 0.45)', 1.8], [CREME, 0]]) {
+            c.fillStyle = cor;
+            for (const [px, py, r] of [[-22, 0, 15], [0, -6, 19], [22, 0, 15], [0, 7, 17], [-13, 25, 4.6], [-19, 34, 2.8]]) { roda(c, px, py + d, r); c.fill(); }
+        }
+        revolver(17, 6, 34, { lado: -1 });
+        const b = pontoDaArma(17, 6, 34, -1, 0), q = (t * 1.4) % 1;
+        poe(arte.clarao, b.x - 4, b.y, 22, 22, { ex: 0.6 + 0.4 * lim(q * 4), ey: 0.6 + 0.4 * lim(q * 4), alfa: q < 0.55 ? 1 : 0 });
+        c.restore();
+    }
+
+    const FILMES = { GENERAL: CENAS, DELEGADO: DISTINTIVO, FARSANTE, REVOLVER: DUELO };
+    let filme = 'GENERAL', cenas = CENAS;
+    const frasesDe = (n) => (filme === 'GENERAL' ? textos().cenas : textos().expansoes[filme])[n];
+    const comeco = (n, k) => cenas[n].frases[k];
+    const final = (n, k) => (k < cenas[n].frases.length - 1 ? cenas[n].frases[k + 1] : cenas[n].fim);
 
     // ── Um quadro ──
     const antes = document.createElement('canvas');                     // o quadro que estava na tela, para trocar macio
     let mistura = 0;                                                    // quanto dele ainda aparece
+    // O papel tem a mesma altura no filme todo, a da frase mais comprida: em
+    // celular estreito, uma de três linhas não empurra o desenho.
+    function alturaDoPapel(papel) {
+        papel.style.minHeight = '';
+        const molde = papel.cloneNode(true), p = molde.lastElementChild;
+        molde.removeAttribute('aria-live');
+        molde.style.visibility = 'hidden';
+        papel.after(molde);
+        const alto = Math.max(...cenas.flatMap((_, n) => frasesDe(n).slice(1).map(f => { p.innerHTML = f; return molde.offsetHeight; })));
+        molde.remove();
+        if (alto) papel.style.minHeight = alto + 'px';
+    }
     function mede() {
         const r = tela.getBoundingClientRect(), k = r.width ? tela.offsetWidth / r.width : 1;
         dpr = Math.min(3.4, (window.devicePixelRatio || 1) * (window.saloonEscala || 1) / k);
         L = tela.offsetWidth;
         A = tela.offsetHeight;
         const papel = $('aula-legenda');
+        alturaDoPapel(papel);
         topo = papel.offsetTop + papel.offsetHeight;
         un = Math.min(L / 308, (A - topo) / 362);
         const l = Math.round(L * dpr), a = Math.round(A * dpr);
         if (tela.width !== l || tela.height !== a) { tela.width = l; tela.height = a; mistura = 0; }
     }
     function quadro() {
-        if (!arte.caras || !L) return;
+        if (!arte.caras || !L || (filme !== 'GENERAL' && !arte.arma)) return;
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
         c.imageSmoothingQuality = 'high';
         c.fillStyle = '#1A0502';
         c.fillRect(0, 0, L, A);
         c.save();
-        CENAS[cena].desenha(agora);
+        cenas[cena].desenha(agora);
         c.restore();
         // sombra atrás do papel da frase, para nada do desenho aparecer em volta dele
         const s = c.createLinearGradient(0, 0, 0, topo + 22);
@@ -620,7 +1082,7 @@ const Aula = (() => {
     let laco = 0, ultimo = 0;
     const $ = (id) => document.getElementById(id);
     const primeira = () => cena === 0 && frase === 0;
-    const ultima = () => cena === CENAS.length - 1 && frase === CENAS[cena].frases.length - 1;
+    const ultima = () => cena === cenas.length - 1 && frase === cenas[cena].frases.length - 1;
 
     // Vai para a frase k da cena n, no segundo t.
     function vai(n, k = 0, t = REDUCED_MOTION ? final(n, k) : comeco(n, k)) {
@@ -634,8 +1096,8 @@ const Aula = (() => {
         cena = n;
         frase = k;
         agora = t;
-        tocados = CENAS[n].sons.filter(s => s[0] < t).length;
-        const txt = textos().cenas[n], p = $('aula-frase');
+        tocados = cenas[n].sons.filter(s => s[0] < t).length;
+        const txt = frasesDe(n), p = $('aula-frase');
         $('aula-titulo').textContent = `${n + 1}. ${txt[0]}`;
         p.innerHTML = txt[1 + k];
         p.classList.remove('entra');
@@ -646,7 +1108,7 @@ const Aula = (() => {
         mostra();
     }
     function mostra() {
-        const s = CENAS[cena], ini = comeco(cena, frase), fim = final(cena, frase);
+        const s = cenas[cena], ini = comeco(cena, frase), fim = final(cena, frase);
         const p = (frase + lim((agora - ini) / (fim - ini))) / s.frases.length;
         [...$('aula-barras').children].forEach((b, i) => { b.firstChild.style.transform = `scaleX(${i < cena ? 1 : i > cena ? 0 : p.toFixed(4)})`; });
         $('aula-proximo').classList.toggle('chama', agora >= fim);      // já dá para seguir
@@ -654,15 +1116,15 @@ const Aula = (() => {
     }
     function adiante() {
         if (ultima()) return closeTutorial();
-        if (frase < CENAS[cena].frases.length - 1) vai(cena, frase + 1); else vai(cena + 1);
+        if (frase < cenas[cena].frases.length - 1) vai(cena, frase + 1); else vai(cena + 1);
     }
     function volta() {
         if (primeira()) return;
-        if (frase > 0) vai(cena, frase - 1); else vai(cena - 1, CENAS[cena - 1].frases.length - 1);
+        if (frase > 0) vai(cena, frase - 1); else vai(cena - 1, cenas[cena - 1].frases.length - 1);
     }
     // Passam `d` segundos. A animação para no fim da frase; `vida` segue.
     function anda(d) {
-        const s = CENAS[cena];
+        const s = cenas[cena];
         vida += d;
         mistura = Math.max(0, mistura - d / 0.35);
         agora = Math.min(final(cena, frase), agora + d * RITMO);
@@ -679,12 +1141,15 @@ const Aula = (() => {
     function para() { cancelAnimationFrame(laco); laco = 0; }
 
     return {
-        CENAS, prepara, vai, anda, para, adiante, volta, final,
+        CENAS, FILMES, prepara, vai, anda, para, adiante, volta, final,
         onde: () => [cena, frase, agora],
-        async abre() {
+        tem: (qual) => !!FILMES[qual],
+        async abre(qual = 'GENERAL') {
+            filme = qual;
+            cenas = FILMES[qual];
             tela = $('aula-palco');
             c = tela.getContext('2d');
-            $('aula-barras').innerHTML = CENAS.map(() => '<i><b></b></i>').join('');
+            $('aula-barras').innerHTML = cenas.map(() => '<i><b></b></i>').join('');
             // Tocar na mesa também passa; do lado esquerdo, volta.
             tela.onclick = (e) => {
                 const r = tela.getBoundingClientRect();
@@ -693,9 +1158,13 @@ const Aula = (() => {
             $('aula-proximo').onclick = adiante;
             $('aula-volta').onclick = volta;
             mede();
-            mistura = vida = 0;
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            c.clearRect(0, 0, tela.width, tela.height);                 // nada do filme anterior enquanto as peças chegam
+            mistura = vida = cena = agora = 0;
             vai(0);
             await prepara();
+            if (qual !== 'GENERAL') await preparaExtras();
+            if (filme !== qual) return;                                 // já abriram outro
             para();
             mede();
             vai(0);

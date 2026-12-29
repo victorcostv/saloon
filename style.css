@@ -159,9 +159,17 @@ body {
     justify-content: center;
     align-items: center;
     -webkit-tap-highlight-color: transparent;
+    /* É um jogo, não uma página: segurar o dedo num texto não seleciona, e numa
+       imagem não abre o menu de salvar. Só os campos de escrever (e o aviso do
+       feedback, que traz o e-mail) continuam selecionáveis. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
+input, textarea { -webkit-user-select: text; user-select: text; }
+img { -webkit-user-drag: none; }
 
 /* ── Cenário ──
    A arte do trailer atrás de cada tela. A cena vem de ajustaCenario (fx.js)
@@ -1195,7 +1203,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     gap: 0.5rem;
     color: var(--silhueta);
 }
-.face-extra.revolver-line svg { width: 2em; height: 2em; flex-shrink: 0; }
+.face-extra.revolver-line svg { width: 3.8em; height: auto; flex-shrink: 0; }
 
 /* ════════════════════════════════════════════
    TELA "PASSE O CELULAR" (duelo)
@@ -1962,7 +1970,7 @@ body.sl-na-rua #cenario { animation: chegaNaRua 1.2s cubic-bezier(0.2, 0.7, 0.2,
 .aula-legenda p.entra { animation: fraseEntra 0.28s ease-out; }
 .aula-legenda b { font-weight: 800; }
 .aula-legenda b.lei { color: var(--lei-tinta); }
-.aula-legenda b.fora { color: var(--fora-tinta); }
+.aula-legenda b.fora { color: var(--fora-tinta); white-space: nowrap; }
 @keyframes fraseEntra { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
 #screen-tutorial .setup-actions { margin-top: 0; padding-top: 0.75rem; gap: 0.5rem; }
 #screen-tutorial .action-row .btn { min-height: 3.75rem; font-size: 1.1rem; padding: 0 0.625rem; }
@@ -2643,20 +2651,23 @@ body.suspense-dim::after {
 .dc-lado .sheriff-plaque { position: relative; max-width: 100%; margin-top: 0.875rem; font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dc-x { font-family: var(--font-titulo); font-size: 2.2rem; color: var(--creme); -webkit-text-stroke: 0.08em var(--silhueta); paint-order: stroke fill; text-shadow: 0 0.06em 0 var(--silhueta); margin: 0 -0.375rem 5.625rem; animation: carimbo 0.5s cubic-bezier(0.25, 0.9, 0.35, 1) calc(1.5s + var(--passagem, 0s)) both; }
 
-.dc-arma { position: absolute; right: -1.25rem; bottom: -0.5rem; width: 56%; z-index: 2; filter: drop-shadow(0 0.3125rem 0.375rem rgba(42, 11, 6, 0.45)); }
-.vira .dc-arma { right: auto; left: -1.25rem; transform: scaleX(-1); }
-.dc-gira { position: relative; display: block; transform-origin: 20% 82%; animation: sacaArma 0.42s cubic-bezier(0.2, 1.5, 0.35, 1) calc(1.25s + var(--passagem, 0s)) both; }
+.dc-arma { position: absolute; right: -1.375rem; bottom: -0.8125rem; width: 80%; z-index: 2; filter: drop-shadow(0 0.3125rem 0.375rem rgba(42, 11, 6, 0.45)); }
+.vira .dc-arma { right: auto; left: -1.375rem; transform: scaleX(-1); }
+.dc-gira { position: relative; display: block; transform-origin: 17% 72%; animation: sacaArma 0.42s cubic-bezier(0.2, 1.5, 0.35, 1) calc(1.25s + var(--passagem, 0s)) both; }
 .dc-gira > svg { display: block; width: 100%; height: auto; }
-.dc-clarao { position: absolute; left: 97%; top: 36%; width: calc(var(--dc) * 0.58); height: calc(var(--dc) * 0.58); margin: calc(var(--dc) * -0.29) 0 0 calc(var(--dc) * -0.16); opacity: 0; }
+.dc-clarao { position: absolute; left: 97%; top: 20%; width: calc(var(--dc) * 0.58); height: calc(var(--dc) * 0.58); margin: calc(var(--dc) * -0.29) 0 0 calc(var(--dc) * -0.16); opacity: 0; }
 .dc-clarao svg, .dc-nuvem svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.dc-fumo { position: absolute; left: 97%; top: 30%; width: calc(var(--dc) * 0.2); height: calc(var(--dc) * 0.38); margin: calc(var(--dc) * -0.38) 0 0 calc(var(--dc) * -0.08); opacity: 0; transform-origin: 40% 100%; }
+.dc-fumo { position: absolute; left: 97%; top: 15%; width: calc(var(--dc) * 0.2); height: calc(var(--dc) * 0.38); margin: calc(var(--dc) * -0.38) 0 0 calc(var(--dc) * -0.08); opacity: 0; transform-origin: 40% 100%; }
 .dc-fumo svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dc-meio { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; }
 .dc-meio .dc-clarao { left: 0; top: 0; width: calc(var(--dc) * 1.27); height: calc(var(--dc) * 1.27); margin: calc(var(--dc) * -0.635) 0 0 calc(var(--dc) * -0.635); }
 .dc-nuvem { position: absolute; width: calc(var(--dc) * 1.57); height: calc(var(--dc) * 1.08); margin: calc(var(--dc) * -0.54) 0 0 calc(var(--dc) * -0.785); opacity: 0; }
 /* Num celular só não há retratos: as armas crescem. */
-.so-armas { gap: 2.5rem; --dc: 6.5rem; }
+.so-armas { gap: 1.5rem; --dc: 8rem; }
 .so-armas .dc-arma { position: relative; display: block; right: 0; left: 0; bottom: 0; width: 100%; }
+/* O clarão e a fumaça da traição ficam na altura das armas, sem cobrir os nomes. */
+.so-armas .dc-meio { top: 35%; }
+.so-armas .dc-nuvem { width: calc(var(--dc) * 1.32); height: calc(var(--dc) * 0.91); margin: calc(var(--dc) * -0.455) 0 0 calc(var(--dc) * -0.66); }
 
 /* o desfecho */
 .fim .dc-lado, .fim .dc-lado .retrato, .fim .dc-corpo, .fim .dc-gira { animation: none; }
@@ -2666,10 +2677,12 @@ body.suspense-dim::after {
 .atiraram::before, .traicao::before { animation: lampejo 0.36s linear var(--t); }
 .atiraram .dc-corpo, .traicao .dc-corpo { animation: recuaEsq 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) var(--t) both; }
 .atiraram .vira .dc-corpo, .traicao .vira .dc-corpo { animation-name: recuaDir; }
+/* Sem retrato, a arma abaixada sobe um pouco: o cano não cobre o nome. */
+.so-armas.baixaram .dc-gira { rotate: 48deg; translate: 3% -20%; }
 .atiraram .dc-gira { animation: coice 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) var(--t) both; }
 .atiraram .dc-lado .dc-clarao, .traicao .dc-meio .dc-clarao { animation: estrela 0.34s ease-out var(--t); }
 .atiraram .dc-fumo { animation: fumaca 2s ease-out calc(var(--t) + 0.16s) 2; }
-.baixaram .dc-gira { rotate: 66deg; translate: 2% 8%; animation: baixaArma 0.7s cubic-bezier(0.3, 1.25, 0.5, 1) var(--t) both; }
+.baixaram .dc-gira { rotate: 50deg; translate: 3% -2%; animation: baixaArma 0.7s cubic-bezier(0.3, 1.25, 0.5, 1) var(--t) both; }
 .traicao { --t2: var(--t); }
 .traicao .dc-gira { opacity: 0; animation: someArma 0.12s linear calc(var(--t) + 0.14s) both; }
 .traicao .dc-nuvem { animation: nuvem 2.1s ease-out calc(var(--t) + 0.05s); }
@@ -2691,7 +2704,7 @@ body.suspense-dim::after {
 @keyframes encaraEsq { to { translate: 0.3125rem 0; rotate: 2deg; } }
 @keyframes encaraDir { to { translate: -0.3125rem 0; rotate: -2deg; } }
 @keyframes sacaArma { from { opacity: 0; rotate: 80deg; translate: -10% 30%; } }
-@keyframes coice { 16% { rotate: -26deg; translate: -14% 2%; } }
+@keyframes coice { 16% { rotate: -21deg; translate: -7% 2%; } }
 @keyframes recuaEsq { 16% { translate: -0.5625rem 0; rotate: -4deg; } }
 @keyframes recuaDir { 16% { translate: 0.5625rem 0; rotate: 4deg; } }
 @keyframes baixaArma { from { rotate: 0deg; translate: 0 0; } }
@@ -2715,7 +2728,7 @@ body.suspense-dim::after {
 #online-duel-action-waiting { display: flex; flex-direction: column; }
 
 /* Num celular só não há personagens: fica o revólver sobre a cena. */
-.mira-duelo { display: block; width: 10.5rem; margin: auto; filter: drop-shadow(0 0.5rem 0.75rem rgba(42, 11, 6, 0.5)); animation: cartaFlutua 3.4s ease-in-out infinite; }
+.mira-duelo { display: block; width: 15rem; margin: auto; filter: drop-shadow(0 0.5rem 0.75rem rgba(42, 11, 6, 0.5)); animation: cartaFlutua 3.4s ease-in-out infinite; }
 .mira-duelo svg { display: block; width: 100%; height: auto; }
 
 /* Enquanto alguém decide sozinho (o xerife monta a equipe, o dono do
@@ -3384,7 +3397,7 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
 /* Votação online: a equipe em pílulas, como no jogo local. */
 
 /* Espera do tiro do Chefe: a arte do revólver no lugar do emoji. */
-.mira-chefe { display: block; width: 7.5rem; margin: 0 auto 0.5rem; filter: drop-shadow(0 0.375rem 0.625rem rgba(42, 11, 6, 0.5)); }
+.mira-chefe { display: block; width: 11rem; margin: 0 auto 0.5rem; filter: drop-shadow(0 0.375rem 0.625rem rgba(42, 11, 6, 0.5)); }
 .mira-chefe svg { display: block; width: 100%; height: auto; }
 /* Fim de jogo online: linhas compactas, como no jogo local. */
 .reveal-li { padding: 0.3125rem 1rem 0.3125rem 0.5rem !important; }
@@ -3619,7 +3632,7 @@ html.ipad .so-armas { --dc: 10rem; gap: 3.5rem; }
     html.ipad .td-baixo > .card p { margin: 0; }
 }
 html.ipad .dc-lado .sheriff-plaque { font-size: 1.4rem; }
-html.ipad .mira-duelo { width: 14.375rem; }
+html.ipad .mira-duelo { width: 20rem; }
 
 /* A vez de cada um: nome, carta e fichas. */
 @media (min-width: 500px) {

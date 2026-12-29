@@ -213,7 +213,7 @@ function renderScreenLobby(code, sala) {
         const falta = chave === 'farsante' && !extras.roles;
         const ligada = !!extras[chave] && !falta;
         return `<button type="button" class="tl-exp${ligada ? ' ligada' : ''}${falta ? ' falta' : ''}" data-exp="${chave}" aria-pressed="${ligada}">
-            <img class="rule-icon" src="images/extras/${arte}.jpg" alt=""><span class="tl-exp-nome" ${letras(nome)}>${nome}</span>
+            <img class="rule-icon" src="images/extras/${arte}.svg" alt=""><span class="tl-exp-nome" ${letras(nome)}>${nome}</span>
             <span class="tl-exp-estado">${t(falta ? 'farsante_req' : ligada ? 'exp_on' : 'exp_off')}</span></button>`;
     }).join('');
     document.querySelectorAll('#screen-lobby-expansions .tl-exp').forEach(b => { b.onclick = () => toggleScreenExpansion(code, b.dataset.exp); });
