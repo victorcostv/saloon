@@ -46,7 +46,7 @@ const Inicio = (() => {
     const pecas = () => ({
         marca: document.querySelector('.inicio-marca'),
         cards: [...document.querySelectorAll('#screen-mode-select .modo-card')],
-        ajuda: document.querySelector('#screen-mode-select .como-jogar'),
+        ajuda: document.querySelector('#screen-mode-select :is(.inicio-links, .como-jogar)'),   // no site, com o link da App Store
         menu: $('btn-hamburger')
     });
 

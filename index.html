@@ -22,10 +22,21 @@
         };
         ajustaTela();
         window.addEventListener('resize', ajustaTela);
+
+        /* O link da App Store (.link-loja) fica no menu e, só no iPhone, também na
+           primeira tela. Ele abre em outra aba, para não derrubar a partida; no
+           iPhone e no iPad não precisa, porque a loja abre por cima do jogo. */
+        (function (ua) {
+            const iphone = /iPhone/.test(ua);
+            const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            if (iphone) document.documentElement.classList.add('iphone');
+            if (iphone || ipad) document.addEventListener('DOMContentLoaded', () =>
+                document.querySelectorAll('.link-loja').forEach((a) => a.removeAttribute('target')));
+        })(navigator.userAgent);
     </script>
-    <link rel="stylesheet" href="style.css?v=my91zx81">
-    <link rel="stylesheet" href="telao.css?v=my91zx81">
-    <link rel="stylesheet" href="web.css?v=my91zx81">
+    <link rel="stylesheet" href="style.css?v=my9a83qn">
+    <link rel="stylesheet" href="telao.css?v=my9a83qn">
+    <link rel="stylesheet" href="web.css?v=my9a83qn">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -93,6 +104,11 @@
             <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="#FFF1D8"/><path d="M3.8 7.2l8.2 6 8.2-6"/></svg></span>
             <span class="menu-txt" data-i18n="send_feedback">Enviar feedback</span>
         </button>
+        <!-- Só no site. -->
+        <a class="menu-btn link-loja" href="https://apps.apple.com/app/id6816717098" target="_blank" rel="noopener" aria-label="Baixar o Saloon na App Store" data-i18n-aria="app_store_link">
+            <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5.2" y="2.2" width="13.6" height="19.6" rx="3" fill="#FFF1D8"/><path d="M12 6.8v7.4M8.8 11.3l3.2 3.2 3.2-3.2M10.4 18.4h3.2"/></svg></span>
+            <span class="menu-txt">App Store</span>
+        </a>
 
         <button id="menu-home-btn" class="menu-btn menu-home">
             <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.2V20h4.6v-5.2h3.8V20h4.6v-9.8L12 4.6z" fill="#FFF1D8"/><path d="M3 11.8l9-7.6 9 7.6"/></svg></span>
@@ -434,7 +450,11 @@
         </div>
         <h2 class="sr-only" data-i18n="choose_mode">Como vão jogar?</h2>
         <div class="setup-actions">
-            <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
+            <!-- Só no site, e só no iPhone: a App Store ao lado do "Como jogar". -->
+            <div class="inicio-links">
+                <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
+                <a class="como-jogar link-loja" href="https://apps.apple.com/app/id6816717098" rel="noopener" aria-label="Baixar o Saloon na App Store" data-i18n-aria="app_store_link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.2M7.2 10.2l4.8 4.8 4.8-4.8M4.5 20.3h15"/></svg><span>App Store</span></a>
+            </div>
             <div class="modos">
                 <button type="button" id="btn-mode-online" class="modo-card" data-i18n="mode_online">Online</button>
                 <button type="button" id="btn-mode-offline" class="modo-card"><span class="no-celular" data-i18n="mode_offline">Um só celular</span><span class="no-grande" data-i18n="mode_offline_big">Um só aparelho</span></button>
@@ -877,19 +897,19 @@
 
 </div>
 
-<script src="i18n.js?v=my91zx81"></script>
-<script src="i18n-telao.js?v=my91zx81"></script>
-<script src="i18n-web.js?v=my91zx81"></script>
-<script src="art.js?v=my91zx81"></script>
-<script src="fx.js?v=my91zx81"></script>
-<script src="inicio.js?v=my91zx81"></script>
-<script src="aula.js?v=my91zx81"></script>
-<script src="app.js?v=my91zx81"></script>
-<script src="firebase-init.js?v=my91zx81"></script>
-<script src="estatisticas.js?v=my91zx81"></script>
-<script src="personagem.js?v=my91zx81"></script>
-<script src="online.js?v=my91zx81"></script>
-<script src="qrcode.js?v=my91zx81"></script>
-<script src="screen.js?v=my91zx81"></script>
+<script src="i18n.js?v=my9a83qn"></script>
+<script src="i18n-telao.js?v=my9a83qn"></script>
+<script src="i18n-web.js?v=my9a83qn"></script>
+<script src="art.js?v=my9a83qn"></script>
+<script src="fx.js?v=my9a83qn"></script>
+<script src="inicio.js?v=my9a83qn"></script>
+<script src="aula.js?v=my9a83qn"></script>
+<script src="app.js?v=my9a83qn"></script>
+<script src="firebase-init.js?v=my9a83qn"></script>
+<script src="estatisticas.js?v=my9a83qn"></script>
+<script src="personagem.js?v=my9a83qn"></script>
+<script src="online.js?v=my9a83qn"></script>
+<script src="qrcode.js?v=my9a83qn"></script>
+<script src="screen.js?v=my9a83qn"></script>
 </body>
 </html>

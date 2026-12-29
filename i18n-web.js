@@ -7,30 +7,35 @@
 (function () {
     const SITE = {
         pt: {
+            app_store_link: 'Baixar o Saloon na App Store',
             mode_online_sub: 'Cada um no seu celular, ou com uma TV de telão',
             party_btn_sub: 'Usar como telão',
             party_confirm_text: 'Este aparelho vira o telão e sai da lista de jogadores. Quem for jogar entra pelo próprio celular.',
             party_confirm_text_local: 'Este aparelho vira o telão e não joga. Cada um entra pelo próprio celular, com o QR code.'
         },
         en: {
+            app_store_link: 'Get Saloon on the App Store',
             mode_online_sub: 'Everyone on their own phone, or with a TV as the big screen',
             party_btn_sub: 'Use as big screen',
             party_confirm_text: 'This device becomes the big screen and leaves the player list. Everyone plays on their own phone.',
             party_confirm_text_local: 'This device becomes the big screen and does not play. Everyone joins from their own phone with the QR code.'
         },
         es: {
+            app_store_link: 'Descargar Saloon en la App Store',
             mode_online_sub: 'Cada uno en su móvil, o con una TV como pantalla grande',
             party_btn_sub: 'Usar como pantalla',
             party_confirm_text: 'Este dispositivo se convierte en la pantalla grande y sale de la lista de jugadores. Cada jugador entra desde su propio móvil.',
             party_confirm_text_local: 'Este dispositivo se convierte en la pantalla grande y no juega. Cada uno entra desde su propio móvil, con el código QR.'
         },
         fr: {
+            app_store_link: 'Télécharger Saloon dans l\'App Store',
             mode_online_sub: 'Chacun sur son téléphone, ou avec une télé comme grand écran',
             party_btn_sub: 'Utiliser comme écran',
             party_confirm_text: 'Cet appareil devient le grand écran et quitte la liste des joueurs. Chacun rejoint la partie avec son propre téléphone.',
             party_confirm_text_local: 'Cet appareil devient le grand écran et ne joue pas. Chacun rejoint la partie avec son propre téléphone, grâce au QR code.'
         },
         de: {
+            app_store_link: 'Saloon im App Store laden',
             mode_online_sub: 'Jeder am eigenen Handy, oder mit einem Fernseher als Bildschirm',
             party_btn_sub: 'Als Bildschirm nutzen',
             party_confirm_text: 'Dieses Gerät wird zum großen Bildschirm und verlässt die Spielerliste. Alle spielen auf dem eigenen Handy mit.',
