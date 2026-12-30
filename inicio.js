@@ -4,7 +4,8 @@
 //
 // A primeira tela é o saloon por dentro, em três camadas (images/inicio/): a
 // sala, com o vão da porta aberto; as duas folhas da porta; e, na frente, a
-// mesa com o bando. As medidas daqui são em pixels da arte (1206 × 1269).
+// mesa com o bando, que é quem se mexe (bando.js). As medidas daqui são em
+// pixels da arte (1206 × 1269).
 //
 //   Inicio.abre()          o salão acende; logo depois o nome entra com a primeira
 //                          nota da guitarra, e os botões chegam com as outras
@@ -23,10 +24,11 @@ const Inicio = (() => {
     const mola = (x) => 1 + 2.9 * Math.pow(x - 1, 3) + 1.9 * Math.pow(x - 1, 2);
     const $ = (id) => document.getElementById(id);
 
-    // O pedaço da arte em cada arquivo (colunas x0 a x1 e quanto teto sobra).
+    // O pedaço da arte em cada arquivo: colunas x0 a x1, quanto teto sobra e o
+    // tamanho da mesa dentro da folha dela, em pixels (w × h).
     const CORTES = {
-        pe:    { x0: 180, x1: 1036, teto: 420, sala: 'sala.jpg', mesa: 'mesa.png' },
-        larga: { x0: 0, x1: 1206, teto: 190, sala: 'sala-larga.jpg', mesa: 'mesa-larga.png' }
+        pe:    { x0: 180, x1: 1036, teto: 420, sala: 'sala.jpg', mesa: 'mesa.webp', w: 1370, h: 1198 },
+        larga: { x0: 0, x1: 1206, teto: 190, sala: 'sala-larga.jpg', mesa: 'mesa-larga.webp', w: 2412, h: 1498 }
     };
     const PORTA = { x: 502.4, y: 500 };          // para onde a câmera anda
     const NOTAS = [0.12, 0.29, 0.48];            // as três notas da guitarra (sounds/abertura.m4a)
@@ -73,9 +75,9 @@ const Inicio = (() => {
         });
         brilho = cria('sl-brilho', sala);
         mesa = cria('sl-camada', raiz);
-        mesa.fundo = cria('sl-arte', mesa, 'img');
+        mesa.fundo = Bando.monta(mesa);
         mesa.chao = cria('sl-chao', mesa);
-        sala.fundo.alt = mesa.fundo.alt = '';
+        sala.fundo.alt = '';
         veu = cria('sl-veu', raiz);
         po = cria('sl-po', raiz, 'canvas');
         tinta = po.getContext('2d');
@@ -83,6 +85,9 @@ const Inicio = (() => {
         luz = $('salao-luz');
         mede();
         window.addEventListener('resize', () => { mede(); if (!laco) desenha(); });
+        const acorda = () => { if (modo === 'parado' && naTela()) anda(); };
+        document.addEventListener('pointerdown', acorda, { passive: true });
+        document.addEventListener('visibilitychange', acorda);
     }
 
     // Onde a arte cai em cada tela. Em pé, aparece da mão do pistoleiro da
@@ -98,7 +103,7 @@ const Inicio = (() => {
         if (c !== corte) {
             corte = c;
             sala.fundo.src = 'images/inicio/' + c.sala;
-            mesa.fundo.src = 'images/inicio/' + c.mesa;
+            Bando.veste(c);
         }
         esq = L / 2 - 607 * k;
         const alto = celular ? 0.352 : emPe ? 0.36 : Math.max(0.2, 0.30 - 0.09 * (r - 1.33));
@@ -110,7 +115,7 @@ const Inicio = (() => {
             if (alt) e.style.height = alt * k + 'px';
         };
         poe(sala.fundo, c.x0, -c.teto, c.x1 - c.x0);
-        poe(mesa.fundo, c.x0, 520, c.x1 - c.x0);
+        poe(mesa.fundo, c.x0, 520 - Bando.folga, c.x1 - c.x0);
         poe(sala.chao, c.x0, 1267, c.x1 - c.x0, 900);
         poe(mesa.chao, c.x0, 1267, c.x1 - c.x0, 900);
         poe(folhas[0].vao, 415.6, 434, 87, 162);
@@ -179,6 +184,7 @@ const Inicio = (() => {
 
     function desenha() {
         const t = relogio, d = relogio - inicioDoModo, p = pecas();
+        Bando.desenha(t);
         if (modo === 'abrindo') {
             // Primeiro o salão, saindo do escuro. O nome entra com a primeira
             // nota; a luz da porta pulsa em cada uma.
@@ -252,12 +258,15 @@ const Inicio = (() => {
     // ── O relógio ───────────────────────────────
     let ultimo = 0;
     function passo(agora) {
+        laco = requestAnimationFrame(passo);
+        // Para poupar bateria: meio minuto sem ninguém tocar, metade dos
+        // quadros; cinco minutos, ou fora do salão, não há o que desenhar.
+        const quieto = modo === 'parado' ? agora - ocioso : 0;
+        if (quieto > 30000 && agora - ultimo < 30) return;
+        if (modo === 'parado' && (!naTela() || quieto > 300000)) return para();
         // Um quadro atrasado (o app voltou do fundo) não pula a animação.
         relogio += Math.min(0.05, Math.max(0, (agora - ultimo) / 1000));
         ultimo = agora;
-        laco = requestAnimationFrame(passo);
-        // Fora do salão, ou parado há meio minuto, não há o que desenhar.
-        if (modo === 'parado' && (!naTela() || agora - ocioso > 30000)) return para();
         desenha();
     }
     function anda() {
@@ -326,7 +335,8 @@ const Inicio = (() => {
             await Promise.race([
                 Promise.all([
                     document.fonts ? document.fonts.ready.catch(() => {}) : null,
-                    ...(raiz ? [sala.fundo, mesa.fundo, ...folhas].map(pronto) : []),
+                    ...(raiz ? [sala.fundo, ...folhas].map(pronto) : []),
+                    raiz && Bando.pronto(),
                     window.saloonSplash
                 ]),
                 new Promise(ok => setTimeout(ok, 2500))
@@ -336,6 +346,7 @@ const Inicio = (() => {
             if (REDUCED_MOTION || !raiz || !naTela()) return descansa();
             guitarra = Infinity;
             comeca('abrindo');
+            Bando.alguemEntrou();
             // No navegador, o som quase nunca pode tocar antes de um toque.
             const comSom = await AudioManager.preparaAbertura(window.Capacitor ? 450 : 150);
             if (modo !== 'abrindo') return;
@@ -373,7 +384,7 @@ const Inicio = (() => {
                 if (velha) velha.style.transition = velha.style.opacity = '';
                 mede();
                 ir();
-                if (naTela()) { comeca('voltando'); desenha(); }
+                if (naTela()) { comeca('voltando'); Bando.alguemEntrou(); desenha(); }
                 else descansa();
             }, 95);
         },
