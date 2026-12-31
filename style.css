@@ -2550,7 +2550,6 @@ body.suspense-dim::after {
 .rule-req { color: var(--fora); }
 .mode-card.disabled-card .rule-troca > :not(.rule-req),
 .mode-card:not(.disabled-card) .rule-req { opacity: 0; visibility: hidden; }
-#screen-setup-advanced:lang(de) .rule-title { font-size: 1.2rem; letter-spacing: 0.03em; }   /* HOCHSTAPLER encostava no "i" */
 .mode-card.shake-req { animation: shakeReq 0.5s ease; }
 @keyframes shakeReq {
     0%,100% { transform: translateX(0); }
@@ -2561,6 +2560,34 @@ body.suspense-dim::after {
 
 /* Requisito não atendido: o cartão fica apagado. */
 .mode-card.disabled-card { filter: opacity(0.5); }   /* filter, não opacity: a entrada anima a opacidade */
+
+/* "Um só celular" numa coluna estreita (iPhone SE no navegador, celular com zoom de
+   tela): o "i" ficava por cima do nome da expansão. --falta é quanto a coluna tem a
+   menos que 22.5rem, e o cartão encolhe com ela. Na coluna normal, nada muda. */
+#screen-setup-advanced {
+    --falta: clamp(0rem, calc(22.5rem - var(--coluna)), 6.5rem);
+    --nome: 1.35rem;
+    --entre: 0.06em;
+}
+#screen-setup-advanced:lang(de) { --nome: 1.2rem; --entre: 0.03em; }   /* HOCHSTAPLER */
+#screen-setup-advanced .mode-card {
+    gap: calc(0.875rem - var(--falta) * 0.07);
+    padding-left: calc(1rem - var(--falta) * 0.08);
+    padding-right: calc(1rem - var(--falta) * 0.06);
+}
+#screen-setup-advanced .card-icon-container { width: calc(3.875rem - var(--falta) * 0.2); height: calc(3.875rem - var(--falta) * 0.2); }
+#screen-setup-advanced .rule-title {
+    font-size: calc(var(--nome) - var(--falta) * 0.05);
+    letter-spacing: max(0em, calc(var(--entre) - var(--falta) * 0.008));
+}
+#screen-setup-advanced .info-btn { width: calc(1.75rem - var(--falta) * 0.04); height: calc(1.75rem - var(--falta) * 0.04); }
+#screen-setup-advanced .custom-checkbox {
+    --trilho: calc(3.25rem - var(--falta) * 0.1);
+    --altura: calc(2rem - var(--falta) * 0.06);
+    width: var(--trilho); height: var(--altura);
+}
+#screen-setup-advanced .custom-checkbox::after { width: calc(var(--altura) - 0.5rem); height: calc(var(--altura) - 0.5rem); }
+#screen-setup-advanced .hidden-check:checked + .custom-checkbox::after { transform: translateX(calc(var(--trilho) - var(--altura))); }
 
 /* Subtítulo do nome da expansão (os personagens) */
 .rule-sub {
