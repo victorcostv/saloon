@@ -9,6 +9,8 @@
     <link rel="icon" href="../images/icon.png">
     <link rel="apple-touch-icon" href="../images/icon.png">
     <!-- Página do dono do jogo: lê partidas/ (gravadas pelo estatisticas.js, no app e no site).
+         Duas abas: Partidas, que abre primeiro, com a lista de todas; e Dados, com os números
+         e os gráficos do período escolhido.
          O código é público, os dados não: só a conta liberada nas regras do banco lê. -->
     <style>
         @font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('../fonts/barlow-latin-500.woff2') format('woff2'); }
@@ -27,8 +29,11 @@
         button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
         :focus-visible { outline: 3px solid #EA7A1C; outline-offset: 2px; border-radius: 8px; }
 
-        header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+        header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
         h1 { font: 400 1.5rem/1.15 'Ultra', serif; }
+        .abas { display: flex; gap: 24px; }
+        .abas button { min-height: 48px; font: 400 1.375rem/1.15 'Ultra', serif; color: var(--tinta); border-bottom: 4px solid transparent; }
+        .abas button[aria-current] { color: var(--silhueta); border-color: currentColor; }
         #sair { color: var(--tinta); padding: 10px 0 10px 10px; text-decoration: underline; text-underline-offset: 3px; }
 
         .periodo { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -68,6 +73,9 @@
         .partida .fim { text-align: right; font-variant-numeric: tabular-nums; }
         .partida .fim.nao { color: var(--fora); }
         .partida small { grid-column: 2 / -1; font-size: 0.875rem; color: var(--tinta); }
+        .ligadas { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 0.875rem; }
+        .ligadas span { display: flex; align-items: center; gap: 6px; }
+        .ligadas img { width: 24px; height: 24px; border-radius: 50%; }
         .aparelho { border-top: 1px solid var(--filete); }
         .aparelho:first-child { border-top: 0; }
         .aparelho summary { display: grid; grid-template-columns: 1.6em 1fr auto 1em; gap: 2px 8px; align-items: baseline; padding: 10px 0; cursor: pointer; list-style: none; }
@@ -87,7 +95,7 @@
         #entrada p { margin: 10px 0 22px; color: var(--tinta); }
         #entrar { min-height: 54px; padding: 0 28px; border-radius: 16px; background: var(--silhueta); color: var(--creme); font-weight: 700; }
         #aviso { color: var(--fora); min-height: 1.5em; margin-top: 14px; }
-        #dados.carregando { opacity: 0.5; }
+        #painel.carregando { opacity: 0.5; }
     </style>
 </head>
 <body>
@@ -99,35 +107,42 @@
         <p id="aviso" role="alert"></p>
     </section>
 
-    <div id="dados" hidden>
-        <header><h1>Partidas do Saloon</h1><button id="sair">Sair</button></header>
-        <div class="periodo" role="group" aria-label="Período">
-            <button data-dias="1">Hoje</button><button data-dias="7">7 dias</button><button data-dias="30">30 dias</button><button data-dias="0">Tudo</button>
+    <div id="painel" hidden>
+        <header>
+            <nav class="abas" aria-label="Abas"><button data-aba="partidas">Partidas</button><button data-aba="dados">Dados</button></nav>
+            <button id="sair">Sair</button>
+        </header>
+
+        <section id="aba-partidas"><div id="lista"></div><button class="mais" id="mais" hidden>Mostrar mais</button></section>
+
+        <div id="aba-dados">
+            <div class="periodo" role="group" aria-label="Período">
+                <button data-dias="1">Hoje</button><button data-dias="7">7 dias</button><button data-dias="30">30 dias</button><button data-dias="0">Tudo</button>
+            </div>
+            <div class="datas">
+                <label>De <input type="date" id="de"></label>
+                <label>Até <input type="date" id="ate"></label>
+            </div>
+            <section class="numeros">
+                <div class="maior"><b id="n-partidas">0</b><span id="r-partidas">partidas começaram</span></div>
+                <div><b id="n-terminaram">0</b><span id="r-terminaram">terminaram</span></div>
+                <div><b id="n-duracao">0</b><span>duração típica</span></div>
+                <div><b id="n-aparelhos">0</b><span id="r-aparelhos">aparelhos jogaram no app</span></div>
+                <div><b id="n-voltaram">0</b><span id="r-voltaram">jogaram no app em mais de um dia</span></div>
+            </section>
+            <section class="grafico"><h2>App ou site</h2><div class="linhas" id="origens"></div></section>
+            <section class="grafico"><h2>Quem mais joga no app</h2><div id="ranking"></div><button class="mais" id="mais-ranking" hidden>Mostrar todos</button></section>
+            <section class="grafico"><h2>Modo</h2><div class="linhas" id="modos"></div></section>
+            <section class="grafico"><h2>País</h2><div class="linhas" id="paises"></div></section>
+            <section class="grafico"><h2>Expansões ligadas</h2><div class="linhas" id="expansoes"></div></section>
+            <section class="grafico"><h2>Pessoas por partida</h2><div class="linhas" id="pessoas"></div></section>
+            <section class="grafico">
+                <h2>Hora em que começam</h2>
+                <div class="horas" id="horas"></div>
+                <div class="eixo" aria-hidden="true"><span>6h</span><span>12h</span><span>18h</span><span>0h</span></div>
+                <p id="hora-dita" aria-live="polite"></p>
+            </section>
         </div>
-        <div class="datas">
-            <label>De <input type="date" id="de"></label>
-            <label>Até <input type="date" id="ate"></label>
-        </div>
-        <section class="numeros">
-            <div class="maior"><b id="n-partidas">0</b><span id="r-partidas">partidas começaram</span></div>
-            <div><b id="n-terminaram">0</b><span id="r-terminaram">terminaram</span></div>
-            <div><b id="n-duracao">0</b><span>duração típica</span></div>
-            <div><b id="n-aparelhos">0</b><span id="r-aparelhos">aparelhos jogaram no app</span></div>
-            <div><b id="n-voltaram">0</b><span id="r-voltaram">jogaram no app em mais de um dia</span></div>
-        </section>
-        <section class="grafico"><h2>App ou site</h2><div class="linhas" id="origens"></div></section>
-        <section class="grafico"><h2>Quem mais joga no app</h2><div id="ranking"></div><button class="mais" id="mais-ranking" hidden>Mostrar todos</button></section>
-        <section class="grafico"><h2>Modo</h2><div class="linhas" id="modos"></div></section>
-        <section class="grafico"><h2>País</h2><div class="linhas" id="paises"></div></section>
-        <section class="grafico"><h2>Expansões ligadas</h2><div class="linhas" id="expansoes"></div></section>
-        <section class="grafico"><h2>Pessoas por partida</h2><div class="linhas" id="pessoas"></div></section>
-        <section class="grafico">
-            <h2>Hora em que começam</h2>
-            <div class="horas" id="horas"></div>
-            <div class="eixo" aria-hidden="true"><span>6h</span><span>12h</span><span>18h</span><span>0h</span></div>
-            <p id="hora-dita" aria-live="polite"></p>
-        </section>
-        <section><h2>Partidas</h2><div id="lista"></div><button class="mais" id="mais" hidden>Mostrar mais</button></section>
     </div>
 </main>
 
@@ -153,6 +168,9 @@ function pais(cod) {
     try { return (nomesPaises && nomesPaises.of(cod)) || cod; } catch (e) { return cod; }
 }
 const MODOS = { um_celular: 'Um celular', online: 'Online' };
+// O nome de cada uma no jogo; a chave é também o arquivo do desenho dela.
+const EXPANSOES = { distintivo: 'Distintivo', farsante: 'Farsante', duelo: 'Duelo' };
+const expansoesDe = (p) => String(p.expansoes || 'nenhuma').split(',');
 // O site não guarda código de aparelho: todas as partidas dele vêm com este
 // (SITE, em estatisticas.js). Elas entram em tudo, menos no que conta aparelhos.
 const doSite = (p) => p.aparelho === 'site00000000';
@@ -202,7 +220,43 @@ function agrupa(lista, chave) {
     return [...c];
 }
 
-function desenha() {
+function desenha() { desenhaPartidas(); desenhaDados(); }
+
+// A aba Partidas mostra todas, da mais nova para a mais antiga. O período
+// escolhido em Dados não mexe nela.
+function desenhaPartidas() {
+    const lista = [], esteAno = new Date().getFullYear();
+    let ultimo = '';
+    todas.slice(0, mostrando).forEach(p => {
+        const d = quando(p);
+        const dia = d.toLocaleDateString('pt-BR', Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, d.getFullYear() !== esteAno && { year: 'numeric' }));
+        if (dia !== ultimo) { lista.push(el('div', dia[0].toUpperCase() + dia.slice(1), 'dia')); ultimo = dia; }
+        const l = el('div', undefined, 'partida');
+        l.append(el('time', p.comecou.slice(11)), el('span', p.pessoas + ' pessoas, ' + (MODOS[p.modo] || p.modo).toLowerCase()),
+            el('span', p.terminou ? duracao(p.minutos || 0) : 'não terminou', 'fim' + (p.terminou ? '' : ' nao')),
+            el('small', pais(p.pais) + ' · ' + (doSite(p) ? 'pelo site' : 'aparelho ' + String(p.aparelho).slice(0, 4))),
+            ligadas(p));
+        lista.push(l);
+    });
+    if (!todas.length) lista.push(el('p', 'Nenhuma partida ainda.'));
+    $('lista').replaceChildren(...lista);
+    $('mais').hidden = todas.length <= mostrando;
+}
+
+// As expansões que estavam ligadas na partida, com o desenho que têm no jogo.
+function ligadas(p) {
+    const quais = expansoesDe(p);
+    if (quais[0] === 'nenhuma') return el('small', 'Sem expansões');
+    const caixa = el('div', undefined, 'ligadas');
+    caixa.append(...quais.map(k => {
+        const e = el('span', EXPANSOES[k] || k);
+        if (EXPANSOES[k]) { const i = el('img'); i.alt = ''; i.decoding = 'sync'; i.src = '../images/extras/' + k + '.svg'; e.prepend(i); }
+        return e;
+    }));
+    return caixa;
+}
+
+function desenhaDados() {
     $('de').value = de;
     $('ate').value = ate;
     $('de').max = $('ate').max = hoje();
@@ -260,9 +314,8 @@ function desenha() {
     barras('modos', agrupa(ps, p => MODOS[p.modo] || p.modo).sort(porTamanho));
     barras('paises', agrupa(ps, p => pais(p.pais)).sort(porTamanho));
     // Uma partida pode ter mais de uma expansão: a soma passa do total.
-    const NOMES_EXPANSOES = { distintivo: 'Distintivo', farsante: 'Farsante', duelo: 'Duelo', nenhuma: 'Nenhuma' };
-    const ligadas = ps.flatMap(p => String(p.expansoes || 'nenhuma').split(','));
-    barras('expansoes', Object.keys(NOMES_EXPANSOES).map(k => [NOMES_EXPANSOES[k], ligadas.filter(x => x === k).length]));
+    const usadas = ps.flatMap(expansoesDe);
+    barras('expansoes', [...Object.entries(EXPANSOES), ['nenhuma', 'Nenhuma']].map(([k, nome]) => [nome, usadas.filter(x => x === k).length]));
     barras('pessoas', agrupa(ps, p => p.pessoas).sort((a, b) => a[0] - b[0]).map(([n, c]) => [n + ' pessoas', c]));
 
     // O dia começa às 6h, para a noite ficar inteira no gráfico.
@@ -280,25 +333,21 @@ function desenha() {
         b.onclick = b.onfocus = b.onpointerenter = () => { $('hora-dita').textContent = frase; };
         return b;
     }));
-
-    const lista = [], esteAno = new Date().getFullYear();
-    let ultimo = '';
-    ps.slice(0, mostrando).forEach(p => {
-        const d = quando(p);
-        const dia = d.toLocaleDateString('pt-BR', Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, d.getFullYear() !== esteAno && { year: 'numeric' }));
-        if (dia !== ultimo) { lista.push(el('div', dia[0].toUpperCase() + dia.slice(1), 'dia')); ultimo = dia; }
-        const l = el('div', undefined, 'partida');
-        l.append(el('time', p.comecou.slice(11)), el('span', p.pessoas + ' pessoas, ' + (MODOS[p.modo] || p.modo).toLowerCase()),
-            el('span', p.terminou ? duracao(p.minutos || 0) : 'não terminou', 'fim' + (p.terminou ? '' : ' nao')),
-            el('small', pais(p.pais) + ' · ' + (doSite(p) ? 'pelo site' : 'aparelho ' + String(p.aparelho).slice(0, 4))));
-        lista.push(l);
-    });
-    if (!ps.length) lista.push(el('p', 'Nenhuma partida neste período.'));
-    $('lista').replaceChildren(...lista);
-    $('mais').hidden = ps.length <= mostrando;
 }
 
-function mostra(logado) { $('entrada').hidden = logado; $('dados').hidden = !logado; }
+function mostra(logado) { $('entrada').hidden = logado; $('painel').hidden = !logado; }
+
+// Abre em Partidas, também depois de sair e entrar de novo.
+function abre(aba) {
+    document.querySelectorAll('.abas button').forEach(b => {
+        const esta = b.dataset.aba === aba;
+        if (esta) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+        $('aba-' + b.dataset.aba).hidden = !esta;
+    });
+    $('sair').hidden = aba !== 'dados';
+}
+abre('partidas');
+document.querySelectorAll('.abas button').forEach(b => { b.onclick = () => abre(b.dataset.aba); });
 
 // A página fica escutando o banco: a partida que começa ou termina aparece
 // sozinha, sem recarregar.
@@ -306,17 +355,17 @@ let escuta = null;
 function paraDeEscutar() {
     if (escuta) escuta.off();
     escuta = null;
-    $('dados').classList.remove('carregando');
+    $('painel').classList.remove('carregando');
 }
 function carrega() {
     paraDeEscutar();
-    $('dados').classList.add('carregando');
+    $('painel').classList.add('carregando');
     escuta = firebase.database().ref('partidas');
     escuta.on('value', s => {
         todas = Object.values(s.val() || {}).filter(p => p && typeof p.comecou === 'string')
             .sort((a, b) => (a.comecou < b.comecou ? 1 : -1));
         if (botao !== null) [de, ate] = ultimosDias(botao);
-        $('dados').classList.remove('carregando');
+        $('painel').classList.remove('carregando');
         mostra(true);
         desenha();
     }, () => {
@@ -328,14 +377,14 @@ function carrega() {
 }
 
 // Botão aceso, ou nenhum quando as datas foram escolhidas à mão (null).
-function mudaPeriodo([a, z], qual) { de = a; ate = z; botao = qual; mostrando = DE_CADA_VEZ; desenha(); }
+function mudaPeriodo([a, z], qual) { de = a; ate = z; botao = qual; desenhaDados(); }
 document.querySelectorAll('.periodo button').forEach(b => { b.onclick = () => { const n = Number(b.dataset.dias); mudaPeriodo(ultimosDias(n), n); }; });
 // Campo limpo volta ao começo (ou a hoje). Se as datas se cruzarem, vale a que
 // a pessoa acabou de escolher e a outra acompanha.
 $('de').onchange = () => { const a = $('de').value || primeiroDia(); mudaPeriodo([a, a > ate ? a : ate], null); };
 $('ate').onchange = () => { const z = $('ate').value || hoje(); mudaPeriodo([z < de ? z : de, z], null); };
-$('mais-ranking').onclick = () => { rankingTodo = true; desenha(); };
-$('mais').onclick = () => { mostrando += DE_CADA_VEZ; desenha(); };
+$('mais-ranking').onclick = () => { rankingTodo = true; desenhaDados(); };
+$('mais').onclick = () => { mostrando += DE_CADA_VEZ; desenhaPartidas(); };
 $('sair').onclick = () => { $('aviso').textContent = ''; paraDeEscutar(); firebase.auth().signOut(); };
 $('entrar').onclick = async () => {
     $('aviso').textContent = '';
@@ -344,7 +393,7 @@ $('entrar').onclick = async () => {
 };
 
 firebase.initializeApp(FIREBASE_CONFIG);
-firebase.auth().onAuthStateChanged(u => { if (u) carrega(); else { paraDeEscutar(); mostra(false); } });
+firebase.auth().onAuthStateChanged(u => { if (u) carrega(); else { paraDeEscutar(); abre('partidas'); mostra(false); } });
 </script>
 </body>
 </html>
