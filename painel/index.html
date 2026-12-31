@@ -73,9 +73,8 @@
         .partida .fim { text-align: right; font-variant-numeric: tabular-nums; }
         .partida .fim.nao { color: var(--fora); }
         .partida small { grid-column: 2 / -1; font-size: 0.875rem; color: var(--tinta); }
-        .ligadas { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 0.875rem; }
-        .ligadas span { display: flex; align-items: center; gap: 6px; }
-        .ligadas img { width: 24px; height: 24px; border-radius: 50%; }
+        .ligadas { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.875rem; }
+        .ligadas img { width: 28px; height: 28px; border-radius: 50%; }
         .aparelho { border-top: 1px solid var(--filete); }
         .aparelho:first-child { border-top: 0; }
         .aparelho summary { display: grid; grid-template-columns: 1.6em 1fr auto 1em; gap: 2px 8px; align-items: baseline; padding: 10px 0; cursor: pointer; list-style: none; }
@@ -243,15 +242,20 @@ function desenhaPartidas() {
     $('mais').hidden = todas.length <= mostrando;
 }
 
-// As expansões que estavam ligadas na partida, com o desenho que têm no jogo.
+// As expansões que estavam ligadas na partida, só com o desenho que têm no jogo.
+// O nome aparece ao passar o mouse e é o que o leitor de tela lê. Uma expansão
+// que ainda não tem desenho aqui entra escrita, para não sumir da lista.
 function ligadas(p) {
     const quais = expansoesDe(p);
     if (quais[0] === 'nenhuma') return el('small', 'Sem expansões');
     const caixa = el('div', undefined, 'ligadas');
     caixa.append(...quais.map(k => {
-        const e = el('span', EXPANSOES[k] || k);
-        if (EXPANSOES[k]) { const i = el('img'); i.alt = ''; i.decoding = 'sync'; i.src = '../images/extras/' + k + '.svg'; e.prepend(i); }
-        return e;
+        if (!EXPANSOES[k]) return el('span', k);
+        const i = el('img');
+        i.alt = i.title = EXPANSOES[k];
+        i.decoding = 'sync';
+        i.src = '../images/extras/' + k + '.svg';
+        return i;
     }));
     return caixa;
 }
