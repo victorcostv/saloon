@@ -188,9 +188,8 @@ html.larga .tut-scroll {
 html.larga #waiting-players-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
 html.larga #waiting-players-list .jogador-sala { font-size: 1.7rem; }
 html.larga .linha-sala { flex-wrap: nowrap; }
-html.larga .linha-sala > * { flex: 1 1 8.25rem; }
-html.larga .linha-sala > #btn-expansoes { flex-basis: 11.75rem; }
-html.larga .linha-sala > .party-sala { flex-basis: 10rem; }
+html.larga .linha-sala > #btn-config { flex: 1.7 1 0; }
+html.larga .linha-sala > .party-sala { flex: 1 1 0; }
 html.larga #screen-setup-players .action-row .btn-ghost { font-size: 1.1rem; }
 
 /* ── Passe o celular, a carta e as fichas ── */

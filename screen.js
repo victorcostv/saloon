@@ -82,6 +82,7 @@ function listenToRoomAsScreen(code) {
 
     document.getElementById('btn-screen-start').onclick = () => comecaPartida(code);
     document.getElementById('btn-screen-leave').onclick = perguntaEncerraTelao;
+    document.getElementById('btn-screen-config').onclick = abreConfiguracoes;
 
     escutaSala(code, sala => {
         if (!sala || !sala.status) return salaSumiu(t('room_closed'));
@@ -131,6 +132,7 @@ document.addEventListener('idioma', () => {
 // O telão mostra sempre a informação pública; nunca nada secreto.
 function routeScreenStatus(code, sala, de) {
     const st = sala.status;
+    if (st !== 'waiting') fechaJanela('janela-config');
     if (st === 'waiting')            return showScreen('screen-screen-lobby');
     if (st === 'revealing')          return renderScreenRevealing(code, sala);
     if (st === 'board')              return renderScreenBoard(code, sala, de);
@@ -207,33 +209,13 @@ function renderScreenLobby(code, sala) {
     btn.innerText = n < 5 ? t('waiting_players', { count: n }) : t('start_match');
 
     const extras = sala.extras || {};
-    document.getElementById('screen-lobby-expansions').innerHTML = [
-        ['roles', 'distintivo', t('extra_roles')], ['farsante', 'farsante', t('extra_farsante')], ['revolver', 'duelo', t('extra_revolver')]
-    ].map(([chave, arte, nome]) => {
-        const falta = chave === 'farsante' && !extras.roles;
-        const ligada = !!extras[chave] && !falta;
-        return `<button type="button" class="tl-exp${ligada ? ' ligada' : ''}${falta ? ' falta' : ''}" data-exp="${chave}" aria-pressed="${ligada}">
-            <img class="rule-icon" src="images/extras/${arte}.svg" alt=""><span class="tl-exp-nome" ${letras(nome)}>${nome}</span>
-            <span class="tl-exp-estado">${t(falta ? 'farsante_req' : ligada ? 'exp_on' : 'exp_off')}</span></button>`;
-    }).join('');
-    document.querySelectorAll('#screen-lobby-expansions .tl-exp').forEach(b => { b.onclick = () => toggleScreenExpansion(code, b.dataset.exp); });
-}
-
-function toggleScreenExpansion(code, key) {
-    const ex = (salaAtual && salaAtual.extras) || {};
-    if (key === 'farsante' && !ex.roles) {
-        // Sem Distintivo, a Farsante não liga: pisca o cartão do Distintivo.
-        const dist = document.querySelector('.tl-exp');
-        if (dist) { dist.classList.add('shake-req'); setTimeout(() => dist.classList.remove('shake-req'), 500); }
-        return;
-    }
-    avancaSala(code, null, s => {
-        if (s.status !== 'waiting') return false;
-        s.extras = Object.assign({ roles: false, revolver: false, farsante: false }, s.extras);
-        if (key === 'farsante' && !s.extras.roles) return false;
-        s.extras[key] = !s.extras[key];
-        if (key === 'roles' && !s.extras.roles) s.extras.farsante = false;
+    document.getElementById('screen-config-tempos').innerText = temposPorExtenso(sala).join(' · ') || t('settings_no_time');
+    document.querySelectorAll('.tl-config-artes img').forEach(img => {
+        const chave = img.dataset.exp, ligada = !!extras[chave] && (chave !== 'farsante' || !!extras.roles);
+        img.classList.toggle('apagada', !ligada);
+        img.alt = ligada ? t('extra_' + chave) : '';
     });
+    renderConfiguracoes(sala);
 }
 
 // ============================================
@@ -314,10 +296,12 @@ function marcaFeitos(nomes) {
 
 // O relógio da fase. O prazo que vale é o da sala (o mesmo que os celulares
 // mostram); o telão marca o prazo se ainda não houver e é quem o faz valer.
-function relogioDoTelao(code, sala, campo, duracao, acabou) {
+// Sem limite (0 segundos), não há relógio: o jogo espera todo mundo.
+function relogioDoTelao(code, sala, campo, segundos, acabou) {
+    if (!segundos) return;
     let fim = sala[campo];
     if (!fim) {
-        fim = agora() + duracao;
+        fim = agora() + segundos * 1000;
         banco().ref('rooms/' + code + '/' + campo).set(fim);
     }
     const pill = novoRelogio();
@@ -370,7 +354,7 @@ function renderScreenBoard(code, sala, de) {
     });
     // Ao zerar, a vez passa (conta como rejeição).
     const fase = faseAtual;
-    relogioDoTelao(code, sala, 'pickEndTime', TEMPOS.escolha, prazo => {
+    relogioDoTelao(code, sala, 'pickEndTime', temposDaSala(sala).xerife, prazo => {
         if (vivo.esgotou) return;
         vivo.esgotou = true;
         avancaSala(code, fase, s => s.pickEndTime === prazo ? passaAVez(s) : false);
@@ -390,7 +374,7 @@ function renderScreenVoting(code, sala) {
         <p class="tl-conta" id="screen-conta"></p>
         <div class="tl-espera">${rostos(sala, nomesDe(sala), 'pequena')}</div>`
     });
-    relogioDoTelao(code, sala, 'voteEndTime', TEMPOS.votacao, () => resolveVotacaoTelao(code, salaAtual, true));
+    relogioDoTelao(code, sala, 'voteEndTime', temposDaSala(sala).voto, () => resolveVotacaoTelao(code, salaAtual, true));
 }
 
 // Resolve a votação (todos votaram ou o tempo acabou), uma vez por fase:

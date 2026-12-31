@@ -43,9 +43,9 @@ let myRoleData = null;
 
 const AVATARES = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `avatars/avatar${n}.png`);
 const MAX_ONLINE = 10;
-// Tempos da partida (ms). No Modo Party quem conta é o telão (screen.js); na
-// sala "com tempo", os celulares (ver COM TEMPO).
-const TEMPOS = { escolha: 60000, votacao: 60000, resultadoVotacao: 4000, resultadoMissao: 3500, votacaoFechada: 6000 };
+// Quanto dura cada aviso que segue sozinho (ms). O tempo do xerife e o da
+// votação são de cada sala (ver OS TEMPOS DA SALA).
+const TEMPOS = { resultadoVotacao: 4000, resultadoMissao: 3500, votacaoFechada: 6000 };
 
 // Avisos na janela do jogo (em vez do alert() do navegador).
 const avisar = (texto) => perguntar({ titulo: texto, sim: 'OK' });
@@ -177,7 +177,7 @@ function avancaSala(code, fase, muda) {
 
 // Tudo o que é de uma partida (o que fica: jogadores, extras, Modo Party).
 const CAMPOS_DA_PARTIDA = ['ready', 'votes', 'proposedTeam', 'missionChoices', 'missionResult',
-    'missionResults', 'duel', 'duelResult', 'pickEndTime', 'voteEndTime', 'revolverOwnerName',
+    'missionResults', 'duel', 'duelResult', 'pickEndTime', 'voteEndTime', 'prazoCerto', 'revolverOwnerName',
     'revolverPreviousOwnerName', 'delegadoName', 'delegadoTargetName', 'escrivaoName', 'escrivaoNames',
     'falsificadorName', 'bossTarget', 'currentSheriffName', 'currentSheriffIndex',
     'currentMissionIndex', 'rejectedTeams'];
@@ -265,7 +265,7 @@ function irAoTabuleiro(sala) {
     sala.status = 'board';
 }
 
-// Votação fechada pelo tempo, na sala "com tempo": o prazo vira este valor.
+// Votação fechada pelo tempo, sem telão: o prazo vira este valor.
 const FECHADA = -1;
 const votacaoFechada = (sala) => sala.voteEndTime === FECHADA;
 
@@ -286,8 +286,8 @@ function passaAVez(sala) {
     sala.status = sala.rejectedTeams >= 5 ? 'gameover_outlaw' : 'board';
 }
 
-// forca: o tempo da votação acabou no Modo Party. Acabando o tempo, no Party
-// ou na sala "com tempo", a equipe é aprovada.
+// forca: o tempo da votação acabou no Modo Party. Acabando o tempo, com ou sem
+// telão, a equipe é aprovada.
 function aplicaVotacao(sala, forca) {
     if (sala.status !== 'voting') return false;
     const nomes = nomesDe(sala);
@@ -437,13 +437,13 @@ function paraDeEscutar() {
     salaAtual = faseAtual = null;
     vivo = {};
     limpaRelogios();
+    esqueceAjuste();
 }
 
 // A sala sumiu ou este aparelho não está mais nela.
 function salaSumiu(msg) {
     const eraTelao = isScreenDevice;
-    fechaJanela('janela-expansoes');
-    fechaPerguntaTempo();
+    fechaJanela('janela-config');
     paraDeEscutar();
     soltaTelaAcesa();
     currentRoom = null;
@@ -631,10 +631,7 @@ async function ofereceVoltar(pendente) {
 // ============================================
 
 function rota(code, sala, de) {
-    if (sala.status !== 'waiting') {
-        fechaJanela('janela-expansoes');
-        fechaPerguntaTempo();
-    }
+    if (sala.status !== 'waiting') fechaJanela('janela-config');
     const st = sala.status;
     if (st !== 'waiting') garanteMinhaCarta(sala);
     mostraFase(code, sala, de);
@@ -695,7 +692,7 @@ function aoVivo(code, sala) {
             relogioCelular(document.getElementById(souXerife ? 'online-sheriff-area' : 'online-waiting-area'), sala.pickEndTime,
                 () => souXerife && !sala.screenMode);
         }
-        contaTempo(code, sala, 'pickEndTime', TEMPOS.escolha, passaAVez);
+        contaTempo(code, sala, 'pickEndTime', temposDaSala(sala).xerife, passaAVez);
         return;
     }
 
@@ -713,7 +710,7 @@ function aoVivo(code, sala) {
             vivo.resultado = true;
             agenda(() => mostraResultadoVotacao(code, salaAtual, fase), REDUCED_MOTION ? 0 : 800);
         }
-        if (!acabou) contaTempo(code, sala, 'voteEndTime', TEMPOS.votacao, fechaVotacao);
+        if (!acabou) contaTempo(code, sala, 'voteEndTime', temposDaSala(sala).voto, fechaVotacao);
         return;
     }
 
@@ -746,13 +743,32 @@ function mostraMesa(id, sala, nomes, faltam) {
 }
 
 // ============================================
-// COM TEMPO: LIMITE PARA VOTAR E PARA O XERIFE
+// OS TEMPOS DA SALA: LIMITE PARA O XERIFE E PARA VOTAR
 // ============================================
-// No Modo Party, o telão é o juiz do tempo. Sem telão, na sala "com tempo"
-// (sala.comTempo), são os próprios celulares: o primeiro a chegar na fase
-// grava o prazo na sala, todos mostram o relógio e quem vir o prazo passar
-// fecha a fase. A transação de avancaSala deixa só um valer, e o jogo anda
-// mesmo que quem está devendo a jogada tenha caído.
+// Quem criou a sala escolhe os dois nas configurações da partida: sala.tempos,
+// em segundos, e 0 é sem limite. No Modo Party, o telão é o juiz do tempo. Sem
+// telão, são os próprios celulares: o primeiro a chegar na fase grava o prazo
+// na sala, todos mostram o relógio e quem vir o prazo passar fecha a fase. A
+// transação de avancaSala deixa só um valer, e o jogo anda mesmo que quem está
+// devendo a jogada tenha caído.
+//
+// A versão 1.4 do app só conhece sala.comTempo (1 minuto para cada um, ou
+// nada), e ela joga na mesma sala. Por isso ele continua gravado, ligado quando
+// os dois têm limite. Se ele não combina com sala.tempos, quem mexeu por último
+// foi alguém na 1.4, e vale o que ela sabe dizer.
+const UM_MINUTO = 60;
+function temposDaSala(sala) {
+    const { xerife = 0, voto = 0 } = sala.tempos || {};
+    if (sala.tempos && !!sala.comTempo === (xerife > 0 && voto > 0)) return { xerife, voto };
+    // O telão já começa contando 1 minuto; a sala sem telão, sem limite.
+    const segundos = sala.comTempo || sala.screenMode ? UM_MINUTO : 0;
+    return { xerife: segundos, voto: segundos };
+}
+function gravaTempos(sala, tempos) {
+    sala.tempos = tempos;
+    if (tempos.xerife && tempos.voto) sala.comTempo = true;
+    else delete sala.comTempo;
+}
 
 // Hora do servidor: o relógio de um celular pode estar minutos adiantado, e o
 // prazo tem de acabar junto para todos.
@@ -764,15 +780,19 @@ function acertaRelogio() {
     banco().ref('.info/serverTimeOffset').on('value', snap => { _difRelogio = Number(snap.val()) || 0; });
 }
 
-function contaTempo(code, sala, campo, duracao, acabou) {
-    if (!sala.comTempo || sala.screenMode) return;
-    const fase = faseAtual, prazo = sala[campo];
-    if (!prazo) {
-        if (vivo.marcouPrazo) return;
-        vivo.marcouPrazo = true;
+function contaTempo(code, sala, campo, segundos, acabou) {
+    if (!segundos || sala.screenMode) return;
+    const fase = faseAtual, prazo = sala[campo] || 0;
+    // Quem chega primeiro pode ser um celular na 1.4, que marca sempre 1 minuto:
+    // o prazo que não foi gravado por aqui (prazoCerto) é acertado.
+    const daAntiga = prazo && prazo !== sala.prazoCerto && segundos !== UM_MINUTO;
+    if (!prazo || daAntiga) {
+        if (vivo.marcou === prazo) return;
+        vivo.marcou = prazo;
         avancaSala(code, fase, s => {
-            if (s[campo]) return false;
-            s[campo] = agora() + duracao;
+            if ((s[campo] || 0) !== prazo) return false;
+            const comeco = prazo ? prazo - UM_MINUTO * 1000 : agora();
+            s[campo] = s.prazoCerto = comeco + segundos * 1000;
         });
         return;
     }
@@ -831,30 +851,6 @@ function relogioCelular(dentroDe, fim, comSom) {
     repete(pinta, 250);
 }
 
-// O botão "Com tempo" da sala: explica as regras a todos e, para o anfitrião,
-// liga ou desliga.
-let perguntandoTempo = false;
-function fechaPerguntaTempo() {
-    if (perguntandoTempo) document.getElementById('confirma').click();   // toque fora da caixa
-}
-async function perguntaTempo() {
-    if (!currentRoom || !salaAtual || salaAtual.status !== 'waiting') return;
-    const ligado = !!salaAtual.comTempo, dono = souAnfitriao();
-    perguntandoTempo = true;
-    const sim = await perguntar({
-        titulo: t(dono && !ligado ? 'timer_ask' : 'timer_title'),
-        texto: t('timer_text') + (dono ? '' : '\n\n' + t('timer_host_only')),
-        sim: dono ? t(ligado ? 'timer_turn_off' : 'timer_turn_on') : 'OK', nao: dono ? t('close') : ''
-    });
-    perguntandoTempo = false;
-    if (!sim || !dono || !currentRoom || !souAnfitriao()) return;
-    avancaSala(currentRoom, null, s => {
-        if (s.status !== 'waiting') return false;
-        if (ligado) delete s.comTempo;
-        else s.comTempo = true;
-    });
-}
-
 // ============================================
 // SALA DE ESPERA
 // ============================================
@@ -893,31 +889,95 @@ function renderSalaDeEspera(sala) {
 
     document.getElementById('party-sala').classList.toggle('hidden', !podeSerTelao() || !anfitriao || !!sala.screenMode);
 
-    // Com o telão, o tempo vale sempre: o botão some.
-    document.getElementById('btn-tempo').classList.toggle('hidden', !!sala.screenMode);
-    const tempo = document.getElementById('tempo-resumo');
-    tempo.innerText = t(sala.comTempo ? 'timer_on' : 'timer_off');
-    tempo.classList.toggle('ligadas', !!sala.comTempo);
+    renderConfiguracoes(sala);
+    // O botão da sala mostra o que está ligado: os tempos e o desenho de cada
+    // expansão, numa linha só.
+    const ex = sala.extras || {};
+    const tempos = temposPorExtenso(sala).join(' · ');
+    const expansoes = [ex.roles && ['distintivo', 'extra_roles'], ex.roles && ex.farsante && ['farsante', 'extra_farsante'], ex.revolver && ['duelo', 'extra_revolver']]
+        .filter(Boolean).map(([arte, nome]) => `<img class="rule-icon" src="images/extras/${arte}.svg" alt="${t(nome)}">`).join('');
+    const resumo = document.getElementById('config-resumo');
+    resumo.innerHTML = (tempos && `<span>${tempos}</span>`) + (expansoes && `<span class="resumo-artes">${expansoes}</span>`) || t('settings_none');
+    resumo.classList.toggle('ligadas', !!(tempos || expansoes));
+}
+
+// ============================================
+// CONFIGURAÇÕES DA PARTIDA
+// ============================================
+// A janela é a mesma na sala e no telão: o tempo do xerife, o da votação e as
+// expansões. Só muda quem manda na sala, e só na espera; os outros veem.
+
+// O anfitrião ou, no Modo Party, o telão.
+const mandaNaSala = () => isScreenDevice || souAnfitriao();
+const OPCOES_DE_TEMPO = [0, 30, 60, 90, 120, 180, 300];   // segundos; 0 é sem limite
+const relogioDe = (segundos) => (segundos ? mmss(segundos * 1000) : t('time_none'));
+// ['Xerife 1:00', 'Votação 0:30'], só os que têm limite.
+function temposPorExtenso(sala) {
+    const { xerife, voto } = temposDaSala(sala);
+    return [xerife && t('sheriff') + ' ' + relogioDe(xerife), voto && t('voting') + ' ' + relogioDe(voto)].filter(Boolean);
+}
+
+function renderConfiguracoes(sala) {
+    const manda = mandaNaSala();
+    document.querySelector('#janela-config .caixa-config').classList.toggle('so-ver', !manda);
+    document.getElementById('config-nota').classList.toggle('hidden', manda);
+
+    const tempos = ajuste || temposDaSala(sala);
+    document.querySelectorAll('#janela-config .cfg-tempo').forEach(linha => {
+        const segundos = tempos[linha.dataset.tempo], valor = linha.querySelector('output');
+        valor.innerText = relogioDe(segundos);
+        valor.classList.toggle('sem', !segundos);
+        linha.querySelector('.cfg-menos').disabled = !segundos;
+        linha.querySelector('.cfg-mais').disabled = segundos >= Math.max(...OPCOES_DE_TEMPO);
+    });
 
     const ex = sala.extras || {};
     document.getElementById('online-chk-roles').classList.toggle('checked-visual', !!ex.roles);
     document.getElementById('online-chk-revolver').classList.toggle('checked-visual', !!ex.revolver);
     document.getElementById('online-chk-farsante').classList.toggle('checked-visual', !!ex.farsante && !!ex.roles);
     document.getElementById('online-card-farsante').classList.toggle('disabled-card', !ex.roles);
-    // Quem não é o anfitrião vê as expansões, mas não mexe.
-    document.querySelector('#janela-expansoes .extras-sala').classList.toggle('so-ver', !anfitriao);
-    document.getElementById('expansoes-nota').classList.toggle('hidden', anfitriao);
-    // O botão da sala mostra as que estão ligadas.
-    const ligadas = [ex.roles && 'extra_roles', ex.roles && ex.farsante && 'extra_farsante', ex.revolver && 'extra_revolver']
-        .filter(Boolean).map(k => t(k));
-    const resumo = document.getElementById('expansoes-resumo');
-    resumo.innerText = ligadas.length ? ligadas.join(' · ') : t('expansions_none');
-    resumo.classList.toggle('ligadas', ligadas.length > 0);
 }
 
-// Só o anfitrião, só na espera.
+// Os − e + respondem na hora, e a sala só é gravada quando a pessoa para de
+// tocar (ou fecha a janela): os outros veem o tempo escolhido, não cada toque.
+let ajuste = null, _gravaAjuste = null;   // ajuste: os tempos ainda não gravados
+function mudaTempo(qual, passo) {
+    if (!currentRoom || !salaAtual || salaAtual.status !== 'waiting' || !mandaNaSala()) return;
+    const tempos = Object.assign({}, ajuste || temposDaSala(salaAtual));
+    const proximo = passo > 0 ? OPCOES_DE_TEMPO.find(s => s > tempos[qual])
+        : OPCOES_DE_TEMPO.slice().reverse().find(s => s < tempos[qual]);
+    if (proximo === undefined) return;
+    tempos[qual] = proximo;
+    ajuste = tempos;
+    renderConfiguracoes(salaAtual);
+    clearTimeout(_gravaAjuste);
+    _gravaAjuste = setTimeout(gravaAjuste, 500);
+}
+function gravaAjuste() {
+    clearTimeout(_gravaAjuste);
+    const novos = ajuste;
+    if (!novos || !currentRoom) return;
+    avancaSala(currentRoom, null, sala => {
+        if (sala.status !== 'waiting') return false;
+        gravaTempos(sala, novos);
+    }).then(() => {
+        if (ajuste !== novos) return;   // já mudou de novo
+        ajuste = null;
+        if (salaAtual && salaAtual.status === 'waiting') renderConfiguracoes(salaAtual);
+    });
+}
+function esqueceAjuste() {
+    clearTimeout(_gravaAjuste);
+    ajuste = null;
+}
+
+function abreConfiguracoes() {
+    document.querySelector('#janela-config .cfg-rola').scrollTop = 0;
+    abreJanela('janela-config', gravaAjuste);
+}
+
 function mudaExtras(muda) {
-    if (!currentRoom || !souAnfitriao() || salaAtual.status !== 'waiting') return;
+    if (!currentRoom || !salaAtual || salaAtual.status !== 'waiting' || !mandaNaSala()) return;
     avancaSala(currentRoom, null, sala => {
         if (sala.status !== 'waiting') return false;
         sala.extras = Object.assign({ roles: false, revolver: false, farsante: false }, sala.extras);
@@ -986,6 +1046,8 @@ async function ligaModoParty() {
         delete s.players[eu];
         delete s.host;
         s.screenMode = true;
+        // Quem não escolheu nenhum tempo joga com o do telão (temposDaSala).
+        if (s.tempos && !s.tempos.xerife && !s.tempos.voto) delete s.tempos;
         return s;
     }, undefined, false).catch(() => null);
     if (r && r.committed && r.snapshot.val()) listenToRoomAsScreen(code);
@@ -1140,7 +1202,7 @@ function mostraTabuleiro(code, sala, de) {
     document.getElementById('online-board-instruction').innerHTML = t('sheriff_must_n', { size: tamanho, num: idx + 1 });
     // Do tabuleiro para o tabuleiro: o tempo do xerife anterior acabou.
     const antes = (de || '').split('|');
-    const passou = !!sala.comTempo && !sala.screenMode && antes[0] === 'board';
+    const passou = !sala.screenMode && antes[0] === 'board';
     const aviso = document.getElementById('online-board-aviso');
     aviso.innerText = passou ? t('timer_pick_over', { name: antes.slice(4).join('|') }) : '';
     aviso.classList.toggle('hidden', !passou);
@@ -1688,14 +1750,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Enter') { e.preventDefault(); joinRoomByCode(e.target.value); }
     });
 
-    // Sala de espera (só o anfitrião mexe)
+    // Configurações da partida
+    $('btn-config').onclick = abreConfiguracoes;
+    $('config-fechar').onclick = () => fechaJanela('janela-config');
+    document.querySelectorAll('#janela-config .cfg-passo button').forEach(b => {
+        b.onclick = () => mudaTempo(b.closest('.cfg-tempo').dataset.tempo, b.classList.contains('cfg-mais') ? 1 : -1);
+    });
     $('online-card-roles').onclick = () => mudaExtras(ex => {
         ex.roles = !ex.roles;
         if (!ex.roles) ex.farsante = false;   // a Farsante exige o Distintivo
     });
     $('online-card-revolver').onclick = () => mudaExtras(ex => { ex.revolver = !ex.revolver; });
     $('online-card-farsante').onclick = () => {
-        if (!souAnfitriao()) return;
+        if (!mandaNaSala()) return;
         if (!(salaAtual.extras && salaAtual.extras.roles)) {
             // Sem Distintivo, não liga: pisca o cartão do Distintivo.
             const dist = $('online-card-roles');
@@ -1716,14 +1783,11 @@ document.addEventListener('DOMContentLoaded', () => {
         prontoParaOnline().catch(() => {});   // já vai carregando enquanto a pessoa lê
         criaSalaParty();
     };
-    $('btn-tempo').onclick = perguntaTempo;
-    $('btn-expansoes').onclick = () => abreJanela('janela-expansoes');
-    $('expansoes-fechar').onclick = () => fechaJanela('janela-expansoes');
     $('btn-start-online-game').onclick = () => {
         if (currentRoom && souAnfitriao()) comecaPartida(currentRoom);
     };
     $('btn-leave-room').onclick = () => {
-        fechaJanela('janela-expansoes');
+        fechaJanela('janela-config');
         saiDaSala();
         showScreen('screen-online-lobby', 'volta');
     };

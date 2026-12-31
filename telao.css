@@ -64,7 +64,7 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
         "qr      chamada" 1fr
         "qr      senha"   auto
         "gente   gente"   auto
-        "exp     exp"     auto
+        "config  config"  auto
         "botoes  botoes"  auto / var(--qr) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr auto auto;
     gap: 1rem 1.5rem;
@@ -93,29 +93,26 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
 /* As vagas que faltam para dar jogo. */
 .list-group li.tl-vaga { min-height: 3.45rem; background: rgba(42, 11, 6, 0.22); box-shadow: none; border: 0.125rem dashed rgba(255, 241, 216, 0.5); }
 
-.tl-expansoes { grid-area: exp; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
-.tl-exp {
+/* As configurações da partida: um cartão que é um botão. */
+.tl-config {
+    grid-area: config;
     display: grid;
-    grid-template: "arte nome" 1fr "arte estado" 1fr / 3rem minmax(0, 1fr);
-    column-gap: 0.75rem;
-    padding: 0.625rem 0.75rem;
-    border: 0;
-    border-radius: 1.25rem;
+    grid-template: "arte nome artes" auto "arte tempos artes" auto / 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.125rem 0.875rem;
+    padding: 0.6875rem 1.125rem 0.6875rem 0.875rem;
     text-align: left;
     cursor: pointer;
-    color: var(--silhueta);
-    background: var(--creme);
-    box-shadow: inset 0 0 0 0.0625rem rgba(201, 154, 82, 0.9), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3);
-    transition: transform 0.1s, box-shadow 0.15s;
+    transition: transform 0.1s;
 }
-.tl-exp:active { transform: scale(0.98); }
-.tl-exp .rule-icon { grid-area: arte; align-self: center; width: 3rem; height: 3rem; }
-.tl-exp-nome { grid-area: nome; align-self: end; font-family: var(--font-display); font-weight: 700; font-size: clamp(0.9rem, calc(5.75rem / (var(--l, 1) * 0.56)), 1.2rem); line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; }
-.tl-exp-estado { grid-area: estado; font-family: var(--font-body); font-weight: 700; font-size: 0.9rem; line-height: 1.2; color: var(--tinta); text-transform: none; letter-spacing: normal; }
-.tl-exp.ligada { background: #FFD79A; box-shadow: inset 0 0 0 0.125rem var(--sol), 0 0.5rem 1.25rem rgba(42, 11, 6, 0.3); }
-.tl-exp.ligada .tl-exp-estado { color: var(--silhueta); }
-.tl-exp.falta > * { opacity: 0.55; }
-.tl-exp.shake-req { animation: shakeReq 0.5s ease; }
+.tl-config:active { transform: scale(0.985); }
+.tl-config .rule-icon { width: 3rem; height: 3rem; }
+.tl-config > .rule-icon { grid-area: arte; }
+.tl-config-nome { grid-area: nome; align-self: end; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; }
+.tl-config-tempos { grid-area: tempos; align-self: start; font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; line-height: 1.25; color: var(--tinta); text-transform: none; letter-spacing: normal; }
+.tl-config-artes { grid-area: artes; display: flex; gap: 0.5rem; }
+.tl-config-artes .rule-icon { transition: opacity 0.2s, filter 0.2s; }
+.tl-config-artes .apagada { opacity: 0.3; filter: grayscale(1); }
 
 .tl-botoes { grid-area: botoes; display: flex; gap: 0.75rem; }
 .tl-botoes .btn { min-height: 3.75rem; font-size: 1.25rem; }
@@ -327,7 +324,7 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
         grid-template:
             "chamada chamada" auto
             "qr      gente"   1fr
-            "senha   exp"     auto
+            "senha   config"  auto
             "senha   botoes"  auto / 19rem minmax(0, 1fr);
         gap: 1rem 2.25rem;
     }
@@ -379,9 +376,13 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
 
 /* Numa janela estreita (dividindo a tela com outro app), tudo numa coluna. */
 @media (max-width: 500px) {
-    #screen-screen-lobby:is(.active, .indo) { grid-template: "chamada" auto "qr" auto "senha" auto "gente" auto "exp" auto "botoes" auto / minmax(0, 1fr); }
+    #screen-screen-lobby:is(.active, .indo) { grid-template: "chamada" auto "qr" auto "senha" auto "gente" auto "config" auto "botoes" auto / minmax(0, 1fr); }
     .tl-qr { justify-self: center; width: 14rem; }
-    .tl-exp { grid-template: "arte" auto "nome" auto "estado" auto / minmax(0, 1fr); justify-items: center; text-align: center; padding: 0.5rem 0.25rem; row-gap: 0.25rem; }
+    .tl-config { grid-template-columns: 2.25rem minmax(0, 1fr) auto; gap: 0.125rem 0.625rem; padding: 0.625rem 0.75rem; }
+    .tl-config .rule-icon { width: 2.25rem; height: 2.25rem; }
+    .tl-config-nome { font-size: 1.1rem; }
+    .tl-config-tempos { font-size: 0.9rem; }
+    .tl-config-artes { gap: 0.25rem; }
     .tl-botoes .btn { font-size: 1.05rem; padding: 0 0.75rem; }
     .telao { --maior: 2rem; --manchete: 2.2rem; }
     .tl-manchete { font-size: 2.2rem; }
@@ -422,7 +423,7 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
 #phone-roles-grid .info-btn { padding: 0; border: 0; background: var(--silhueta); color: var(--creme); justify-content: center; }
 #phone-roles-grid li.lei { --anel: var(--lei); --anel-w: 0.125rem; color: var(--lei-tinta); }
 #phone-roles-grid li.fora { --anel: var(--fora); --anel-w: 0.125rem; color: var(--fora-tinta); }
-/* Party e "Com tempo" dividem a linha da sala; o "i" fica dentro do botão. */
+/* O Party divide a linha da sala com as configurações; o "i" fica dentro do botão. */
 .party-sala { position: relative; display: flex; }
 .linha-sala .party-sala .btn { flex: 1; min-width: 0; padding-right: 2.25rem; }
 .party-sala .info-btn { position: absolute; right: 0.625rem; top: 50%; margin-top: -0.75rem; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; font-size: 0.9rem; }

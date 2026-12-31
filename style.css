@@ -3298,9 +3298,6 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     14%  { transform: scale(1.18); background: #e8361a; }
     100% { transform: scale(1.06); background: var(--fora); box-shadow: 0 0 0 0.09375rem var(--latao), 0 0 0 0.875rem rgba(232, 44, 20, 0); }
 }
-/* Na sala de espera, quem não é o anfitrião só vê as expansões (o "i" continua valendo). */
-.extras-sala.so-ver .mode-card { pointer-events: none; cursor: default; }
-.extras-sala.so-ver .mode-card .info-btn { pointer-events: auto; cursor: pointer; }
 
 /* ── Avatares na seleção de equipe e no fim de jogo (do site antigo) ── */
 .selectable-item.has-avatar {
@@ -3477,33 +3474,122 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     transition: padding-bottom 0.25s ease;
 }
 
-/* Expansões da sala online: um botão (com as ligadas embaixo do nome) que
-   abre a janela com os três cartões. */
-/* Os botões da sala, dois por linha; se sobrar um, ele ocupa a linha toda.
-   Letra mais junta e folga para o resumo em duas linhas. */
+/* Os botões da sala: o nome e, embaixo, o que está ligado. Dividem a linha;
+   sozinho, um ocupa a linha toda. */
 .linha-sala { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .linha-sala > * { flex: 1 1 calc(50% - 0.3125rem); min-width: 0; }
+.linha-sala > #btn-config { flex-basis: 17rem; }   /* o resumo numa linha: se apertar, o Party desce */
 .linha-sala .btn { padding: 0.4375rem 0.625rem; font-size: 1.05rem; letter-spacing: 0.06em; }
-.linha-sala .expansoes-resumo { font-size: 0.8rem; line-height: 1.1; }
-.botao-expansoes { flex-direction: column; gap: 0.1875rem; line-height: 1; }
-.expansoes-resumo {
+.botao-sala { flex-direction: column; gap: 0.25rem; line-height: 1; }
+.resumo-sala {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
     font-family: var(--font-body);
     font-weight: 800;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    line-height: 1.2;
     letter-spacing: 0;
     color: var(--tinta);
     text-transform: none;
 }
-.expansoes-resumo.ligadas { color: var(--silhueta); }
-#janela-expansoes .caixa-expansoes {
+.resumo-sala.ligadas { color: var(--silhueta); }
+.resumo-sala > span { white-space: nowrap; }
+/* O desenho é mais alto que a letra: as margens não deixam o botão crescer. */
+.resumo-artes { display: flex; gap: 0.25rem; margin: 0 0 -0.1875rem; }
+.resumo-artes .rule-icon { width: 1.1875rem; height: 1.1875rem; box-shadow: 0 0 0 0.0625rem rgba(42, 11, 6, 0.6); }
+
+/* Configurações da partida: a janela com os dois tempos e as três expansões.
+   Numa tela baixa só o miolo rola; o título e o "Pronto" ficam à vista. */
+#janela-config { padding: 1rem; }
+.caixa-config {
+    display: flex;
+    flex-direction: column;
     width: min(100%, 27.5rem);
-    max-height: calc(100dvh - 3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    overflow-y: auto;
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding-bottom: 1.125rem;
     text-align: left;
 }
-#janela-expansoes h3 { text-align: center; }
-#janela-expansoes #expansoes-nota { text-align: center; margin-bottom: 0.75rem; }
-#janela-expansoes .extras-sala { margin: 0.5rem 0 1.125rem; }
+.caixa-config > :is(h3, p) { text-align: center; text-wrap: balance; }
+.caixa-config > h3 { font-size: min(1.4rem, calc((100vw - 4.5rem) / 17)); margin-bottom: 0.25rem; }   /* numa linha só */
+.caixa-config > #config-nota { margin-bottom: 0.125rem; }
+/* A folga em cima e embaixo é do tamanho do esfumado: parada, nada some. */
+.cfg-rola {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0 -1.25rem;
+    padding: 0.5rem 1.25rem 1.125rem;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 0.5rem, #000 calc(100% - 1rem), transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 0.5rem, #000 calc(100% - 1rem), transparent);
+}
+.cfg-rola > * { flex-shrink: 0; }
+/* Papel sobre papel: a sombra é curta. */
+.caixa-config :is(.cfg-tempo, .mode-card) {
+    background: var(--creme);
+    border-radius: 1.25rem;
+    box-shadow: var(--filete), 0 0.1875rem 0.625rem rgba(42, 11, 6, 0.16);
+}
+.caixa-config .rule-title { font-size: 1.2rem; }
+.cfg-tempo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1875rem 0.5rem; padding: 0.625rem 0.6875rem 0.6875rem 0.9375rem; }
+.cfg-tempo .rule-title { flex: 1 1 5.5rem; font-size: 1.15rem; letter-spacing: 0.05em; }
+.cfg-tempo .rule-sub { flex: 1 0 100%; margin: 0; text-wrap: balance; }
+.cfg-passo { display: flex; align-items: center; margin-left: auto; }
+.cfg-passo button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem; height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--silhueta);
+    color: var(--creme);
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+}
+.cfg-passo button::before { content: ''; position: absolute; inset: -0.375rem -0.25rem; }   /* o dedo é maior que o botão */
+.cfg-passo svg { width: 1.375rem; height: 1.375rem; }
+.cfg-passo button:active { transform: scale(0.9); }
+.cfg-passo button:disabled { opacity: 0.28; cursor: default; pointer-events: none; }
+.cfg-passo output {
+    width: 3.875rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+.cfg-passo output.sem { padding: 0 0.25rem; font-size: 1.05rem; line-height: 1.1; letter-spacing: 0.01em; }
+.cfg-rotulo {
+    margin-top: 0.375rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--rotulo);
+}
+.caixa-config .extras-sala { gap: 0.5rem; }
+.caixa-config .mode-card { gap: 0.75rem; padding: 0.5rem 0.875rem 0.5rem 0.75rem; }
+.caixa-config .card-icon-container { width: 3rem; height: 3rem; }
+@media (max-width: 370px) {
+    .caixa-config .rule-title { font-size: 1.05rem; letter-spacing: 0.02em; }
+    .caixa-config .mode-card { gap: 0.5rem; padding-left: 0.5rem; padding-right: 0.625rem; }
+}
+/* Quem não manda na sala vê tudo, mas não mexe (o "i" continua valendo). */
+.caixa-config.so-ver .cfg-passo button { display: none; }
+.caixa-config.so-ver .cfg-passo output { width: auto; padding: 0.375rem 0.25rem; white-space: nowrap; }
+.caixa-config.so-ver .mode-card { pointer-events: none; cursor: default; }
+.caixa-config.so-ver .mode-card .info-btn { pointer-events: auto; cursor: pointer; }
 
 /* ════════════════════════════════════════════
    iPad (só no app: a classe "ipad" vem do SaloonViewController)

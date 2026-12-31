@@ -34,9 +34,9 @@
                 document.querySelectorAll('.link-loja').forEach((a) => a.removeAttribute('target')));
         })(navigator.userAgent);
     </script>
-    <link rel="stylesheet" href="style.css?v=mya83ty9">
-    <link rel="stylesheet" href="telao.css?v=mya83ty9">
-    <link rel="stylesheet" href="web.css?v=mya83ty9">
+    <link rel="stylesheet" href="style.css?v=myazhhra">
+    <link rel="stylesheet" href="telao.css?v=myazhhra">
+    <link rel="stylesheet" href="web.css?v=myazhhra">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -525,23 +525,18 @@
 
         <div class="setup-actions">
             <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
-            <!-- As expansões ficam numa janela; o botão mostra as que estão ligadas.
-                 "Com tempo" explica as regras e, para o anfitrião, liga e desliga.
-                 "Modo Party" só o anfitrião vê, e não no celular: ligado, este
-                 aparelho vira o telão da mesa. -->
+            <!-- Os tempos e as expansões ficam na janela de configurações; o botão
+                 mostra o que está ligado. "Modo Party" só o anfitrião vê, e não no
+                 celular: ligado, este aparelho vira o telão da mesa. -->
             <div class="linha-sala">
-                <button type="button" id="btn-expansoes" class="btn botao-expansoes" aria-haspopup="dialog">
-                    <span data-i18n="expansions">Expansões</span>
-                    <span id="expansoes-resumo" class="expansoes-resumo">Nenhuma ligada</span>
-                </button>
-                <button type="button" id="btn-tempo" class="btn botao-expansoes" aria-haspopup="dialog">
-                    <span data-i18n="timer_btn">Com tempo</span>
-                    <span id="tempo-resumo" class="expansoes-resumo">Desligado</span>
+                <button type="button" id="btn-config" class="btn botao-sala" aria-haspopup="dialog">
+                    <span data-i18n="settings">Configurações da partida</span>
+                    <span id="config-resumo" class="resumo-sala">Sem tempo e sem expansões</span>
                 </button>
                 <div id="party-sala" class="party-sala hidden">
-                    <button type="button" id="btn-party-sala" class="btn botao-expansoes">
+                    <button type="button" id="btn-party-sala" class="btn botao-sala">
                         <span data-i18n="party_mode_title">Modo Party</span>
-                        <span class="expansoes-resumo" data-i18n="party_btn_sub">Usar como telão</span>
+                        <span class="resumo-sala" data-i18n="party_btn_sub">Usar como telão</span>
                     </button>
                     <button type="button" class="info-btn" data-i18n-aria="more_info" onclick="showTutorial('PARTY')">i</button>
                 </div>
@@ -792,43 +787,65 @@
         </div>
     </div>
 
-    <!-- Expansões da sala online: o anfitrião liga e desliga; os outros só veem. -->
-    <div id="janela-expansoes" class="confirma janela-menu hidden" role="dialog" aria-modal="true" aria-labelledby="expansoes-titulo">
-        <div class="confirma-caixa caixa-expansoes">
-            <h3 id="expansoes-titulo" data-i18n="expansions">Expansões</h3>
-            <p id="expansoes-nota" class="hidden" data-i18n="expansions_host_only">Só quem criou a sala escolhe as expansões.</p>
-            <div class="extras-sala">
-                <div class="mode-card" id="online-card-roles">
-                    <div class="card-check-container"><span id="online-chk-roles" class="custom-checkbox"></span></div>
-                    <div class="card-icon-container"><img class="rule-icon" src="images/extras/distintivo.svg" alt=""></div>
-                    <div class="card-content">
-                        <span class="rule-title" data-i18n="extra_roles">Distintivo</span>
-                        <span class="rule-sub" data-i18n="extra_roles_sub">Delegado e Chefe da Gangue</span>
+    <!-- Configurações da partida, na sala online e no telão: o tempo do xerife, o
+         da votação e as expansões. Quem criou a sala muda; os outros só veem. -->
+    <div id="janela-config" class="confirma janela-menu hidden" role="dialog" aria-modal="true" aria-labelledby="config-titulo">
+        <div class="confirma-caixa caixa-config">
+            <h3 id="config-titulo" data-i18n="settings">Configurações da partida</h3>
+            <p id="config-nota" class="hidden" data-i18n="settings_host_only">Só quem criou a sala muda as configurações.</p>
+            <div class="cfg-rola">
+                <div class="cfg-tempo" data-tempo="xerife" role="group" aria-labelledby="cfg-xerife">
+                    <span class="rule-title" id="cfg-xerife" data-i18n="time_sheriff">Tempo do xerife</span>
+                    <div class="cfg-passo">
+                        <button type="button" class="cfg-menos" data-i18n-aria="time_less" aria-label="Menos tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6.5 12h11"/></svg></button>
+                        <output>Sem limite</output>
+                        <button type="button" class="cfg-mais" data-i18n-aria="time_more" aria-label="Mais tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6.5 12h11M12 6.5v11"/></svg></button>
                     </div>
-                    <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-expansoes');showTutorial('DELEGADO')">i</div>
+                    <span class="rule-sub" data-i18n="time_sheriff_sub">Se acabar, a vez passa e conta como rejeitada.</span>
                 </div>
-                <div class="mode-card" id="online-card-farsante">
-                    <div class="card-check-container"><span id="online-chk-farsante" class="custom-checkbox"></span></div>
-                    <div class="card-icon-container"><img class="rule-icon" src="images/extras/farsante.svg" alt=""></div>
-                    <div class="card-content">
-                        <span class="rule-title" data-i18n="extra_farsante">Farsante</span>
-                        <span class="rule-sub" data-i18n="extra_farsante_sub">Escrivão e Falsificador</span>
-                        <span class="rule-req" data-i18n="farsante_req">Requer Distintivo</span>
+                <div class="cfg-tempo" data-tempo="voto" role="group" aria-labelledby="cfg-voto">
+                    <span class="rule-title" id="cfg-voto" data-i18n="time_vote">Tempo de votação</span>
+                    <div class="cfg-passo">
+                        <button type="button" class="cfg-menos" data-i18n-aria="time_less" aria-label="Menos tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6.5 12h11"/></svg></button>
+                        <output>Sem limite</output>
+                        <button type="button" class="cfg-mais" data-i18n-aria="time_more" aria-label="Mais tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6.5 12h11M12 6.5v11"/></svg></button>
                     </div>
-                    <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-expansoes');showTutorial('FARSANTE')">i</div>
+                    <span class="rule-sub" data-i18n="time_vote_sub">Se acabar, a equipe é aprovada.</span>
                 </div>
-                <div class="mode-card" id="online-card-revolver">
-                    <div class="card-check-container"><span id="online-chk-revolver" class="custom-checkbox"></span></div>
-                    <div class="card-icon-container"><img class="rule-icon" src="images/extras/duelo.svg" alt=""></div>
-                    <div class="card-content">
-                        <span class="rule-title" data-i18n="extra_revolver">Duelo</span>
-                        <span class="rule-sub" data-i18n="extra_revolver_sub">Revólver carregado</span>
+                <h4 class="cfg-rotulo" data-i18n="expansions">Expansões</h4>
+                <div class="extras-sala">
+                    <div class="mode-card" id="online-card-roles">
+                        <div class="card-check-container"><span id="online-chk-roles" class="custom-checkbox"></span></div>
+                        <div class="card-icon-container"><img class="rule-icon" src="images/extras/distintivo.svg" alt=""></div>
+                        <div class="card-content">
+                            <span class="rule-title" data-i18n="extra_roles">Distintivo</span>
+                            <span class="rule-sub" data-i18n="extra_roles_sub">Delegado e Chefe da Gangue</span>
+                        </div>
+                        <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-config');showTutorial('DELEGADO')">i</div>
                     </div>
-                    <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-expansoes');showTutorial('REVOLVER')">i</div>
+                    <div class="mode-card" id="online-card-farsante">
+                        <div class="card-check-container"><span id="online-chk-farsante" class="custom-checkbox"></span></div>
+                        <div class="card-icon-container"><img class="rule-icon" src="images/extras/farsante.svg" alt=""></div>
+                        <div class="card-content">
+                            <span class="rule-title" data-i18n="extra_farsante">Farsante</span>
+                            <span class="rule-sub" data-i18n="extra_farsante_sub">Escrivão e Falsificador</span>
+                            <span class="rule-req" data-i18n="farsante_req">Requer Distintivo</span>
+                        </div>
+                        <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-config');showTutorial('FARSANTE')">i</div>
+                    </div>
+                    <div class="mode-card" id="online-card-revolver">
+                        <div class="card-check-container"><span id="online-chk-revolver" class="custom-checkbox"></span></div>
+                        <div class="card-icon-container"><img class="rule-icon" src="images/extras/duelo.svg" alt=""></div>
+                        <div class="card-content">
+                            <span class="rule-title" data-i18n="extra_revolver">Duelo</span>
+                            <span class="rule-sub" data-i18n="extra_revolver_sub">Revólver carregado</span>
+                        </div>
+                        <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-config');showTutorial('REVOLVER')">i</div>
+                    </div>
                 </div>
             </div>
             <div class="confirma-botoes">
-                <button type="button" id="expansoes-fechar" class="btn btn-primary" data-i18n="done">Pronto</button>
+                <button type="button" id="config-fechar" class="btn btn-primary" data-i18n="done">Pronto</button>
             </div>
         </div>
     </div>
@@ -866,7 +883,18 @@
             <p id="screen-room-code" class="neon-text codigo-sala">-----</p>
         </div>
         <ul id="screen-lobby-players" class="list-group"></ul>
-        <div id="screen-lobby-expansions" class="tl-expansoes"></div>
+        <!-- O botão da sala, no telão: os tempos e, no canto, as três expansões (a
+             desligada fica apagada). Abre a mesma janela. -->
+        <button type="button" id="btn-screen-config" class="papel tl-config" aria-haspopup="dialog">
+            <img class="rule-icon" src="images/extras/tempo.svg" alt="">
+            <span class="tl-config-nome" data-i18n="settings">Configurações da partida</span>
+            <span id="screen-config-tempos" class="tl-config-tempos"></span>
+            <span class="tl-config-artes">
+                <img class="rule-icon" data-exp="roles" src="images/extras/distintivo.svg" alt="">
+                <img class="rule-icon" data-exp="farsante" src="images/extras/farsante.svg" alt="">
+                <img class="rule-icon" data-exp="revolver" src="images/extras/duelo.svg" alt="">
+            </span>
+        </button>
         <div class="tl-botoes">
             <button type="button" id="btn-screen-leave" class="btn btn-ghost" data-i18n="close_room">Encerrar sala</button>
             <button type="button" id="btn-screen-start" class="btn btn-primary lg" data-som="arma" disabled>Iniciar partida!</button>
@@ -897,20 +925,20 @@
 
 </div>
 
-<script src="i18n.js?v=mya83ty9"></script>
-<script src="i18n-telao.js?v=mya83ty9"></script>
-<script src="i18n-web.js?v=mya83ty9"></script>
-<script src="art.js?v=mya83ty9"></script>
-<script src="fx.js?v=mya83ty9"></script>
-<script src="bando.js?v=mya83ty9"></script>
-<script src="inicio.js?v=mya83ty9"></script>
-<script src="aula.js?v=mya83ty9"></script>
-<script src="app.js?v=mya83ty9"></script>
-<script src="firebase-init.js?v=mya83ty9"></script>
-<script src="estatisticas.js?v=mya83ty9"></script>
-<script src="personagem.js?v=mya83ty9"></script>
-<script src="online.js?v=mya83ty9"></script>
-<script src="qrcode.js?v=mya83ty9"></script>
-<script src="screen.js?v=mya83ty9"></script>
+<script src="i18n.js?v=myazhhra"></script>
+<script src="i18n-telao.js?v=myazhhra"></script>
+<script src="i18n-web.js?v=myazhhra"></script>
+<script src="art.js?v=myazhhra"></script>
+<script src="fx.js?v=myazhhra"></script>
+<script src="bando.js?v=myazhhra"></script>
+<script src="inicio.js?v=myazhhra"></script>
+<script src="aula.js?v=myazhhra"></script>
+<script src="app.js?v=myazhhra"></script>
+<script src="firebase-init.js?v=myazhhra"></script>
+<script src="estatisticas.js?v=myazhhra"></script>
+<script src="personagem.js?v=myazhhra"></script>
+<script src="online.js?v=myazhhra"></script>
+<script src="qrcode.js?v=myazhhra"></script>
+<script src="screen.js?v=myazhhra"></script>
 </body>
 </html>
