@@ -116,6 +116,7 @@
 /* Direção B do redesign (ver docs/superpowers/specs/2026-10-18-redesign-ui-direcao-b-design.md):
    papel creme com filete de latão sobre a arte do trailer, texto cor de silhueta. */
 :root {
+    color-scheme: light only;   /* o Safari não repinta a página no modo escuro automático dele */
     --creme:       #FFF1D8;   /* papel, cartas, botão secundário; texto sobre o cenário */
     --silhueta:    #2A0B06;   /* texto, botão principal, contorno dos títulos */
     --tinta:       #6B3A1A;   /* texto secundário sobre o papel */
@@ -1339,7 +1340,7 @@ body.scene-mode #btn-hamburger { display: none !important; }
     overflow: hidden;
     box-shadow: 0 0 0 0.09375rem var(--silhueta);
 }
-.bandeira svg { display: block; width: 100%; height: 100%; }
+.bandeira img { display: block; width: 100%; height: 100%; }
 
 /* Janelas do menu (idioma, feedback): por cima da gaveta e do botão. */
 .confirma.janela-menu { z-index: 1400; }
@@ -2542,18 +2543,14 @@ body.suspense-dim::after {
     body.suspense-dim::after { display: none; }
 }
 
-/* Requisito da expansão Farsante e aviso de shake */
-.rule-req {
-    display: block;
-    font-family: var(--font-body);
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: var(--silhueta);
-    opacity: 0.75;
-    margin-top: 0.125rem;
-    text-transform: none;
-    letter-spacing: normal;
-}
+/* A Farsante exige o Distintivo. Sem ele, "Requer Distintivo" entra no lugar dos
+   personagens: os dois dividem a mesma linha, e o cartão nunca muda de altura. */
+.rule-sub.rule-troca { display: grid; }
+.rule-troca > span { grid-area: 1 / 1; transition: opacity 0.15s; }
+.rule-req { color: var(--fora); }
+.mode-card.disabled-card .rule-troca > :not(.rule-req),
+.mode-card:not(.disabled-card) .rule-req { opacity: 0; visibility: hidden; }
+#screen-setup-advanced:lang(de) .rule-title { font-size: 1.2rem; letter-spacing: 0.03em; }   /* HOCHSTAPLER encostava no "i" */
 .mode-card.shake-req { animation: shakeReq 0.5s ease; }
 @keyframes shakeReq {
     0%,100% { transform: translateX(0); }
@@ -2562,12 +2559,8 @@ body.suspense-dim::after {
     75% { transform: translateX(-0.3125rem); }
 }
 
-/* Card de expansão desabilitada (Farsante sem Distintivo) */
-/* Requisito não atendido: card apagado e o aviso em destaque.
-   Atendido, o aviso some — já não diz nada ao jogador. */
+/* Requisito não atendido: o cartão fica apagado. */
 .mode-card.disabled-card { filter: opacity(0.5); }   /* filter, não opacity: a entrada anima a opacidade */
-.mode-card.disabled-card .rule-req { color: var(--fora); opacity: 1; }
-.mode-card:not(.disabled-card) .rule-req { display: none; }
 
 /* Subtítulo do nome da expansão (os personagens) */
 .rule-sub {
@@ -3585,6 +3578,7 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     .caixa-config .rule-title { font-size: 1.05rem; letter-spacing: 0.02em; }
     .caixa-config .mode-card { gap: 0.5rem; padding-left: 0.5rem; padding-right: 0.625rem; }
 }
+@media (max-width: 340px) { .caixa-config .rule-title { font-size: 1rem; letter-spacing: 0; } }
 /* Quem não manda na sala vê tudo, mas não mexe (o "i" continua valendo). */
 .caixa-config.so-ver .cfg-passo button { display: none; }
 .caixa-config.so-ver .cfg-passo output { width: auto; padding: 0.375rem 0.25rem; white-space: nowrap; }

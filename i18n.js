@@ -1826,8 +1826,12 @@ const BANDEIRAS = {
     de: '<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>'
 };
 
+// Vai como imagem, e não como SVG solto na página: o modo escuro das extensões
+// repinta o que está na página (a França perdia o azul e a Alemanha, o preto),
+// mas não alcança o desenho dentro de uma imagem.
 function bandeiraSVG(cod) {
-    return `<span class="bandeira"><svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${BANDEIRAS[cod] || ''}</svg></span>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20" viewBox="0 0 30 20" preserveAspectRatio="none">${BANDEIRAS[cod] || ''}</svg>`;
+    return `<span class="bandeira"><img src="data:image/svg+xml,${encodeURIComponent(svg)}" alt=""></span>`;
 }
 
 // ── No iPad ─────────────────────────────────

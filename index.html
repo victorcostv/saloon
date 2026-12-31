@@ -4,6 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- As cores são as do jogo. Sem isto, o modo escuro automático do Safari (27.3)
+         e o Dark Reader repintam a página: o papel creme virava marrom e as
+         bandeiras trocavam de cor. A mesma regra está no :root do style.css. -->
+    <meta name="color-scheme" content="light only">
+    <meta name="darkreader-lock">
     <title>Saloon</title>
     <meta name="description" content="Jogo de dedução social para 5 a 10 pessoas, em um único aparelho.">
     <script>
@@ -34,9 +39,9 @@
                 document.querySelectorAll('.link-loja').forEach((a) => a.removeAttribute('target')));
         })(navigator.userAgent);
     </script>
-    <link rel="stylesheet" href="style.css?v=myazhhra">
-    <link rel="stylesheet" href="telao.css?v=myazhhra">
-    <link rel="stylesheet" href="web.css?v=myazhhra">
+    <link rel="stylesheet" href="style.css?v=myb0nnpt">
+    <link rel="stylesheet" href="telao.css?v=myb0nnpt">
+    <link rel="stylesheet" href="web.css?v=myb0nnpt">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -174,8 +179,7 @@
                 </div>
                 <div class="card-content">
                     <span class="rule-title" data-i18n="extra_farsante">Farsante</span>
-                    <span class="rule-sub" data-i18n="extra_farsante_sub">Escrivão e Falsificador</span>
-                    <span class="rule-req" data-i18n="farsante_req">Requer Distintivo</span>
+                    <span class="rule-sub rule-troca"><span data-i18n="extra_farsante_sub">Escrivão e Falsificador</span><span class="rule-req" data-i18n="farsante_req">Requer Distintivo</span></span>
                 </div>
                 <div class="info-btn" role="button" data-i18n-aria="more_info" onclick="event.stopPropagation();showTutorial('FARSANTE')">i</div>
             </div>
@@ -828,8 +832,7 @@
                         <div class="card-icon-container"><img class="rule-icon" src="images/extras/farsante.svg" alt=""></div>
                         <div class="card-content">
                             <span class="rule-title" data-i18n="extra_farsante">Farsante</span>
-                            <span class="rule-sub" data-i18n="extra_farsante_sub">Escrivão e Falsificador</span>
-                            <span class="rule-req" data-i18n="farsante_req">Requer Distintivo</span>
+                            <span class="rule-sub rule-troca"><span data-i18n="extra_farsante_sub">Escrivão e Falsificador</span><span class="rule-req" data-i18n="farsante_req">Requer Distintivo</span></span>
                         </div>
                         <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-config');showTutorial('FARSANTE')">i</div>
                     </div>
@@ -925,20 +928,20 @@
 
 </div>
 
-<script src="i18n.js?v=myazhhra"></script>
-<script src="i18n-telao.js?v=myazhhra"></script>
-<script src="i18n-web.js?v=myazhhra"></script>
-<script src="art.js?v=myazhhra"></script>
-<script src="fx.js?v=myazhhra"></script>
-<script src="bando.js?v=myazhhra"></script>
-<script src="inicio.js?v=myazhhra"></script>
-<script src="aula.js?v=myazhhra"></script>
-<script src="app.js?v=myazhhra"></script>
-<script src="firebase-init.js?v=myazhhra"></script>
-<script src="estatisticas.js?v=myazhhra"></script>
-<script src="personagem.js?v=myazhhra"></script>
-<script src="online.js?v=myazhhra"></script>
-<script src="qrcode.js?v=myazhhra"></script>
-<script src="screen.js?v=myazhhra"></script>
+<script src="i18n.js?v=myb0nnpt"></script>
+<script src="i18n-telao.js?v=myb0nnpt"></script>
+<script src="i18n-web.js?v=myb0nnpt"></script>
+<script src="art.js?v=myb0nnpt"></script>
+<script src="fx.js?v=myb0nnpt"></script>
+<script src="bando.js?v=myb0nnpt"></script>
+<script src="inicio.js?v=myb0nnpt"></script>
+<script src="aula.js?v=myb0nnpt"></script>
+<script src="app.js?v=myb0nnpt"></script>
+<script src="firebase-init.js?v=myb0nnpt"></script>
+<script src="estatisticas.js?v=myb0nnpt"></script>
+<script src="personagem.js?v=myb0nnpt"></script>
+<script src="online.js?v=myb0nnpt"></script>
+<script src="qrcode.js?v=myb0nnpt"></script>
+<script src="screen.js?v=myb0nnpt"></script>
 </body>
 </html>
