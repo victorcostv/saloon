@@ -153,14 +153,12 @@ html.larga #screen-online-profile .titulo-tela { font-size: 2.1rem; }
 html.larga .perfil-figura { --figura: 15rem; }
 html.larga .perfil-eu { gap: 1.75rem; }
 html.larga #screen-online-profile .setup-actions { justify-self: center; width: 30rem; }
-html.larga :is(#screen-online-profile, #screen-online-lobby) :is(.titulo-tela, .perfil-form, .editor, .lobby-card) { margin-top: 0; margin-bottom: 0; }
+html.larga #screen-online-profile :is(.titulo-tela, .perfil-form, .editor) { margin-top: 0; margin-bottom: 0; }
 
-/* ── Lobby ── */
+/* ── As salas ── */
 html.larga #screen-online-lobby { --abre: 40rem; }
-html.larga #screen-online-lobby:is(.active, .indo) { justify-content: center; gap: 1.625rem; }
-html.larga #screen-online-lobby .titulo-tela { font-size: 2.1rem; }
-html.larga .lobby-card { align-self: center; width: 30rem; }
-html.larga #screen-online-lobby .setup-actions { align-self: center; width: 30rem; }
+html.larga #screen-online-lobby > .titulo-tela { margin-bottom: 0.25rem; font-size: 2.1rem; line-height: 2.75rem; }
+html.larga :is(.lista-salas, .salas-aviso) { --folga: 2.75rem; }
 
 /* ── Setup, extras e "Como jogar" ── */
 /* Com teclado de verdade, o nome é digitado direto na linha: a barra (que no

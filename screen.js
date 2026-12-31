@@ -72,8 +72,7 @@ function listenToRoomAsScreen(code) {
     guardaSessao();
     limpaHash();
     showHamburger();
-    document.body.classList.add('is-screen');
-    if (window.ajustaTela) ajustaTela();
+    vesteTelao(true);
     // As cenas deitadas já ficam prontas: na troca de fase, ou se alguém girar o
     // aparelho, o fundo não pisca.
     ['cidade-larga', 'salao-larga', 'cidade-larga-lei', 'cidade-larga-fora'].forEach(n => { new Image().src = `images/cenarios/${n}.jpg`; });
@@ -100,6 +99,12 @@ function listenToRoomAsScreen(code) {
     });
 }
 
+// O telão enche a tela toda; o resto do jogo fica na coluna.
+function vesteTelao(sim) {
+    document.body.classList.toggle('is-screen', sim);
+    if (window.ajustaTela) ajustaTela();
+}
+
 async function perguntaEncerraTelao() {
     if (await perguntar({ titulo: t('screen_leave_title'), texto: t('screen_leave_text'),
                           sim: t('screen_leave_yes'), nao: t('leave_game_no') })) encerraTelao();
@@ -114,14 +119,58 @@ function encerraTelao() {
     currentRoom = null;
     isScreenDevice = false;
     esqueceSessao();
-    document.body.classList.remove('is-screen', 'bg-winner-law', 'bg-winner-outlaw', 'suspense-dim');
-    if (window.ajustaTela) ajustaTela();
+    document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw', 'suspense-dim');
+    vesteTelao(false);
     irParaInicio();
+}
+
+// Desligar o Modo Party, nas configurações: a sala continua, e este aparelho vira
+// um jogador, o que manda nela.
+async function desligaModoParty() {
+    const sim = await perguntar({ titulo: t('party_off_title'), texto: t('party_off_text'),
+                                  sim: t('party_off_yes'), nao: t('party_confirm_no') });
+    if (!sim || !isScreenDevice || !salaAtual || salaAtual.status !== 'waiting') return;
+    fechaJanela('janela-config');
+    voltaAJogar();
+}
+
+// Quem ligou o telão pelo "Um só celular" ainda não disse quem é, e o nome pode ser
+// o de alguém que já entrou. Aí pergunta, e o telão espera: o "voltar" leva a ele.
+async function voltaAJogar(sala = salaAtual) {
+    if (!isScreenDevice || !sala || sala.status !== 'waiting' || !sala.screenMode) return;
+    const code = currentRoom, eu = onlineProfile.name;
+    const cabe = (s) => nomesDe(s).length < MAX_ONLINE;
+    const mostraTelao = () => { vesteTelao(true); showScreen('screen-screen-lobby', 'volta'); };
+    if (!cabe(sala)) {
+        if (!document.body.classList.contains('is-screen')) mostraTelao();
+        return avisar(t('room_full'));
+    }
+    const repetido = nomesDe(sala).includes(eu);
+    if (repetido) await nomeOcupado(eu);
+    if (repetido || !eu) {
+        if (!isScreenDevice) return;   // a sala sumiu enquanto a pessoa lia
+        vesteTelao(false);
+        return abrePerfil('enter_room', () => voltaAJogar(), mostraTelao);
+    }
+    const r = await banco().ref('rooms/' + code).transaction(s => {
+        if (!s) return s;
+        if (s.status !== 'waiting' || !s.screenMode || !cabe(s) || nomesDe(s).includes(eu)) return;
+        s.screenMode = false;
+        s.host = eu;
+        s.hostAvatar = onlineProfile.avatar;
+        s.players = Object.assign({}, s.players, { [eu]: fichaMinha(true) });
+        return s;
+    }, undefined, false).catch(() => null);
+    if (currentRoom !== code || !isScreenDevice) return;
+    if (!r) return avisar(t('no_connection'));
+    if (!r.committed) return voltaAJogar(r.snapshot.val());   // alguém entrou neste instante
+    vesteTelao(false);
+    entraNaSala(code);
 }
 
 // Troca de idioma com o telão no ar: refaz a tela da fase.
 document.addEventListener('idioma', () => {
-    if (!isScreenDevice || !salaAtual || !currentRoom) return;
+    if (!isScreenDevice || !salaAtual || !currentRoom || !document.body.classList.contains('is-screen')) return;
     vivo = {};
     limpaRelogios();
     document.body.classList.remove('suspense-dim');

@@ -756,6 +756,8 @@ function perguntar({ titulo, texto, sim, nao }) {
     bNao.innerText = nao || '';
     bNao.classList.toggle('hidden', !nao);   // só "sim": vira um aviso com OK
     document.getElementById('confirma-texto').classList.toggle('hidden', !texto);
+    // Feita de dentro de uma janela (as configurações), aparece por cima dela.
+    caixa.classList.toggle('por-cima', !!document.querySelector('.janela-menu:not(.hidden)'));
     caixa.classList.remove('hidden');
     return new Promise(resolve => {
         const fecha = (resposta) => {

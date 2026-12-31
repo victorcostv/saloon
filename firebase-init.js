@@ -7,7 +7,8 @@
 //
 // A configuração de apps web do Firebase é pública por natureza; quem
 // protege os dados são as regras do banco (só dá para ler uma sala sabendo
-// o código dela, e não dá para listar as salas).
+// o código dela, e não dá para listar as salas; as que o anfitrião abriu se
+// anunciam à parte, ver salas.js).
 
 const FIREBASE_CONFIG = {
     apiKey: 'AIzaSyDbwXTV9MVIp6XNRE8pP_NDtpdesqFpXkI',

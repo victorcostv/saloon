@@ -8,8 +8,21 @@ Saloon completo (offline + online) com o Modo Party integrado.
 - **Modo Party**: ligado nas configurações da sala online. Quem liga vira a "tela"
   (TV/notebook) e mostra o tabuleiro para todos; os jogadores usam o celular como controle.
 
+## Salas abertas
+- "Online" abre a lista de salas (salas.js): busca por nome, país ou código, a bandeira do
+  país do anfitrião e o botão de criar.
+- Toda sala nasce fechada (só entra quem tem o código). O anfitrião abre nas configurações
+  da partida, e aí ela aparece na lista enquanto espera gente.
+- Bandeiras em images/bandeiras (country-flag-icons, licença MIT).
+
 ## Modo Party
-- No lobby da sala online, o host vê o card "Modo Party". Ao ligar, este aparelho vira a tela.
+- Liga nas configurações da partida (ou no botão da sala), e este aparelho vira a tela. Precisa
+  de uma tela grande (computador, TV ou tablet; no app, o iPad) e da sala fechada: sala aberta
+  e Modo Party não andam juntos. Quem quer um desliga o outro.
+- No celular o cartão aparece com "Requer tela maior", e o "i" abre um filme que mostra como é
+  e onde abrir (PARTY, em aula.js; as frases ficam no i18n-telao.js).
+- Desliga nas mesmas configurações, pela tela: o aparelho entra na lista de jogadores e
+  continua mandando na sala.
 - A tela mostra: trilha, votação (cronômetro 1 min, auto-aprova), missão (suspense),
   resultados, duelo, fim de jogo (papéis revelados) e adivinhação do Chefe.
 - Cronômetros (só no Party): votação 1 min (auto-aprova), Xerife 1min30 (passa a vez).

@@ -7,8 +7,9 @@
 // "Celular" aqui é sempre o de quem joga: a troca de celular por iPad
 // (falaDoIPad, no i18n.js) já passou e não alcança estes textos.
 
-// O "i" do Modo Party: os três quadros da explicação.
-const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
+// O "i" do Modo Party abre um filme (as frases dele estão em FILME, no fim); por
+// escrito, são estes quadros. O último diz que tela serve, para quem está no celular.
+const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt, [tela, telaTxt]) => `
                 <p class="tut-sub">${sub}</p>
                 <div class="card">
                     <h2>${como}</h2>
@@ -21,7 +22,18 @@ const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
                 <div class="card">
                     <h2>${tempo}</h2>
                     <p>${tempoTxt}</p>
+                </div>
+                <div class="card">
+                    <h2>${tela}</h2>
+                    <p>${telaTxt}</p>
                 </div>`;
+const QUE_TELA_SERVE = {
+    pt: ['Que tela serve', 'O celular é pequeno demais para ser o telão. Abra <strong>saloongame.com.br</strong> num notebook, computador ou tablet, ou baixe o Saloon no <strong>iPad</strong> pela App Store.'],
+    en: ['Which screen works', 'A phone is too small to be the big screen. Open <strong>saloongame.com.br</strong> on a laptop, computer or tablet, or get Saloon on your <strong>iPad</strong> from the App Store.'],
+    es: ['Qué pantalla sirve', 'El móvil es demasiado pequeño para ser la pantalla grande. Abre <strong>saloongame.com.br</strong> en un portátil, un ordenador o una tableta, o descarga Saloon en el <strong>iPad</strong> desde la App Store.'],
+    fr: ['Quel écran utiliser', "Un téléphone est trop petit pour servir de grand écran. Ouvrez <strong>saloongame.com.br</strong> sur un ordinateur ou une tablette, ou téléchargez Saloon sur <strong>iPad</strong> dans l'App Store."],
+    de: ['Welcher Bildschirm passt', 'Ein Handy ist als großer Bildschirm zu klein. Öffne <strong>saloongame.com.br</strong> auf einem Laptop, Computer oder Tablet, oder lade Saloon aus dem App Store aufs <strong>iPad</strong>.']
+};
 
 (function () {
     const TELAO = {
@@ -34,6 +46,13 @@ const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
             party_confirm_text_local: 'O iPad vira o telão da mesa e não joga. Cada um entra pelo próprio celular, com o QR code.',
             party_confirm_yes: 'Ligar',
             party_confirm_no: 'Cancelar',
+            party_sub: 'Telão na mesa, celular na mão',
+            party_needs_screen: 'Requer tela maior',
+            party_needs_closed: 'Requer sala fechada',
+            room_needs_no_party: 'Requer Modo Party desligado',
+            party_off_title: 'Desligar o Modo Party?',
+            party_off_text: 'Este aparelho deixa de ser o telão e entra na lista de jogadores. A sala continua.',
+            party_off_yes: 'Desligar',
             screen_join_title: 'Entrem pelo celular',
             screen_join_sub_qr: 'Escaneiem o QR code ou entrem com o código da sala.',
             screen_scan_to_join: 'Aponte a câmera',
@@ -85,6 +104,13 @@ const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
             party_confirm_text_local: 'The iPad becomes the big screen on the table and does not play. Everyone joins from their own phone with the QR code.',
             party_confirm_yes: 'Turn on',
             party_confirm_no: 'Cancel',
+            party_sub: 'Big screen, phone in hand',
+            party_needs_screen: 'Requires a bigger screen',
+            party_needs_closed: 'Requires a closed room',
+            room_needs_no_party: 'Requires Party Mode off',
+            party_off_title: 'Turn off Party Mode?',
+            party_off_text: 'This device stops being the big screen and joins the player list. The room carries on.',
+            party_off_yes: 'Turn off',
             screen_join_title: 'Join from your phone',
             screen_join_sub_qr: 'Scan the QR code or join with the room code.',
             screen_scan_to_join: 'Point your camera',
@@ -136,6 +162,13 @@ const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
             party_confirm_text_local: 'El iPad se convierte en la pantalla grande de la mesa y no juega. Cada uno entra desde su propio móvil, con el código QR.',
             party_confirm_yes: 'Activar',
             party_confirm_no: 'Cancelar',
+            party_sub: 'Pantalla grande, móvil en mano',
+            party_needs_screen: 'Requiere pantalla más grande',
+            party_needs_closed: 'Requiere sala cerrada',
+            room_needs_no_party: 'Requiere Modo Party desactivado',
+            party_off_title: '¿Desactivar el Modo Party?',
+            party_off_text: 'Este dispositivo deja de ser la pantalla grande y entra en la lista de jugadores. La sala sigue.',
+            party_off_yes: 'Desactivar',
             screen_join_title: 'Entra desde tu móvil',
             screen_join_sub_qr: 'Escanea el código QR o entra con el código de la sala.',
             screen_scan_to_join: 'Apunta la cámara',
@@ -187,6 +220,13 @@ const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
             party_confirm_text_local: "L'iPad devient le grand écran de la table et ne joue pas. Chacun rejoint la partie avec son propre téléphone, grâce au QR code.",
             party_confirm_yes: 'Activer',
             party_confirm_no: 'Annuler',
+            party_sub: 'Grand écran, téléphone en main',
+            party_needs_screen: 'Nécessite un écran plus grand',
+            party_needs_closed: 'Nécessite un salon fermé',
+            room_needs_no_party: 'Nécessite le Mode Party désactivé',
+            party_off_title: 'Désactiver le Mode Party\u00a0?',
+            party_off_text: "Cet appareil n'est plus le grand écran et rejoint la liste des joueurs. Le salon continue.",
+            party_off_yes: 'Désactiver',
             screen_join_title: 'Rejoignez avec votre téléphone',
             screen_join_sub_qr: 'Scannez le QR code ou rejoignez avec le code du salon.',
             screen_scan_to_join: 'Scannez ici',
@@ -238,6 +278,13 @@ const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
             party_confirm_text_local: 'Das iPad wird zum großen Bildschirm auf dem Tisch und spielt nicht mit. Alle treten mit dem eigenen Handy über den QR-Code bei.',
             party_confirm_yes: 'Einschalten',
             party_confirm_no: 'Abbrechen',
+            party_sub: 'Ein Bildschirm, jeder am Handy',
+            party_needs_screen: 'Größerer Bildschirm nötig',
+            party_needs_closed: 'Geschlossener Raum nötig',
+            room_needs_no_party: 'Nur ohne Party-Modus',
+            party_off_title: 'Party-Modus ausschalten?',
+            party_off_text: 'Dieses Gerät ist dann nicht mehr der große Bildschirm und kommt auf die Spielerliste. Der Raum bleibt bestehen.',
+            party_off_yes: 'Ausschalten',
             screen_join_title: 'Mit dem Handy beitreten',
             screen_join_sub_qr: 'Scannt den QR-Code oder tretet mit dem Raumcode bei.',
             screen_scan_to_join: 'Kamera draufhalten',
@@ -286,23 +333,52 @@ const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
         pt: guiaDoParty('O iPad fica no meio da mesa, à vista de todos, e cada um joga pelo próprio celular.',
             'Como funciona', 'O iPad vira o <strong>telão</strong>: ele mostra a trilha, as votações e os resultados para todo mundo. O telão <strong>não joga</strong> e nunca mostra nada secreto.',
             'Os jogadores', 'Cada um entra pelo <strong>próprio celular</strong>, com o QR code ou com o código da sala. Quem tem o app joga pelo app; quem não tem joga pelo navegador, sem instalar nada. A carta, o voto e a missão ficam no celular.',
-            'Tempo', 'A votação dura <strong>1 minuto</strong>: se o tempo acabar, a equipe é aprovada. O Xerife também tem <strong>1 minuto</strong> para montar a equipe: se o tempo acabar, a vez passa e conta como equipe rejeitada. Dá para mudar os dois nas configurações da partida.'),
+            'Tempo', 'A votação dura <strong>1 minuto</strong>: se o tempo acabar, a equipe é aprovada. O Xerife também tem <strong>1 minuto</strong> para montar a equipe: se o tempo acabar, a vez passa e conta como equipe rejeitada. Dá para mudar os dois nas configurações da partida.', QUE_TELA_SERVE.pt),
         en: guiaDoParty('The iPad sits in the middle of the table, where everyone can see it, and each person plays on their own phone.',
             'How it works', 'The iPad becomes the <strong>big screen</strong>: it shows the track, the votes and the results to everyone. The big screen <strong>does not play</strong> and never shows anything secret.',
             'The players', 'Everyone joins from <strong>their own phone</strong>, with the QR code or the room code. If they have the app, they play in the app; if not, they play in the browser, with nothing to install. The card, the vote and the mission stay on the phone.',
-            'Time', 'The vote lasts <strong>1 minute</strong>: if time runs out, the team is approved. The Sheriff also has <strong>1 minute</strong> to build the team: if time runs out, the turn passes and it counts as a rejected team. You can change both in the game settings.'),
+            'Time', 'The vote lasts <strong>1 minute</strong>: if time runs out, the team is approved. The Sheriff also has <strong>1 minute</strong> to build the team: if time runs out, the turn passes and it counts as a rejected team. You can change both in the game settings.', QUE_TELA_SERVE.en),
         es: guiaDoParty('El iPad se queda en el centro de la mesa, a la vista de todos, y cada uno juega desde su propio móvil.',
             'Cómo funciona', 'El iPad se convierte en la <strong>pantalla grande</strong>: muestra las misiones, las votaciones y los resultados a todos. La pantalla grande <strong>no juega</strong> y nunca muestra nada secreto.',
             'Los jugadores', 'Cada uno entra desde <strong>su propio móvil</strong>, con el código QR o con el código de la sala. Quien tiene la app juega en la app; quien no la tiene juega en el navegador, sin instalar nada. La carta, el voto y la misión se quedan en el móvil.',
-            'Tiempo', 'La votación dura <strong>1 minuto</strong>: si se acaba el tiempo, el equipo queda aprobado. El Sheriff también tiene <strong>1 minuto</strong> para formar el equipo: si se acaba el tiempo, el turno pasa y cuenta como equipo rechazado. Puedes cambiar los dos en los ajustes de la partida.'),
+            'Tiempo', 'La votación dura <strong>1 minuto</strong>: si se acaba el tiempo, el equipo queda aprobado. El Sheriff también tiene <strong>1 minuto</strong> para formar el equipo: si se acaba el tiempo, el turno pasa y cuenta como equipo rechazado. Puedes cambiar los dos en los ajustes de la partida.', QUE_TELA_SERVE.es),
         fr: guiaDoParty("L'iPad reste au milieu de la table, à la vue de tous, et chacun joue sur son propre téléphone.",
             'Comment ça marche', "L'iPad devient le <strong>grand écran</strong>\u00a0: il montre les missions, les votes et les résultats à tout le monde. Le grand écran <strong>ne joue pas</strong> et ne montre jamais rien de secret.",
             'Les joueurs', "Chacun rejoint la partie avec <strong>son propre téléphone</strong>, grâce au QR code ou au code du salon. Avec l'app, on joue dans l'app\u00a0; sans l'app, on joue dans le navigateur, sans rien installer. La carte, le vote et la mission restent sur le téléphone.",
-            'Temps', "Le vote dure <strong>1 minute</strong>\u00a0: si le temps est écoulé, l'équipe est approuvée. Le Shérif a aussi <strong>1 minute</strong> pour former l'équipe\u00a0: si le temps est écoulé, le tour passe et compte comme une équipe rejetée. Les deux se changent dans les réglages de la partie."),
+            'Temps', "Le vote dure <strong>1 minute</strong>\u00a0: si le temps est écoulé, l'équipe est approuvée. Le Shérif a aussi <strong>1 minute</strong> pour former l'équipe\u00a0: si le temps est écoulé, le tour passe et compte comme une équipe rejetée. Les deux se changent dans les réglages de la partie.", QUE_TELA_SERVE.fr),
         de: guiaDoParty('Das iPad liegt mitten auf dem Tisch, für alle sichtbar, und jeder spielt auf dem eigenen Handy.',
             'So funktioniert es', 'Das iPad wird zum <strong>großen Bildschirm</strong>: Es zeigt allen die Missionen, die Abstimmungen und die Ergebnisse. Der große Bildschirm <strong>spielt nicht mit</strong> und zeigt nie etwas Geheimes.',
             'Die Spieler', 'Alle treten mit dem <strong>eigenen Handy</strong> bei, über den QR-Code oder den Raumcode. Wer die App hat, spielt in der App; alle anderen spielen im Browser, ohne etwas zu installieren. Karte, Stimme und Mission bleiben auf dem Handy.',
-            'Zeit', 'Die Abstimmung dauert <strong>1 Minute</strong>: Ist die Zeit um, gilt das Team als angenommen. Auch der Sheriff hat <strong>1 Minute</strong>, um das Team aufzustellen: Ist die Zeit um, ist der Nächste dran und es zählt als abgelehntes Team. Beides lässt sich in den Spieleinstellungen ändern.')
+            'Zeit', 'Die Abstimmung dauert <strong>1 Minute</strong>: Ist die Zeit um, gilt das Team als angenommen. Auch der Sheriff hat <strong>1 Minute</strong>, um das Team aufzustellen: Ist die Zeit um, ist der Nächste dran und es zählt als abgelehntes Team. Beides lässt sich in den Spieleinstellungen ändern.', QUE_TELA_SERVE.de)
+    };
+
+    // As frases do filme, na ordem das cenas (PARTY, em aula.js).
+    const FILME = {
+        pt: [
+            ['O telão', 'Abra <b>saloongame.com.br</b> numa tela grande: TV, tablet ou computador.', 'Cada um entra pelo <b>próprio celular</b>, com o QR&nbsp;code.'],
+            ['A partida', 'A carta e o voto ficam no <b>celular</b>: ninguém mais vê.', 'No <b>telão</b>, todo mundo acompanha as votações e as missões.'],
+            ['Que tela serve?', 'O celular é <b>pequeno demais</b> para ser o telão.', 'Abra <b>saloongame.com.br</b> num notebook ou tablet, ou baixe no <b>iPad</b>.']
+        ],
+        en: [
+            ['The big screen', 'Open <b>saloongame.com.br</b> on a big screen: TV, tablet or computer.', 'Everyone joins on <b>their own phone</b> with the QR&nbsp;code.'],
+            ['The game', 'Your card and vote stay on your <b>phone</b>. No one else sees them.', 'On the <b>big screen</b>, everyone follows the votes and the missions.'],
+            ['Which screen works?', 'A phone is <b>too small</b> to be the big screen.', 'Open <b>saloongame.com.br</b> on a laptop or tablet, or get the <b>iPad</b> app.']
+        ],
+        es: [
+            ['La pantalla grande', 'Abre <b>saloongame.com.br</b> en una pantalla grande: TV, tableta u ordenador.', 'Cada uno entra desde <b>su propio móvil</b>, con el código&nbsp;QR.'],
+            ['La partida', 'La carta y el voto quedan en el <b>móvil</b>: nadie más los ve.', 'En la <b>pantalla grande</b>, todos siguen las votaciones y las misiones.'],
+            ['¿Qué pantalla sirve?', 'El móvil es <b>demasiado pequeño</b> para ser la pantalla grande.', 'Abre <b>saloongame.com.br</b> en un portátil o tableta, o descárgalo en el <b>iPad</b>.']
+        ],
+        fr: [
+            ['Le grand écran', 'Ouvrez <b>saloongame.com.br</b> sur un grand écran\u00a0: télé, tablette ou ordinateur.', 'Chacun rejoint la partie sur <b>son téléphone</b>, avec le QR&nbsp;code.'],
+            ['La partie', "La carte et le vote restent sur le <b>téléphone</b>, à l'abri des regards.", 'Sur le <b>grand écran</b>, tous suivent les votes et les missions.'],
+            ['Quel écran utiliser\u00a0?', 'Un téléphone est <b>trop petit</b> pour servir de grand écran.', "Ouvrez <b>saloongame.com.br</b> sur ordinateur ou tablette, ou l'app sur <b>iPad</b>."]
+        ],
+        de: [
+            ['Der Bildschirm', 'Öffne <b>saloongame.com.br</b> am Fernseher, Tablet oder Computer.', 'Alle treten mit dem <b>eigenen Handy</b> bei, über den QR-Code.'],
+            ['Die Partie', 'Karte und Stimme bleiben geheim auf dem <b>Handy</b>.', 'Abstimmungen und Missionen sehen alle auf dem <b>Bildschirm</b>.'],
+            ['Welches Gerät?', 'Ein Handy ist als großer Bildschirm <b>zu klein</b>.', 'Öffne <b>saloongame.com.br</b> am Laptop oder Tablet, oder hol dir die <b>iPad</b>-App.']
+        ]
     };
 
     for (const lang in TELAO) {
@@ -316,5 +392,6 @@ const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt) => `
             Object.assign(I18N[lang], dica, { mode_online_sub });
         }
         I18N[lang].tutorials.PARTY = PARTY[lang];
+        I18N[lang].aula.expansoes.PARTY = FILME[lang];
     }
 })();

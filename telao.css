@@ -428,6 +428,9 @@ body.is-screen:is([data-cena="cidade"], [data-cena="hora"]) #cenario::after {
 .linha-sala .party-sala .btn { flex: 1; min-width: 0; padding-right: 2.25rem; }
 .party-sala .info-btn { position: absolute; right: 0.625rem; top: 50%; margin-top: -0.75rem; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; font-size: 0.9rem; }
 .party-sala .info-btn:active { transform: scale(0.9); }
+/* Com a sala aberta não liga: o motivo fica em vermelho, e o toque mostra onde fechar. */
+.party-sala.falta .btn > :first-child { opacity: 0.42; }
+.party-sala.falta .resumo-sala { color: var(--fora); }
 /* Três botões na linha do "Pass and play". */
 #screen-setup-players .action-row:has(#btn-party-local:not(.hidden)) { gap: 0.5rem; }
 #screen-setup-players .action-row:has(#btn-party-local:not(.hidden)) .btn-ghost { font-size: 1.1rem; padding: 0 0.375rem; }

@@ -39,9 +39,9 @@
                 document.querySelectorAll('.link-loja').forEach((a) => a.removeAttribute('target')));
         })(navigator.userAgent);
     </script>
-    <link rel="stylesheet" href="style.css?v=mybekbgg">
-    <link rel="stylesheet" href="telao.css?v=mybekbgg">
-    <link rel="stylesheet" href="web.css?v=mybekbgg">
+    <link rel="stylesheet" href="style.css?v=mybk2vuk">
+    <link rel="stylesheet" href="telao.css?v=mybk2vuk">
+    <link rel="stylesheet" href="web.css?v=mybk2vuk">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -72,6 +72,8 @@
          ============================================ -->
 
     <!-- Botão: três cartas em leque -->
+    <!-- Na lista de salas: abre "Quem é você?" (salas.js). -->
+    <button type="button" id="btn-meu-rosto" class="hidden" data-i18n-aria="profile_title" aria-label="Quem é você?"></button>
     <button id="btn-hamburger" aria-label="Menu" style="display:none;">
         <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
@@ -499,17 +501,26 @@
         </div>
     </section>
 
+    <!-- ══════════════════════════════════════
+         AS SALAS (salas.js): a busca, as salas abertas e o botão de criar
+         ══════════════════════════════════════ -->
     <section id="screen-online-lobby" class="screen">
-        <h2 class="titulo-tela" data-i18n="lobby_title">Lobby Online</h2>
-        <div class="card lobby-card">
-            <h3 data-i18n="join_existing">Entrar em sala existente</h3>
-            <input type="text" id="room-code-input" data-i18n-placeholder="room_code_ph" placeholder="Código da sala" maxlength="6" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="go">
-            <button id="btn-join-room" class="btn btn-primary lg" data-i18n="enter">Entrar</button>
+        <h2 class="titulo-tela" data-i18n="rooms_title">Salas abertas</h2>
+        <div class="busca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            <input type="text" id="busca-salas" data-i18n-placeholder="rooms_search_ph" placeholder="Nome, país ou código" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <button type="button" id="busca-limpa" class="hidden" data-i18n-aria="rooms_clear" aria-label="Limpar a busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </div>
+        <div id="lista-salas" class="lista-salas hidden"></div>
+        <div id="salas-aviso" class="salas-aviso procurando" role="status">
+            <p id="salas-aviso-titulo" class="salas-aviso-titulo"></p>
+            <p id="salas-aviso-texto"></p>
+            <button type="button" id="btn-salas-de-novo" class="convidar hidden" data-i18n="try_again">Tentar de novo</button>
         </div>
         <div class="setup-actions">
             <div class="action-row">
                 <button type="button" id="btn-back-to-mode" class="btn btn-ghost" data-i18n="back">Voltar</button>
-                <button id="btn-create-room" class="btn btn-primary" data-i18n="create_room">Criar nova sala</button>
+                <button type="button" id="btn-create-room" class="btn btn-primary" data-i18n="create_room">Criar sala</button>
             </div>
         </div>
     </section>
@@ -540,7 +551,7 @@
                 <div id="party-sala" class="party-sala hidden">
                     <button type="button" id="btn-party-sala" class="btn botao-sala">
                         <span data-i18n="party_mode_title">Modo Party</span>
-                        <span class="resumo-sala" data-i18n="party_btn_sub">Usar como telão</span>
+                        <span class="resumo-sala" id="party-resumo" data-i18n="party_btn_sub">Usar como telão</span>
                     </button>
                     <button type="button" class="info-btn" data-i18n-aria="more_info" onclick="showTutorial('PARTY')">i</button>
                 </div>
@@ -791,13 +802,36 @@
         </div>
     </div>
 
-    <!-- Configurações da partida, na sala online e no telão: o tempo do xerife, o
-         da votação e as expansões. Quem criou a sala muda; os outros só veem. -->
+    <!-- Configurações da partida, na sala online e no telão: se a sala é aberta, o Modo
+         Party, o tempo do xerife, o da votação e as expansões. Quem criou a sala muda;
+         os outros só veem. -->
     <div id="janela-config" class="confirma janela-menu hidden" role="dialog" aria-modal="true" aria-labelledby="config-titulo">
         <div class="confirma-caixa caixa-config">
             <h3 id="config-titulo" data-i18n="settings">Configurações da partida</h3>
             <p id="config-nota" class="hidden" data-i18n="settings_host_only">Só quem criou a sala muda as configurações.</p>
             <div class="cfg-rola">
+                <!-- Uma coluna no celular; na tela deitada, os ajustes de um lado e as
+                     expansões do outro, cada um com o seu título. -->
+                <div class="cfg-lado">
+                <h4 class="cfg-rotulo cfg-ajustes" data-i18n="settings_side">Ajustes</h4>
+                <!-- Desligada, só entra quem tem o código. No Modo Party ela não liga. -->
+                <div class="mode-card" id="online-card-aberta">
+                    <div class="card-check-container"><span id="online-chk-aberta" class="custom-checkbox"></span></div>
+                    <div class="card-content">
+                        <span class="rule-title" data-i18n="room_is_open">Sala aberta</span>
+                        <span class="rule-sub rule-troca"><span data-i18n="room_is_open_sub">Aparece na lista com seu apelido e país</span><span class="rule-req" data-i18n="room_needs_no_party">Requer Modo Party desligado</span></span>
+                    </div>
+                </div>
+                <!-- O Modo Party pede uma tela grande e a sala fechada. O que falta entra
+                     em vermelho no lugar da explicação; o "i" mostra como é. -->
+                <div class="mode-card" id="online-card-party">
+                    <div class="card-check-container"><span id="online-chk-party" class="custom-checkbox"></span></div>
+                    <div class="card-content">
+                        <span class="rule-title" data-i18n="party_mode_title">Modo Party</span>
+                        <span class="rule-sub rule-troca"><span data-i18n="party_sub">Telão na mesa, celular na mão</span><span class="rule-req" id="party-falta" data-i18n="party_needs_screen">Requer tela maior</span></span>
+                    </div>
+                    <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-config');showTutorial('PARTY')">i</div>
+                </div>
                 <div class="cfg-tempo" data-tempo="xerife" role="group" aria-labelledby="cfg-xerife">
                     <span class="rule-title" id="cfg-xerife" data-i18n="time_sheriff">Tempo do xerife</span>
                     <div class="cfg-passo">
@@ -816,6 +850,8 @@
                     </div>
                     <span class="rule-sub" data-i18n="time_vote_sub">Se acabar, a equipe é aprovada.</span>
                 </div>
+                </div>
+                <div class="cfg-lado">
                 <h4 class="cfg-rotulo" data-i18n="expansions">Expansões</h4>
                 <div class="extras-sala">
                     <div class="mode-card" id="online-card-roles">
@@ -845,6 +881,7 @@
                         </div>
                         <div class="info-btn" onclick="event.stopPropagation();fechaJanela('janela-config');showTutorial('REVOLVER')">i</div>
                     </div>
+                </div>
                 </div>
             </div>
             <div class="confirma-botoes">
@@ -928,20 +965,21 @@
 
 </div>
 
-<script src="i18n.js?v=mybekbgg"></script>
-<script src="i18n-telao.js?v=mybekbgg"></script>
-<script src="i18n-web.js?v=mybekbgg"></script>
-<script src="art.js?v=mybekbgg"></script>
-<script src="fx.js?v=mybekbgg"></script>
-<script src="bando.js?v=mybekbgg"></script>
-<script src="inicio.js?v=mybekbgg"></script>
-<script src="aula.js?v=mybekbgg"></script>
-<script src="app.js?v=mybekbgg"></script>
-<script src="firebase-init.js?v=mybekbgg"></script>
-<script src="estatisticas.js?v=mybekbgg"></script>
-<script src="personagem.js?v=mybekbgg"></script>
-<script src="online.js?v=mybekbgg"></script>
-<script src="qrcode.js?v=mybekbgg"></script>
-<script src="screen.js?v=mybekbgg"></script>
+<script src="i18n.js?v=mybk2vuk"></script>
+<script src="i18n-telao.js?v=mybk2vuk"></script>
+<script src="i18n-web.js?v=mybk2vuk"></script>
+<script src="art.js?v=mybk2vuk"></script>
+<script src="fx.js?v=mybk2vuk"></script>
+<script src="bando.js?v=mybk2vuk"></script>
+<script src="inicio.js?v=mybk2vuk"></script>
+<script src="aula.js?v=mybk2vuk"></script>
+<script src="app.js?v=mybk2vuk"></script>
+<script src="firebase-init.js?v=mybk2vuk"></script>
+<script src="estatisticas.js?v=mybk2vuk"></script>
+<script src="personagem.js?v=mybk2vuk"></script>
+<script src="online.js?v=mybk2vuk"></script>
+<script src="salas.js?v=mybk2vuk"></script>
+<script src="qrcode.js?v=mybk2vuk"></script>
+<script src="screen.js?v=mybk2vuk"></script>
 </body>
 </html>

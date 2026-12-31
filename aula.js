@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════
-// AULA — o "Como jogar" e as expansões, contados em cenas
+// AULA — o "Como jogar", as expansões e o Modo Party, contados em cenas
 // ════════════════════════════════════════════
 //
-// Uma mesa vista de cima, sempre com os mesmos cinco jogadores. São quatro
-// filmes (FILMES): o jogo e uma expansão cada (os nomes são os do showTutorial).
+// Uma mesa vista de cima, sempre com os mesmos cinco jogadores. São cinco filmes
+// (FILMES): o jogo, uma expansão cada e o Modo Party (os nomes são os do showTutorial).
 // Cada toque traz uma frase: a animação dela acontece e espera o próximo
 // toque. Uma cena é uma função do tempo: dado o segundo, ela desenha o quadro
 // num <canvas>. Por isso dá para parar, voltar e filmar.
@@ -14,8 +14,8 @@
 //
 // As medidas são em unidades da mesa: o centro dela é (0, 0) e a borda fica a
 // 112. A câmera ([x, y, zoom]) diz que pedaço aparece. As frases e os nomes
-// ficam no i18n.js (`aula.cenas` e `aula.expansoes`), uma lista por cena, na
-// ordem em que entram.
+// ficam no i18n.js (`aula.cenas` e `aula.expansoes`; as do Modo Party, no
+// i18n-telao.js), uma lista por cena, na ordem em que entram.
 //
 // Quem prefere menos movimento (REDUCED_MOTION) vê o último quadro de cada
 // frase, parado.
@@ -286,6 +286,27 @@ const Aula = (() => {
             arte.clarao = clarao;
             arte.distintivo = medalha(distintivo);
         })().catch(e => { extrasProntos = null; throw e; }));
+    }
+
+    // Só para o Modo Party: a cidade que aparece no telão, o QR code (o do site) e o
+    // ícone do app.
+    let partyPronto = null;
+    function preparaParty() {
+        return (partyPronto = partyPronto || (async () => {
+            const [cidade, icone] = await Promise.all([foto('images/extras/telao.jpg'), foto('images/icon.png')]);
+            const qr = qrcode(0, 'M');
+            qr.addData('https://saloongame.com.br/');
+            qr.make();
+            const n = qr.getModuleCount();
+            arte.qr = folha(n + 6, n + 6, 12, (x) => {
+                x.fillStyle = CREME;
+                caixa(x, n + 6, n + 6, 3); x.fill();
+                x.fillStyle = SILHUETA;
+                for (let l = 0; l < n; l++) for (let k = 0; k < n; k++) if (qr.isDark(l, k)) x.fillRect(k - n / 2, l - n / 2, 1.03, 1.03);
+            });
+            arte.icone = folha(100, 100, 5, (x) => { caixa(x, 100, 100, 22); x.clip(); x.drawImage(icone, -50, -50, 100, 100); });
+            arte.cidade = cidade;
+        })().catch(e => { partyPronto = null; throw e; }));
     }
 
     // ── O que se desenha em cada quadro ──
@@ -1026,7 +1047,284 @@ const Aula = (() => {
         c.restore();
     }
 
-    const FILMES = { GENERAL: CENAS, DELEGADO: DISTINTIVO, FARSANTE, REVOLVER: DUELO };
+    // ── O filme do Modo Party: um telão no meio da mesa, e cada um no seu celular ──
+    // O que cada tela mostra é uma função (l, a) que desenha com o centro em (0, 0).
+    const cidade = (l, a) => {
+        const k = Math.max(l / 600, a / 360);
+        c.drawImage(arte.cidade, -300 * k, -180 * k, 600 * k, 360 * k);
+    };
+    function rostinho(i, x, y, r) {
+        const k = r / 28.4;
+        poe(arte.caras[i], x, y, 72 * k, 72 * k, { ex: olhar(i) });
+    }
+    // As três formas do telão: TV, tablet e computador. `f` passa de uma para a outra.
+    const FORMAS = [{ l: 160, a: 95, r: 3.5, borda: 3.6 }, { l: 134, a: 97, r: 10, borda: 6.4 }, { l: 150, a: 93, r: 5, borda: 4.4 }];
+    const TV = 0, TABLET = 1, COMPUTADOR = 2;
+    function telao(x, y, f, { s = 1, alfa = 1, luz = 0, liga = 1 } = {}, ...telas) {
+        if (s <= 0.01 || alfa <= 0.004) return;
+        const de = FORMAS[Math.floor(f)], para = FORMAS[Math.ceil(f)], q = f % 1, peso = (n) => lim(1 - Math.abs(f - n) * 2);
+        const l = entre(de.l, para.l, q), a = entre(de.a, para.a, q), r = entre(de.r, para.r, q), b = entre(de.borda, para.borda, q);
+        halo(x, y, 130 * s, OURO, luz);
+        c.save();
+        c.globalAlpha *= alfa;
+        c.translate(x, y); c.scale(s, s);
+        c.fillStyle = 'rgba(12, 2, 1, 0.5)'; c.translate(0, 3.4); caixa(c, l + 1, a + 1, r); c.fill(); c.translate(0, -3.4);
+        // os pés da TV e o teclado do computador
+        c.save();
+        c.globalAlpha *= peso(TV);
+        c.strokeStyle = '#1A0703'; c.lineWidth = 3.6; c.lineCap = 'round';
+        for (const m of [-1, 1]) { c.beginPath(); c.moveTo(m * l * 0.27, a / 2 - 1); c.lineTo(m * l * 0.33, a / 2 + 9); c.stroke(); }
+        c.restore();
+        c.save();
+        c.globalAlpha *= peso(COMPUTADOR);
+        const t0 = a / 2 - 0.5, g = c.createLinearGradient(0, t0, 0, t0 + 11);
+        g.addColorStop(0, '#5A1D0C'); g.addColorStop(1, '#2C0D05');
+        c.fillStyle = g; c.strokeStyle = SILHUETA; c.lineWidth = 1.4; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(-l / 2 + 2, t0); c.lineTo(l / 2 - 2, t0); c.lineTo(l / 2 + 9, t0 + 10); c.lineTo(-l / 2 - 9, t0 + 10); c.closePath(); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(232, 184, 106, 0.55)'; c.lineWidth = 0.9;
+        for (const k of [0.3, 0.56]) { c.beginPath(); c.moveTo(-l / 2 + 8 - 5 * k, t0 + 10 * k); c.lineTo(l / 2 - 8 + 5 * k, t0 + 10 * k); c.stroke(); }
+        c.fillStyle = 'rgba(232, 184, 106, 0.4)'; c.fillRect(-13, t0 + 7.2, 26, 1.6);
+        c.restore();
+        // a moldura e a tela
+        c.fillStyle = '#1A0703'; caixa(c, l, a, r); c.fill();
+        c.strokeStyle = LATAO_CLARO; c.lineWidth = 0.9; c.stroke();
+        if (peso(TABLET)) { c.fillStyle = `rgba(232, 184, 106, ${0.7 * peso(TABLET)})`; roda(c, -l / 2 + b / 2, 0, 1); c.fill(); }
+        const tl = l - 2 * b, ta = a - 2 * b;
+        caixa(c, tl, ta, Math.max(1.5, r - b * 0.6)); c.clip();
+        c.fillStyle = '#0E0302'; c.fillRect(-tl / 2, -ta / 2, tl, ta);
+        if (liga > 0) {
+            c.globalAlpha *= liga;
+            cidade(tl, ta);
+            // [quanto aparece, o que desenha]: uma tela dá lugar à outra
+            telas.forEach(([p, desenha]) => { if (p > 0.004) { c.save(); c.globalAlpha *= lim(p); desenha(tl, ta); c.restore(); } });
+        }
+        c.restore();
+    }
+    // O celular de cada um, na mão, do lado de quem olha para a mesa.
+    const NA_MAO = [[27, 10], [-27, 10], [-27, -9], [27, -9], [27, 10]].map(([x, y], i) => ({ x: CADEIRA[i].x + x, y: CADEIRA[i].y + y }));
+    function celular(x, y, { s = 1.25, giro = 0, alfa = 1, luz = 0, cor = OURO } = {}, ...telas) {
+        if (s <= 0.01 || alfa <= 0.004) return;
+        halo(x, y, 34 * s, cor, luz);
+        c.save();
+        c.globalAlpha *= alfa;
+        c.translate(x, y); c.rotate(giro); c.scale(s, s);
+        c.fillStyle = 'rgba(12, 2, 1, 0.5)'; c.translate(0, 1.5); caixa(c, 19.6, 34.6, 4); c.fill(); c.translate(0, -1.5);
+        c.fillStyle = '#1A0703'; caixa(c, 19, 34, 3.8); c.fill();
+        c.strokeStyle = LATAO_CLARO; c.lineWidth = 0.8; c.stroke();
+        caixa(c, 16, 31, 2.4); c.clip();
+        c.fillStyle = '#4A1407'; c.fillRect(-8, -15.5, 16, 31);
+        telas.forEach(([p, desenha]) => { if (p > 0.004) { c.save(); c.globalAlpha *= lim(p); desenha(16, 31); c.restore(); } });
+        c.restore();
+    }
+    // A câmera do celular procurando o QR code.
+    const visor = () => {
+        c.fillStyle = '#7A220D'; c.fillRect(-8, -15.5, 16, 31);
+        poe(arte.qr, 0, 0, 8.4, 8.4);
+        c.strokeStyle = CREME; c.lineWidth = 1; c.lineCap = 'round'; c.lineJoin = 'round';
+        const k = 6 + 0.5 * pulsa(5);
+        for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.beginPath(); c.moveTo(i * k, j * (k - 3)); c.lineTo(i * k, j * k); c.lineTo(i * (k - 3), j * k); c.stroke(); }
+    };
+    const cartaNoCelular = (frente, vira = 1) => () => {
+        c.fillStyle = '#5A1808'; c.fillRect(-8, -15.5, 16, 31);
+        c.scale(0.285, 0.285);
+        poeFace(frente, 0, 0, { vira });
+    };
+    // ✓ ou ✗, no celular e no telão.
+    function voto(sim, x, y, r) {
+        c.save();
+        c.translate(x, y);
+        c.fillStyle = sim ? LEI : FORA; roda(c, 0, 0, r); c.fill();
+        c.strokeStyle = CREME; c.lineWidth = r * 0.34; c.lineCap = 'round'; c.lineJoin = 'round';
+        c.beginPath();
+        if (sim) { c.moveTo(-r * 0.46, r * 0.04); c.lineTo(-r * 0.1, r * 0.4); c.lineTo(r * 0.5, -r * 0.36); }
+        else { c.moveTo(-r * 0.36, -r * 0.36); c.lineTo(r * 0.36, r * 0.36); c.moveTo(r * 0.36, -r * 0.36); c.lineTo(-r * 0.36, r * 0.36); }
+        c.stroke();
+        c.restore();
+    }
+    const VOTOU = [true, true, false, true, false];
+    const votoNoCelular = (i) => () => { c.fillStyle = '#5A1808'; c.fillRect(-8, -15.5, 16, 31); voto(VOTOU[i], 0, 0, 6); };
+    // No telão: a entrada da sala, com quem já chegou (`chegou(i)`, de 0 a 1).
+    const entrada = (chegou, brilho = 0) => (l, a) => {
+        const q = a * 0.66;
+        halo(-l * 0.27, 0, q * 0.95, '255, 241, 216', brilho);
+        poe(arte.qr, -l * 0.27, 0, q, q);
+        const pl = l * 0.235, pa = a * 0.2;
+        for (let i = 0; i < 6; i++) {
+            const x = l * (i % 2 ? 0.365 : 0.115), y = (Math.floor(i / 2) - 1) * a * 0.27, p = i < 5 ? chegou(i) : 0;
+            c.save();
+            c.translate(x, y);
+            if (p < 1) {
+                c.strokeStyle = `rgba(255, 241, 216, ${0.55 * (1 - p)})`; c.lineWidth = 0.7; c.setLineDash([2, 1.8]);
+                caixa(c, pl, pa, 3); c.stroke();
+                c.setLineDash([]);
+            }
+            if (p > 0) {
+                const e = mola(p);
+                c.scale(e, e);
+                c.fillStyle = CREME; caixa(c, pl, pa, 3); c.fill();
+                rostinho(i, -pl / 2 + pa * 0.5, 0, pa * 0.4);
+                const nome = textos().nomes[i].toUpperCase();
+                c.font = '700 7.6px "Barlow Condensed", sans-serif';
+                letra(nome, pa * 0.4, 2.7, 7.6 * Math.min(1, (pl - pa - 3) / c.measureText(nome).width), SILHUETA);
+            }
+            c.restore();
+        }
+    };
+    // Enquanto cada um vê a carta e vota, o telão só diz quem já fez a sua parte.
+    const espera = (feito) => (l) => [0, 1, 2, 3, 4].forEach(i => {
+        const x = (i - 2) * l * 0.186, r = l * 0.074, p = feito(i);
+        c.fillStyle = CREME; roda(c, x, 0, r * 1.13); c.fill();
+        rostinho(i, x, 0, r);
+        if (p <= 0) return;
+        const e = mola(p);
+        c.save();
+        c.translate(x, r * 1.12); c.scale(e, e);
+        c.fillStyle = SILHUETA; roda(c, 0, 0, r * 0.64); c.fill();
+        c.fillStyle = CREME; roda(c, 0, 0, r * 0.54); c.fill();
+        c.strokeStyle = SILHUETA; c.lineWidth = r * 0.2; c.lineCap = 'round'; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(-r * 0.24, r * 0.02); c.lineTo(-r * 0.05, r * 0.2); c.lineTo(r * 0.27, -r * 0.19); c.stroke();
+        c.restore();
+    });
+    // A votação: quem aprovou de um lado, quem rejeitou do outro.
+    const votacao = (p) => (l, a) => {
+        [[true, LEI], [false, FORA]].forEach(([sim, cor], k) => {
+            const x = (k ? 1 : -1) * l * 0.235, pl = l * 0.43, pa = a * 0.74, quem = [0, 1, 2, 3, 4].filter(i => VOTOU[i] === sim);
+            c.save();
+            c.translate(x, 0);
+            c.fillStyle = CREME; caixa(c, pl, pa, 4); c.fill();
+            c.save(); caixa(c, pl, pa, 4); c.clip(); c.fillStyle = cor; c.fillRect(-pl / 2, -pa / 2, pl, pa * 0.3); c.restore();
+            voto(sim, 0, -pa * 0.35, pa * 0.12);
+            const r = Math.min(9.6, pl / 7), vao = r * 2.25;
+            quem.forEach((i, j) => {
+                const e = mola(p(i));
+                c.save();
+                c.translate((j - (quem.length - 1) / 2) * vao, pa * 0.06); c.scale(e, e);
+                rostinho(i, 0, 0, r);
+                c.restore();
+            });
+            c.restore();
+        });
+    };
+    // As cinco missões. `r[i]`: [de que lado, quanto já virou].
+    const trilhaNoTelao = (nasce, r) => (l) => NUMEROS.forEach((n, i) => {
+        const p = nasce(i), [cor, vira] = r[i] || ['vazia', 0], x = (i - 2) * l * 0.188;
+        if (p <= 0) return;
+        halo(x, 0, 21, cor === 'lei' ? AZUL : VERMELHO, passa(vira, 0.5, 1) * 0.7);
+        poeFicha(x, -14 * (1 - mola(p)), l * 0.077, 'vazia', { para: cor, vira, n, alfa: lim(p * 2) });
+    });
+    // Um endereço, numa etiqueta de papel.
+    function etiqueta(texto, x, y, p, tam = 15) {
+        if (p <= 0) return;
+        const e = mola(p);
+        c.save();
+        c.translate(x, y); c.scale(e, e);
+        c.font = `700 ${tam}px "Barlow Condensed", sans-serif`;
+        const l = c.measureText(texto).width + tam * 1.5, a = tam * 1.62;
+        c.fillStyle = 'rgba(12, 2, 1, 0.5)'; c.translate(0, 1.8); caixa(c, l, a, a / 2); c.fill(); c.translate(0, -1.8);
+        c.fillStyle = CREME; caixa(c, l, a, a / 2); c.fill();
+        letra(texto, 0, tam * 0.35, tam, SILHUETA);
+        c.restore();
+    }
+    // A primeira tela do site, com o endereço dele por perto.
+    const SITE = 'saloongame.com.br';
+    const capa = (l, a) => { cidade(l, a); letra('Saloon', 0, l * 0.065, l * 0.185, CREME, 'Ultra', SILHUETA, 0.22); };
+    const NO_MEIO = { x: 0, y: -14 };
+    const PARTY = [
+        {   // 1. O telão entra na mesa, e cada um chega pelo próprio celular
+            frases: [0, 4.2], fim: 8.6,
+            sons: [[0.62, 'thud'], [1.0, 'chip'], [1.4, 'click'], [2.15, 'chip'], [3.15, 'chip'], [4.4, 'click'], [4.65, 'click'], [5.5, 'card'], [6.05, 'card'], [6.6, 'card'], [7.15, 'card'], [7.7, 'card']],
+            desenha(t) {
+                camera(t, [[0, ...TUDO]]);
+                sala();
+                // o site aberto numa TV, num tablet e num computador: qualquer tela grande serve
+                const cai = passa(t, 0.25, 0.65), liga = passa(t, 0.95, 1.3), forma = suave(passa(t, 2.05, 2.4)) + suave(passa(t, 3.05, 3.4)), sala_ = passa(t, 4.2, 4.6);
+                const pula = pulso(t, 2.05, 2.45, 0.15) + pulso(t, 3.05, 3.45, 0.15), chegou = (i) => passa(t, 5.5 + i * 0.55, 5.85 + i * 0.55);
+                todos(i => ({ aro: 0, luz: 0.7 * pulso(t, 5.4 + i * 0.55, 6.1 + i * 0.55, 0.2) }));
+                if (cai > 0) telao(NO_MEIO.x, NO_MEIO.y - 7 * pula, forma, { s: 1 + 0.7 * (1 - freia(cai)) + 0.03 * pula, alfa: lim(cai * 2.5), liga, luz: 0.28 * liga },
+                    [1 - sala_, capa], [sala_, entrada(chegou, 0.5 * passa(t, 4.8, 5.2) * (1 - passa(t, 8.0, 8.4)) * pulsa(5))]);
+                etiqueta(SITE, 0, 64, passa(t, 1.35, 1.7) * (1 - passa(t, 4.2, 4.4)), 19);
+                NA_MAO.forEach((m, i) => {
+                    const nasce = passa(t, 4.3 + i * 0.09, 4.65 + i * 0.09), le = pulso(t, 5.0 + i * 0.55, 5.6 + i * 0.55, 0.15), foi = passa(t, 5.5 + i * 0.55, 5.7 + i * 0.55);
+                    // o que a câmera vê: um facho do celular até o QR code
+                    if (le > 0) {
+                        const alvo = { x: -39, y: NO_MEIO.y }, q = 26;
+                        c.save();
+                        const g = c.createLinearGradient(m.x, m.y, alvo.x, alvo.y);
+                        g.addColorStop(0, `rgba(255, 241, 216, ${0.75 * le})`); g.addColorStop(1, `rgba(255, 241, 216, ${0.18 * le})`);
+                        c.fillStyle = g;
+                        const deLado = Math.abs(m.x - alvo.x) > Math.abs(m.y - alvo.y);
+                        c.beginPath(); c.moveTo(m.x, m.y);
+                        if (deLado) { c.lineTo(alvo.x, alvo.y - q); c.lineTo(alvo.x, alvo.y + q); } else { c.lineTo(alvo.x - q, alvo.y); c.lineTo(alvo.x + q, alvo.y); }
+                        c.closePath(); c.fill();
+                        c.restore();
+                    }
+                    celular(m.x, m.y, { s: 1.25 * mola(nasce) * (1 + 0.12 * le) }, [1, visor], [foi, () => { c.fillStyle = '#5A1808'; c.fillRect(-8, -15.5, 16, 31); voto(true, 0, 0, 6); }]);
+                });
+            }
+        },
+        {   // 2. O segredo fica no celular; o que é de todos, no telão
+            frases: [0, 6.0], fim: 11.6,
+            sons: [[0.35, 'card'], [0.5, 'card'], [0.65, 'card'], [2.25, 'card'], [4.75, 'chip'], [4.95, 'chip'], [5.15, 'chip'], [6.35, 'chip'], [6.6, 'chip'], [6.85, 'chip'], [7.55, 'thud'], [8.95, 'chip'], [9.65, 'chip'], [10.35, 'chip']],
+            desenha(t) {
+                const eva = [(CADEIRA[EVA].x + NA_MAO[EVA].x * 2) / 3, NA_MAO[EVA].y, 2.7];
+                camera(t, [[0, ...TUDO], [1.1, ...TUDO], [1.95, ...eva], [3.75, ...eva], [4.55, ...TUDO]]);
+                sala();
+                const votos = passa(t, 6.0, 6.3), trilha = passa(t, 8.2, 8.5), festa = passa(t, 10.7, 11.0);
+                const perto = passa(t, 1.2, 1.9) * (1 - passa(t, 3.8, 4.5)), daEva = suave(passa(t, 2.2, 2.75));
+                todos(i => ({ aro: 0, dy: -4 * festa * Math.max(0, Math.sin(vida * 5 + i * 1.3)) }));
+                const r = [['lei', 8.9], ['fora', 9.6], ['lei', 10.3]].map(([cor, q]) => [cor, suave(passa(t, q, q + 0.4))]);
+                telao(NO_MEIO.x, NO_MEIO.y, COMPUTADOR, { luz: 0.28 + 0.2 * passa(t, 6.0, 6.4), s: 1 + 0.05 * passa(t, 6.0, 6.4) },
+                    [1 - passa(t, 0.1, 0.4), entrada(() => 1)], [passa(t, 0.4, 0.7) * (1 - votos), espera((i) => passa(t, 4.75 + i * 0.12, 5.05 + i * 0.12))], [votos * (1 - trilha), votacao((i) => passa(t, 6.3 + i * 0.25, 6.6 + i * 0.25))],
+                    [trilha, trilhaNoTelao((i) => passa(t, 8.3 + i * 0.07, 8.65 + i * 0.07), r)]);
+                carimbo(t18('approved_team'), 0, NO_MEIO.y + 29, 17, passa(t, 7.45, 7.9) * (1 - passa(t, 8.15, 8.4)), LEI, 128);
+                penumbra(eva[0], eva[1], 130, perto);
+                // as cartas saem do telão e entram, viradas para baixo, em cada celular
+                NA_MAO.forEach((m, i) => {
+                    const p = freia(passa(t, 0.3 + i * 0.12, 0.85 + i * 0.12)), pos = vaiAte(NO_MEIO, m, p), chegou = passa(p, 0.93, 1), votou = passa(t, 4.7 + i * 0.12, 4.95 + i * 0.12);
+                    celular(m.x, m.y, { luz: i === EVA ? passa(daEva, 0.5, 1) * perto * 0.9 : 0.5 * pulso(t, 4.7 + i * 0.12, 5.5 + i * 0.12, 0.2), cor: i === EVA && t < 4.6 ? AZUL : VOTOU[i] ? AZUL : VERMELHO, s: 1.25 * (1 + 0.1 * pulso(t, 4.7 + i * 0.12, 5.2 + i * 0.12, 0.2)) },
+                        [1 - chegou, visor], [chegou, cartaNoCelular(arte.lei, i === EVA ? daEva * (1 - suave(passa(t, 3.7, 4.1))) : 0)], [votou * (1 - passa(t, 11.0, 11.3)), votoNoCelular(i)]);
+                    if (t > 0.3 && p < 1) poeFace(arte.verso, pos.x, pos.y, { giro: entre(-1.2, 0, p), s: entre(0.75, 0.36, p), alfa: lim(p * 6) * (1 - chegou) });
+                });
+                balaoEm(CADEIRA[EVA].x + 3, CADEIRA[EVA].y - 40, 1, 'olho', passa(t, 2.85, 3.2) * (1 - passa(t, 3.7, 3.95)), ARO_LEI, CREME);
+            }
+        },
+        {   // 3. Onde abrir: o site num computador ou tablet, ou o app no iPad
+            frases: [0, 2.9], fim: 6.0,
+            sons: [[0.45, 'thud'], [1.45, 'click'], [3.25, 'chip'], [3.55, 'chip'], [3.85, 'chip'], [4.6, 'chip'], [4.95, 'chip']],
+            desenha(t) {
+                camera(t, [[0, ...TUDO]]);
+                sala();
+                const vazia = passa(t, 0, 0.35), some = passa(t, 2.9, 3.2);
+                if (vazia < 1) { c.save(); c.globalAlpha *= 1 - vazia; todos(() => ({ aro: 0 })); telao(NO_MEIO.x, NO_MEIO.y, COMPUTADOR, { luz: 0.48, s: 1.05 }, [1, trilhaNoTelao(() => 1, [['lei', 1], ['fora', 1], ['lei', 1]])]); c.restore(); }
+                // no celular, o telão fica pequeno demais para a mesa ver
+                const p = passa(t, 0.2, 0.6), nao = passa(t, 1.4, 1.7);
+                const pequeno = (l, a) => { cidade(l, a); c.save(); c.scale(l / 141, l / 141); trilhaNoTelao(() => 1, [['lei', 1], ['fora', 1], ['lei', 1]])(141, 84); c.restore(); };
+                celular(4 * Math.sin(t * 55) * pulso(t, 1.4, 1.8, 0.08), -4, { s: 3.9 * mola(p) * (1 - 0.5 * some), alfa: 1 - some }, [1, pequeno]);
+                if (nao > 0 && some < 1) { c.save(); c.globalAlpha *= 1 - some; const e = mola(nao); xis(0, -4, 25 * e, SILHUETA, 13); xis(0, -4, 25 * e, ARO_FORA, 7.6); c.restore(); }
+                if (t < 2.9) return;
+                const nasce = (q) => mola(passa(t, q, q + 0.35));
+                // a loja: o ícone do jogo e o botão de baixar
+                const loja = [1, (l, a) => {
+                    c.fillStyle = CREME; c.fillRect(-l / 2, -a / 2, l, a);
+                    c.save(); sombra(c, 'rgba(42, 11, 6, 0.45)', 12, 5); c.fillStyle = SILHUETA; c.translate(0, -11); caixa(c, 45, 45, 10); c.fill(); c.restore();
+                    poe(arte.icone, 0, -11, 46, 46);
+                    c.save();
+                    c.translate(0, 27);
+                    c.fillStyle = LEI; caixa(c, 38, 15, 7.5); c.fill();
+                    c.strokeStyle = CREME; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
+                    c.beginPath(); c.moveTo(0, -4.4); c.lineTo(0, 3.6); c.moveTo(-3.6, 0.4); c.lineTo(0, 4); c.lineTo(3.6, 0.4); c.stroke();
+                    c.restore();
+                }];
+                telao(-61, -92, COMPUTADOR, { s: 0.79 * nasce(3.2), luz: 0.25 * passa(t, 3.2, 3.5) }, [1, capa]);
+                telao(82, -88, TABLET, { s: 0.62 * nasce(3.5), luz: 0.25 * passa(t, 3.5, 3.8) }, [1, capa]);
+                etiqueta(SITE, 6, -20, passa(t, 3.8, 4.15), 19);
+                telao(0, 70, TABLET, { s: 0.86 * nasce(4.55), luz: 0.3 * passa(t, 4.55, 4.9) }, loja);
+                etiqueta('iPad · App Store', 0, 136, passa(t, 4.9, 5.25), 19);
+            }
+        }
+    ];
+
+    const FILMES = { GENERAL: CENAS, DELEGADO: DISTINTIVO, FARSANTE, REVOLVER: DUELO, PARTY };
     let filme = 'GENERAL', cenas = CENAS;
     const frasesDe = (n) => (filme === 'GENERAL' ? textos().cenas : textos().expansoes[filme])[n];
     const comeco = (n, k) => cenas[n].frases[k];
@@ -1060,7 +1358,8 @@ const Aula = (() => {
         if (tela.width !== l || tela.height !== a) { tela.width = l; tela.height = a; mistura = 0; }
     }
     function quadro() {
-        if (!arte.caras || !L || (filme !== 'GENERAL' && !arte.arma)) return;
+        const falta = { GENERAL: 'caras', PARTY: 'cidade' }[filme] || 'arma';   // a última peça que chega
+        if (!arte.caras || !L || !arte[falta]) return;
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
         c.imageSmoothingQuality = 'high';
         c.fillStyle = '#1A0502';
@@ -1163,7 +1462,8 @@ const Aula = (() => {
             mistura = vida = cena = agora = 0;
             vai(0);
             await prepara();
-            if (qual !== 'GENERAL') await preparaExtras();
+            if (qual === 'PARTY') await preparaParty();
+            else if (qual !== 'GENERAL') await preparaExtras();
             if (filme !== qual) return;                                 // já abriram outro
             para();
             mede();
