@@ -155,7 +155,10 @@ body {
     font-weight: 700;
     line-height: 1.6;
     width: 100vw;
+    /* A mesma altura do #app-container. No Safari do iPhone, 100vh conta a tela com a
+       barra recolhida: com ela aberta sobravam 40px, e o jogo inteiro descia 20. */
     height: 100vh;
+    height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;

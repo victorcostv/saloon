@@ -280,12 +280,13 @@ const Salas = (() => {
         $('btn-salas-de-novo').classList.toggle('hidden', !semRede || !!linhas.length);
     }
 
-    // O rosto no canto, do outro lado do botão de menu, abre "Quem é você?". Quem
-    // ainda não escolheu um nome passa por lá de qualquer jeito, ao entrar ou criar.
+    // O rosto no canto, do outro lado do botão de menu, abre "Quem é você?". Fica ali
+    // desde a primeira vez, com o personagem do começo, para a pessoa montar o dela
+    // antes de entrar numa sala. Quem for entrar ou criar sem nome passa por lá também.
     function mostraRosto(mostra) {
         const b = $('btn-meu-rosto');
-        b.classList.toggle('hidden', !mostra || !onlineProfile.name);
-        if (mostra) b.innerHTML = onlineProfile.name ? `<img ${Personagem.img(onlineProfile)} alt="">` : '';
+        b.classList.toggle('hidden', !mostra);
+        if (mostra) b.innerHTML = `<img ${Personagem.img(onlineProfile)} alt="">`;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
