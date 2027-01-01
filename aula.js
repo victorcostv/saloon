@@ -1225,24 +1225,44 @@ const Aula = (() => {
         letra(texto, 0, tam * 0.35, tam, SILHUETA);
         c.restore();
     }
-    // A primeira tela do site, com o endereço dele por perto.
-    const SITE = 'saloongame.com.br';
+    // No app do iPad: a chave do Modo Party, com o nome dela, na mesma etiqueta.
+    function chave(texto, x, y, p, liga, tam = 15) {
+        if (p <= 0) return;
+        const e = mola(p);
+        c.save();
+        c.translate(x, y); c.scale(e, e);
+        c.font = `700 ${tam}px "Barlow Condensed", sans-serif`;
+        const txt = c.measureText(texto).width, a = tam * 1.9, k = tam * 0.62, l = txt + tam * 1.4 + k * 4.2, meio = l / 2 - tam * 0.7 - k * 1.7;
+        c.fillStyle = 'rgba(12, 2, 1, 0.5)'; c.translate(0, 1.8); caixa(c, l, a, a / 2); c.fill(); c.translate(0, -1.8);
+        c.fillStyle = CREME; caixa(c, l, a, a / 2); c.fill();
+        letra(texto, -l / 2 + tam * 0.7 + txt / 2, tam * 0.35, tam, SILHUETA);
+        c.translate(meio, 0);
+        c.fillStyle = 'rgba(42, 11, 6, 0.28)'; caixa(c, k * 3.4, k * 2, k); c.fill();
+        c.save(); c.globalAlpha *= liga; c.fillStyle = '#EA7A1C'; caixa(c, k * 3.4, k * 2, k); c.fill(); c.restore();
+        c.fillStyle = '#FFFFFF'; roda(c, entre(-k * 0.7, k * 0.7, liga), 0, k * 0.78); c.fill();
+        c.restore();
+    }
+    // A primeira tela do site, com o endereço dele por perto. No app do iPad não há
+    // site para abrir: o telão é ele mesmo, e o filme acaba na partida.
+    const SITE = 'saloongame.com.br', DA_MESA = NO_IPAD ? TABLET : COMPUTADOR;
     const capa = (l, a) => { cidade(l, a); letra('Saloon', 0, l * 0.065, l * 0.185, CREME, 'Ultra', SILHUETA, 0.22); };
     const NO_MEIO = { x: 0, y: -14 };
     const PARTY = [
         {   // 1. O telão entra na mesa, e cada um chega pelo próprio celular
             frases: [0, 4.2], fim: 8.6,
-            sons: [[0.62, 'thud'], [1.0, 'chip'], [1.4, 'click'], [2.15, 'chip'], [3.15, 'chip'], [4.4, 'click'], [4.65, 'click'], [5.5, 'card'], [6.05, 'card'], [6.6, 'card'], [7.15, 'card'], [7.7, 'card']],
+            sons: [[0.62, 'thud'], ...(NO_IPAD ? [[1.05, 'chip'], [1.95, 'click'], [2.2, 'chip']] : [[1.0, 'chip'], [1.4, 'click'], [2.15, 'chip'], [3.15, 'chip']]), [4.4, 'click'], [4.65, 'click'], [5.5, 'card'], [6.05, 'card'], [6.6, 'card'], [7.15, 'card'], [7.7, 'card']],
             desenha(t) {
                 camera(t, [[0, ...TUDO]]);
                 sala();
                 // o site aberto numa TV, num tablet e num computador: qualquer tela grande serve
-                const cai = passa(t, 0.25, 0.65), liga = passa(t, 0.95, 1.3), forma = suave(passa(t, 2.05, 2.4)) + suave(passa(t, 3.05, 3.4)), sala_ = passa(t, 4.2, 4.6);
-                const pula = pulso(t, 2.05, 2.45, 0.15) + pulso(t, 3.05, 3.45, 0.15), chegou = (i) => passa(t, 5.5 + i * 0.55, 5.85 + i * 0.55);
+                const cai = passa(t, 0.25, 0.65), sala_ = passa(t, 4.2, 4.6);
+                const liga = NO_IPAD ? passa(t, 2.15, 2.5) : passa(t, 0.95, 1.3), forma = NO_IPAD ? TABLET : suave(passa(t, 2.05, 2.4)) + suave(passa(t, 3.05, 3.4));
+                const pula = pulso(t, 2.05, 2.45, 0.15) + (NO_IPAD ? 0 : pulso(t, 3.05, 3.45, 0.15)), chegou = (i) => passa(t, 5.5 + i * 0.55, 5.85 + i * 0.55);
                 todos(i => ({ aro: 0, luz: 0.7 * pulso(t, 5.4 + i * 0.55, 6.1 + i * 0.55, 0.2) }));
                 if (cai > 0) telao(NO_MEIO.x, NO_MEIO.y - 7 * pula, forma, { s: 1 + 0.7 * (1 - freia(cai)) + 0.03 * pula, alfa: lim(cai * 2.5), liga, luz: 0.28 * liga },
                     [1 - sala_, capa], [sala_, entrada(chegou, 0.5 * passa(t, 4.8, 5.2) * (1 - passa(t, 8.0, 8.4)) * pulsa(5))]);
-                etiqueta(SITE, 0, 64, passa(t, 1.35, 1.7) * (1 - passa(t, 4.2, 4.4)), 19);
+                if (NO_IPAD) chave(t18('party_mode_title'), 0, 64, passa(t, 1.0, 1.35) * (1 - passa(t, 4.2, 4.4)), suave(passa(t, 1.9, 2.15)), 17);
+                else etiqueta(SITE, 0, 64, passa(t, 1.35, 1.7) * (1 - passa(t, 4.2, 4.4)), 19);
                 NA_MAO.forEach((m, i) => {
                     const nasce = passa(t, 4.3 + i * 0.09, 4.65 + i * 0.09), le = pulso(t, 5.0 + i * 0.55, 5.6 + i * 0.55, 0.15), foi = passa(t, 5.5 + i * 0.55, 5.7 + i * 0.55);
                     // o que a câmera vê: um facho do celular até o QR code
@@ -1273,7 +1293,7 @@ const Aula = (() => {
                 const perto = passa(t, 1.2, 1.9) * (1 - passa(t, 3.8, 4.5)), daEva = suave(passa(t, 2.2, 2.75));
                 todos(i => ({ aro: 0, dy: -4 * festa * Math.max(0, Math.sin(vida * 5 + i * 1.3)) }));
                 const r = [['lei', 8.9], ['fora', 9.6], ['lei', 10.3]].map(([cor, q]) => [cor, suave(passa(t, q, q + 0.4))]);
-                telao(NO_MEIO.x, NO_MEIO.y, COMPUTADOR, { luz: 0.28 + 0.2 * passa(t, 6.0, 6.4), s: 1 + 0.05 * passa(t, 6.0, 6.4) },
+                telao(NO_MEIO.x, NO_MEIO.y, DA_MESA, { luz: 0.28 + 0.2 * passa(t, 6.0, 6.4), s: 1 + 0.05 * passa(t, 6.0, 6.4) },
                     [1 - passa(t, 0.1, 0.4), entrada(() => 1)], [passa(t, 0.4, 0.7) * (1 - votos), espera((i) => passa(t, 4.75 + i * 0.12, 5.05 + i * 0.12))], [votos * (1 - trilha), votacao((i) => passa(t, 6.3 + i * 0.25, 6.6 + i * 0.25))],
                     [trilha, trilhaNoTelao((i) => passa(t, 8.3 + i * 0.07, 8.65 + i * 0.07), r)]);
                 carimbo(t18('approved_team'), 0, NO_MEIO.y + 29, 17, passa(t, 7.45, 7.9) * (1 - passa(t, 8.15, 8.4)), LEI, 128);
@@ -1324,7 +1344,7 @@ const Aula = (() => {
         }
     ];
 
-    const FILMES = { GENERAL: CENAS, DELEGADO: DISTINTIVO, FARSANTE, REVOLVER: DUELO, PARTY };
+    const FILMES = { GENERAL: CENAS, DELEGADO: DISTINTIVO, FARSANTE, REVOLVER: DUELO, PARTY: NO_IPAD ? PARTY.slice(0, 2) : PARTY };
     let filme = 'GENERAL', cenas = CENAS;
     const frasesDe = (n) => (filme === 'GENERAL' ? textos().cenas : textos().expansoes[filme])[n];
     const comeco = (n, k) => cenas[n].frases[k];

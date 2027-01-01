@@ -39,9 +39,10 @@
                 document.querySelectorAll('.link-loja').forEach((a) => a.removeAttribute('target')));
         })(navigator.userAgent);
     </script>
-    <link rel="stylesheet" href="style.css?v=mybk2vuk">
-    <link rel="stylesheet" href="telao.css?v=mybk2vuk">
-    <link rel="stylesheet" href="web.css?v=mybk2vuk">
+    <link rel="stylesheet" href="style.css?v=mycfp02l">
+    <link rel="stylesheet" href="telao.css?v=mycfp02l">
+    <link rel="stylesheet" href="web.css?v=mycfp02l">
+    <link rel="stylesheet" href="conversa.css?v=mycfp02l">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/icon.png">
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -136,7 +137,7 @@
         <ul id="player-setup-list" class="list-group cascata"></ul>
         <div class="setup-actions">
             <div id="setup-error-msg" class="error-msg"></div>
-            <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
+            <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C10.4 5.4 7.6 4.6 2.8 4.6v13.8c4.8 0 7.6.8 9.2 2.4 1.6-1.6 4.4-2.4 9.2-2.4V4.6c-4.8 0-7.6.8-9.2 2.4zM12 7v13.6"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
             <div class="action-row">
                 <button type="button" id="btn-back-from-players" class="btn btn-ghost" data-i18n="back">Voltar</button>
                 <!-- Em vez de passar o aparelho, ele vira o telão (celular não tem). -->
@@ -201,7 +202,7 @@
             </div>
         </div>
         <div class="setup-actions">
-            <button type="button" id="btn-how-to-play" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
+            <button type="button" id="btn-how-to-play" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C10.4 5.4 7.6 4.6 2.8 4.6v13.8c4.8 0 7.6.8 9.2 2.4 1.6-1.6 4.4-2.4 9.2-2.4V4.6c-4.8 0-7.6.8-9.2 2.4zM12 7v13.6"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
             <div class="action-row">
                 <button id="btn-back-to-players" class="btn btn-ghost" data-i18n="back">Voltar</button>
                 <button id="btn-start-game" class="btn btn-primary" data-som="arma" data-i18n="confirm">Abrir a mesa!</button>
@@ -234,7 +235,7 @@
             <button type="button" id="tut-rolar" class="tut-rolar escondida"><span data-i18n="scroll_more">Deslize para ver mais</span><i class="seta"></i></button>
         </div>
         <div class="setup-actions">
-            <button type="button" id="aula-troca" class="como-jogar hidden"><svg class="toca" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4a1 1 0 0 0-1.5.9z"/></svg><svg class="livro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span></span></button>
+            <button type="button" id="aula-troca" class="como-jogar hidden"><svg class="toca" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4a1 1 0 0 0-1.5.9z"/></svg><svg class="livro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C10.4 5.4 7.6 4.6 2.8 4.6v13.8c4.8 0 7.6.8 9.2 2.4 1.6-1.6 4.4-2.4 9.2-2.4V4.6c-4.8 0-7.6.8-9.2 2.4zM12 7v13.6"/></svg><span></span></button>
             <div class="action-row">
                 <button type="button" class="btn btn-ghost" onclick="closeTutorial()" data-i18n="close">Fechar</button>
                 <button type="button" id="aula-proximo" class="btn btn-primary hidden">Próximo</button>
@@ -456,14 +457,15 @@
         </div>
         <h2 class="sr-only" data-i18n="choose_mode">Como vão jogar?</h2>
         <div class="setup-actions">
+            <!-- Em pé, um embaixo do outro, cada um com o seu desenho; deitado, lado a lado e só as palavras. -->
+            <div class="modos">
+                <button type="button" id="btn-mode-online" class="modo-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4"/></svg><span data-i18n="mode_online">Online</span></button>
+                <button type="button" id="btn-mode-offline" class="modo-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ico-celular"><rect x="6.4" y="2.4" width="11.2" height="19.2" rx="2.6"/><path d="M12 17.7h.01" stroke-width="2.8"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ico-grande"><rect x="4" y="2.4" width="16" height="19.2" rx="2.4"/><path d="M12 17.9h.01" stroke-width="2.8"/></svg><span class="no-celular" data-i18n="mode_offline">Um só celular</span><span class="no-grande" data-i18n="mode_offline_big">Um só aparelho</span></button>
+            </div>
             <!-- Só no site, e só no iPhone: a App Store ao lado do "Como jogar". -->
             <div class="inicio-links">
-                <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
+                <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C10.4 5.4 7.6 4.6 2.8 4.6v13.8c4.8 0 7.6.8 9.2 2.4 1.6-1.6 4.4-2.4 9.2-2.4V4.6c-4.8 0-7.6.8-9.2 2.4zM12 7v13.6"/></svg><span data-i18n="how_to_play_ask">Como jogar?</span></button>
                 <a class="como-jogar link-loja" href="https://apps.apple.com/app/id6816717098" rel="noopener" aria-label="Baixar o Saloon na App Store" data-i18n-aria="app_store_link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.2M7.2 10.2l4.8 4.8 4.8-4.8M4.5 20.3h15"/></svg><span>App Store</span></a>
-            </div>
-            <div class="modos">
-                <button type="button" id="btn-mode-online" class="modo-card" data-i18n="mode_online">Online</button>
-                <button type="button" id="btn-mode-offline" class="modo-card"><span class="no-celular" data-i18n="mode_offline">Um só celular</span><span class="no-grande" data-i18n="mode_offline_big">Um só aparelho</span></button>
             </div>
         </div>
     </section>
@@ -531,15 +533,22 @@
     <section id="screen-online-waiting" class="screen">
         <p class="scene-eyebrow sala-rotulo" data-i18n="room_label">Código da sala</p>
         <h2 class="titulo-tela codigo-sala" id="room-code-display">------</h2>
-        <!-- Manda o código e o link do site (abre direto na sala). -->
-        <button type="button" id="btn-invite" class="convidar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>
-            <span data-i18n="invite_btn">Convidar amigos</span>
-        </button>
+        <!-- Os dois jeitos de encher a mesa. "Convidar" manda o código e o link do site
+             (abre direto na sala). "Sala aberta", que só o anfitrião vê, põe a sala na
+             lista para qualquer um entrar. -->
+        <div class="linha-convite">
+            <button type="button" id="btn-invite" class="convidar" data-i18n-aria="invite_btn" aria-label="Convidar amigos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>
+                <span class="convite-longo" data-i18n="invite_btn">Convidar amigos</span><span class="convite-curto" data-i18n="invite_short">Convidar</span>
+            </button>
+            <button type="button" id="btn-aberta" class="convidar hidden" role="switch" aria-checked="false">
+                <span data-i18n="room_is_open">Sala aberta</span><span class="custom-checkbox" aria-hidden="true"></span>
+            </button>
+        </div>
         <ul id="waiting-players-list" class="list-group"></ul>
 
         <div class="setup-actions">
-            <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
+            <button type="button" onclick="showTutorial('GENERAL')" class="como-jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C10.4 5.4 7.6 4.6 2.8 4.6v13.8c4.8 0 7.6.8 9.2 2.4 1.6-1.6 4.4-2.4 9.2-2.4V4.6c-4.8 0-7.6.8-9.2 2.4zM12 7v13.6"/></svg><span data-i18n="how_to_play">Como jogar</span></button>
             <!-- Os tempos e as expansões ficam na janela de configurações; o botão
                  mostra o que está ligado. "Modo Party" só o anfitrião vê, e não no
                  celular: ligado, este aparelho vira o telão da mesa. -->
@@ -802,9 +811,9 @@
         </div>
     </div>
 
-    <!-- Configurações da partida, na sala online e no telão: se a sala é aberta, o Modo
-         Party, o tempo do xerife, o da votação e as expansões. Quem criou a sala muda;
-         os outros só veem. -->
+    <!-- Configurações da partida, na sala online e no telão: o chat, o Modo Party, o
+         tempo do xerife, o da votação e as expansões. Quem criou a sala muda; os outros
+         só veem. -->
     <div id="janela-config" class="confirma janela-menu hidden" role="dialog" aria-modal="true" aria-labelledby="config-titulo">
         <div class="confirma-caixa caixa-config">
             <h3 id="config-titulo" data-i18n="settings">Configurações da partida</h3>
@@ -814,12 +823,12 @@
                      expansões do outro, cada um com o seu título. -->
                 <div class="cfg-lado">
                 <h4 class="cfg-rotulo cfg-ajustes" data-i18n="settings_side">Ajustes</h4>
-                <!-- Desligada, só entra quem tem o código. No Modo Party ela não liga. -->
-                <div class="mode-card" id="online-card-aberta">
-                    <div class="card-check-container"><span id="online-chk-aberta" class="custom-checkbox"></span></div>
+                <!-- No Modo Party a mesa está toda no mesmo lugar: o chat não liga. -->
+                <div class="mode-card" id="online-card-conversa">
+                    <div class="card-check-container"><span id="online-chk-conversa" class="custom-checkbox"></span></div>
                     <div class="card-content">
-                        <span class="rule-title" data-i18n="room_is_open">Sala aberta</span>
-                        <span class="rule-sub rule-troca"><span data-i18n="room_is_open_sub">Aparece na lista com seu apelido e país</span><span class="rule-req" data-i18n="room_needs_no_party">Requer Modo Party desligado</span></span>
+                        <span class="rule-title" data-i18n="chat_title">Chat</span>
+                        <span class="rule-sub rule-troca"><span data-i18n="chat_sub">Frases prontas, cada um no seu idioma</span><span class="rule-req" data-i18n="chat_needs_no_party">Requer Modo Party desligado</span></span>
                     </div>
                 </div>
                 <!-- O Modo Party pede uma tela grande e a sala fechada. O que falta entra
@@ -965,21 +974,22 @@
 
 </div>
 
-<script src="i18n.js?v=mybk2vuk"></script>
-<script src="i18n-telao.js?v=mybk2vuk"></script>
-<script src="i18n-web.js?v=mybk2vuk"></script>
-<script src="art.js?v=mybk2vuk"></script>
-<script src="fx.js?v=mybk2vuk"></script>
-<script src="bando.js?v=mybk2vuk"></script>
-<script src="inicio.js?v=mybk2vuk"></script>
-<script src="aula.js?v=mybk2vuk"></script>
-<script src="app.js?v=mybk2vuk"></script>
-<script src="firebase-init.js?v=mybk2vuk"></script>
-<script src="estatisticas.js?v=mybk2vuk"></script>
-<script src="personagem.js?v=mybk2vuk"></script>
-<script src="online.js?v=mybk2vuk"></script>
-<script src="salas.js?v=mybk2vuk"></script>
-<script src="qrcode.js?v=mybk2vuk"></script>
-<script src="screen.js?v=mybk2vuk"></script>
+<script src="i18n.js?v=mycfp02l"></script>
+<script src="i18n-telao.js?v=mycfp02l"></script>
+<script src="i18n-web.js?v=mycfp02l"></script>
+<script src="art.js?v=mycfp02l"></script>
+<script src="fx.js?v=mycfp02l"></script>
+<script src="bando.js?v=mycfp02l"></script>
+<script src="inicio.js?v=mycfp02l"></script>
+<script src="aula.js?v=mycfp02l"></script>
+<script src="app.js?v=mycfp02l"></script>
+<script src="firebase-init.js?v=mycfp02l"></script>
+<script src="estatisticas.js?v=mycfp02l"></script>
+<script src="personagem.js?v=mycfp02l"></script>
+<script src="online.js?v=mycfp02l"></script>
+<script src="conversa.js?v=mycfp02l"></script>
+<script src="salas.js?v=mycfp02l"></script>
+<script src="qrcode.js?v=mycfp02l"></script>
+<script src="screen.js?v=mycfp02l"></script>
 </body>
 </html>

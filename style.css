@@ -294,6 +294,24 @@ body.bg-winner-outlaw::before {
     to   { opacity: 1; transform: none; }
 }
 
+/* Pela foto do canto da lista de salas (voaRosto, em fx.js): a figura voa de uma
+   tela para a outra e o resto se apaga e acende no lugar. Quando os botões das duas
+   ficam no mesmo ponto (no celular), eles nem piscam: .pe-parado. */
+.screen.active.pelo-rosto { animation: none; }
+.screen.active.pelo-rosto > :not(.perfil-eu), .pelo-rosto .perfil-form { animation: chegaNoLugar 0.32s cubic-bezier(0.2, 0.8, 0.25, 1) 0.12s backwards; }
+.screen.active.pelo-rosto > .editor { animation-delay: 0.18s; }
+.screen.active.pelo-rosto.pe-parado > .setup-actions { animation: none; }
+.pelo-rosto #perfil-sorteia { animation: dadoChega 0.36s cubic-bezier(0.3, 1.5, 0.5, 1) 0.34s backwards; }
+.indo .voando ~ #perfil-sorteia { opacity: 0; transition: opacity 0.08s; }      /* na volta, o dado não fica sozinho */
+@keyframes chegaNoLugar { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes dadoChega { from { opacity: 0; transform: scale(0.3) rotate(-140deg); } }
+.rosto-voa { position: fixed; z-index: 21; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+.rosto-voa > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.rosto-voa canvas { background: var(--silhueta); }
+/* Os dois aros, cada um do tamanho certo na sua ponta do voo: o da foto e o da figura. */
+.rosto-voa i:nth-of-type(1) { box-shadow: 0 0 0 calc(0.125rem / var(--k)) var(--creme), 0 calc(0.375rem / var(--k)) calc(1rem / var(--k)) rgba(42, 11, 6, 0.4); }
+.rosto-voa i:nth-of-type(2) { box-shadow: 0 0 0 0.125rem var(--silhueta), 0 0 0 0.375rem var(--creme), 0 0.75rem 1.625rem rgba(42, 11, 6, 0.4); }
+
 /* Listas e cartões sobem um atrás do outro quando a tela aparece. */
 /* 'backwards': terminada a animação, cada item volta ao próprio estilo
    (um card desabilitado continua apagado). */
@@ -329,7 +347,7 @@ body[data-cena="fila"] .na-passagem { --de: 1.07; }
 #cenario > * { position: absolute; inset: 0; }
 #cenario i { position: absolute; inset: 0; }
 #cenario > .arte-antes { z-index: 1; animation: fundoSai 0.4s ease-in-out both; }
-#cenario > .turma { z-index: 2; background: url('images/cenarios/turma.webp') center / cover no-repeat; }
+#cenario > .turma { z-index: 2; background: url('images/cenarios/turma.png') center / cover no-repeat; }
 #cenario > .luz-antes { z-index: 3; animation: fundoSai 0.4s ease-in-out both; }
 #cenario::after { z-index: 4; }
 #cenario.trocando::after { animation: fundoChega 0.4s ease-in-out both; }
@@ -1914,6 +1932,8 @@ body.sl-na-rua #cenario { animation: chegaNaRua 1.2s cubic-bezier(0.2, 0.7, 0.2,
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.15s !important;
+        /* só cor e transparência: com "all", a letra que o encaixaNomes mede ainda estava mudando de tamanho */
+        transition-property: opacity, visibility, color, background-color, border-color, box-shadow, fill !important;
     }
     .card3d.thrown { animation: none; opacity: 1; }
     body #cenario { transform: none !important; }      /* sem a câmera chegando perto */
@@ -2527,20 +2547,9 @@ body.suspense-dim::after {
 }
 @keyframes dimIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* Tremida no slam da vermelha */
-#app-container.result-shake { animation: resultShake 0.35s ease; }
-@keyframes resultShake {
-    0%,100% { transform: translate(0,0); }
-    20% { transform: translate(-0.4375rem, 0.1875rem); }
-    40% { transform: translate(0.375rem, -0.25rem); }
-    60% { transform: translate(-0.25rem, 0.125rem); }
-    80% { transform: translate(0.1875rem, -0.125rem); }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .result-chip.thrown, .result-chip.slam, .result-chip.slam-blue { animation: none; opacity: 1; }
     .sabotage-board, #mission-outcome-lore { transition: none !important; }
-    #app-container.result-shake { animation: none; }
     body.suspense-dim::after { display: none; }
 }
 
@@ -2551,7 +2560,7 @@ body.suspense-dim::after {
 .rule-req { color: var(--fora); }
 .mode-card.disabled-card .rule-troca > :not(.rule-req),
 .mode-card:not(.disabled-card) .rule-req { opacity: 0; visibility: hidden; }
-.mode-card.shake-req { animation: shakeReq 0.5s ease; }
+.shake-req { animation: shakeReq 0.5s ease; }
 @keyframes shakeReq {
     0%,100% { transform: translateX(0); }
     25% { transform: translateX(-0.5rem); }
@@ -2820,6 +2829,7 @@ body.suspense-dim::after {
     margin-bottom: 0.5rem;
     text-transform: none;
     letter-spacing: 0.01em;
+    overflow-wrap: break-word;
 }
 .confirma-caixa p {
     font-family: var(--font-body);
@@ -2833,6 +2843,7 @@ body.suspense-dim::after {
 .confirma-botoes { display: flex; gap: 0.625rem; }
 .confirma-botoes .btn { flex: 1; font-size: 1.3rem; padding: 0.6875rem 0.5rem; }
 :lang(de) .confirma-botoes .btn { letter-spacing: 0.04em; }   /* nomes compridos */
+@media (max-width: 350px) { .confirma-botoes .btn { flex: 1 1 auto; font-size: 1.1rem; letter-spacing: 0.02em; padding-left: 0.375rem; padding-right: 0.375rem; } }   /* os dois cabem na caixa */
 
 /* Nome de time dentro de cartão branco: letra colorida (o branco com
    contorno do título sumia no fundo branco). */
@@ -2997,8 +3008,10 @@ body.suspense-dim::after {
     paint-order: stroke fill;
     text-shadow: 0 0.06em 0 var(--silhueta);
 }
-/* Online e um só celular: dois botões iguais, lado a lado. */
+/* Online e um só celular: dois botões iguais. Deitado, lado a lado, com o "Como
+   jogar" em cima; em pé, um embaixo do outro (mais abaixo). */
 .modos { display: flex; gap: 0.625rem; }
+.modo-card svg { display: none; }
 /* "Um só celular" no celular; no iPad e no computador, "Um só aparelho". */
 .no-grande, html.ipad .no-celular, html.larga .no-celular { display: none; }
 html.ipad .no-grande, html.larga .no-grande { display: inline; }
@@ -3027,6 +3040,20 @@ html.ipad .no-grande, html.larga .no-grande { display: inline; }
     transition: transform 0.1s;
 }
 .modo-card:active { transform: translateY(0.125rem); }
+#screen-mode-select .setup-actions > :not(.modos) { order: -1; }
+/* Em pé: cada botão na largura toda, com o seu desenho, e o "Como jogar?" solto no
+   pé. (Numa janela muito baixa, um em cima do outro taparia a mesa: fica como deitado.) */
+@media (orientation: portrait) and (min-height: 500px) {
+    #screen-mode-select .setup-actions { gap: 0.375rem; }
+    #screen-mode-select .setup-actions > :not(.modos) { order: 0; }
+    .modos { flex-direction: column; }
+    .modo-card { flex: none; gap: 0.625rem; min-height: 3.5rem; min-height: clamp(3.125rem, 7dvh, 3.75rem); font-size: 1.4rem; }
+    .modo-card svg { display: block; flex: none; width: 1.625rem; height: 1.625rem; }
+    .modo-card .ico-grande, html.ipad .modo-card .ico-celular { display: none; }
+    html.ipad .modo-card .ico-grande { display: block; }
+    #screen-mode-select .como-jogar { padding: 0 0.875rem; background: none; box-shadow: none; font-size: 1.3rem; text-transform: none; letter-spacing: 0.02em; }
+    #screen-mode-select .como-jogar svg { width: 1.375rem; height: 1.375rem; }
+}
 
 /* ── Quem é você? ──
    A figura com o dado, o nome e as cinco escolhas (personagem.js). O conteúdo
@@ -3085,6 +3112,7 @@ html.ipad .no-grande, html.larga .no-grande { display: inline; }
     transform: translateX(var(--x, 0));
     transition: transform 0.26s cubic-bezier(0.3, 1.2, 0.5, 1), width 0.26s;
 }
+.editor-abas.parada::before { transition: none; }
 .editor-abas button {
     position: relative;
     flex: 1 1 auto;
@@ -3155,6 +3183,7 @@ html.ipad .no-grande, html.larga .no-grande { display: inline; }
     animation: soAparece 0.3s 0.1s backwards;
 }
 #btn-meu-rosto:active { transform: scale(0.92); }
+.voando { visibility: hidden; }
 #btn-meu-rosto img { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .busca { position: relative; flex: none; }
 .busca > svg { position: absolute; left: 1rem; top: 50%; width: 1.5rem; height: 1.5rem; margin-top: -0.75rem; color: var(--rotulo); pointer-events: none; }
@@ -3204,17 +3233,14 @@ html.ipad .no-grande, html.larga .no-grande { display: inline; }
 .sala > .bandeira { --larga: calc(2.625rem - var(--falta) * 0.1); flex: none; width: var(--larga); height: calc(var(--larga) * 2 / 3); border-radius: 0.3125rem; background: var(--creme); color: var(--rotulo); }
 .sala-dados { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.0625rem; }
 .sala-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: calc(1.5rem - var(--falta) * 0.045); line-height: 1.15; text-transform: uppercase; letter-spacing: 0.05em; }
-.sala-sub { display: flex; align-items: center; gap: 0.375rem; min-height: 1.25rem; font-family: var(--font-body); font-weight: 700; font-size: calc(0.9375rem - var(--falta) * 0.02); line-height: 1.25; color: var(--tinta); }
-.sala-sub > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sala-sub .rule-icon { flex: none; width: calc(1.25rem - var(--falta) * 0.03); height: calc(1.25rem - var(--falta) * 0.03); box-shadow: 0 0 0 0.0625rem rgba(42, 11, 6, 0.6); }
-.sala-sub .rule-icon + .rule-icon { margin-left: calc(-0.5rem - var(--falta) * 0.05); }   /* uma por cima da outra, como fichas */
-.sala-gente { flex: none; display: flex; align-items: center; gap: 0.25rem; font-family: var(--font-display); font-weight: 700; font-size: calc(1.35rem - var(--falta) * 0.045); line-height: 1; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.sala-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-body); font-weight: 700; font-size: calc(0.9375rem - var(--falta) * 0.02); line-height: 1.25; text-transform: none; color: var(--tinta); }
+.sala-gente { flex: none; display: flex; align-items: center; gap: 0.25rem; font-family: var(--font-display); font-weight: 700; font-size: calc(1.35rem - var(--falta) * 0.045); line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 .sala-gente svg { width: 0.85em; height: 0.85em; color: var(--rotulo); }
 .sala-seta { flex: none; width: 0.625rem; height: 1rem; color: var(--rotulo); }
 @media (max-width: 340px), (max-height: 600px) { .sala-seta { display: none; } }
 
 .salas-aviso { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.375rem; padding: 0 0.5rem 1.5rem; text-align: center; }
-.salas-aviso p { max-width: 20rem; margin: 0; color: var(--creme); font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; line-height: 1.35; text-wrap: balance; text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.85), 0 0 0.875rem rgba(42, 11, 6, 0.65); }
+.salas-aviso p { max-width: 20rem; margin: 0; color: var(--creme); font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; line-height: 1.35; text-transform: none; text-wrap: balance; text-shadow: 0 0.0625rem 0.1875rem rgba(42, 11, 6, 0.85), 0 0 0.875rem rgba(42, 11, 6, 0.65); }
 .salas-aviso .salas-aviso-titulo { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; }
 .salas-aviso .convidar { margin: 0.75rem 0 0; }
 /* Quase sempre a lista chega antes: só diz que está procurando se demorar. */
@@ -3226,7 +3252,7 @@ html.ipad .no-grande, html.larga .no-grande { display: inline; }
 .caixa-config .disabled-card :is(.card-check-container, .card-icon-container, .rule-title) { opacity: 0.42; }
 /* Num celular, que nunca é o telão, o texto escondido não guarda lugar. */
 .caixa-config.sem-telao .mode-card:not(.disabled-card) .rule-req { display: none; }
-.caixa-config.sem-telao :is(#online-card-aberta, #online-card-party).disabled-card .rule-troca > :not(.rule-req) { display: none; }
+.caixa-config.sem-telao :is(#online-card-conversa, #online-card-party).disabled-card .rule-troca > :not(.rule-req) { display: none; }
 
 /* ── Sala de espera ── */
 .sala-rotulo { text-align: center; margin-top: 0.25rem; }
@@ -3551,7 +3577,40 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
-.convidar { margin-bottom: 0.75rem; }
+/* Embaixo do código, o convite e, para quem manda na sala, "Sala aberta" do lado.
+   Os dois cabem na largura da lista: se ela é curta, o convite vira "Convidar" e,
+   no celular mais estreito, só o desenho. */
+.linha-convite { flex: none; display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 0.75rem; container-type: inline-size; }
+.linha-convite .convidar { margin: 0; white-space: nowrap; }
+.dupla .convidar { padding: 0 1rem; letter-spacing: 0.04em; }
+.dupla #btn-aberta { gap: 0.625rem; padding-right: 0.625rem; }
+#btn-aberta .custom-checkbox { --largo: 2.625rem; --alto: 1.625rem; flex: none; width: var(--largo); height: var(--alto); }
+#btn-aberta .custom-checkbox::after { top: 0.1875rem; left: 0.1875rem; width: calc(var(--alto) - 0.375rem); height: calc(var(--alto) - 0.375rem); }
+#btn-aberta .custom-checkbox.checked-visual::after { transform: translateX(calc(var(--largo) - var(--alto))); }
+.convite-curto, .dupla .convite-longo { display: none; }
+.dupla .convite-curto { display: inline; }
+@container (min-width: 21.8125rem) {
+    .dupla .convite-longo { display: inline; }
+    .dupla .convite-curto { display: none; }
+}
+@container (max-width: 28rem) { .dupla .convidar { flex: 1 1 auto; justify-content: center; } }   /* no celular, de ponta a ponta da lista */
+@container (min-width: 21.8125rem) and (max-width: 23.1875rem) {   /* INVITER DES AMIS, FREUNDE EINLADEN */
+    :is(:lang(fr), :lang(de)) .dupla .convite-longo { display: none; }
+    :is(:lang(fr), :lang(de)) .dupla .convite-curto { display: inline; }
+}
+/* Com a lista abaixo de 19rem. Vai pelo tamanho da tela (a coluna é min(100vw,
+   100dvh * 9 / 16)), porque o iOS 15 dos iPhones antigos não conhece @container. */
+@media (max-width: 356px), (max-height: 632px) {
+    html:not(.larga):not(.ipad) .dupla .convidar { gap: 0.375rem; min-height: 2.5rem; padding: 0 0.6875rem; font-size: 0.95rem; }
+    html:not(.larga):not(.ipad) .dupla .convidar svg { width: 1rem; height: 1rem; }
+    html:not(.larga):not(.ipad) .dupla #btn-aberta { gap: 0.4375rem; padding-right: 0.5rem; }
+    html:not(.larga):not(.ipad) #btn-aberta .custom-checkbox { --largo: 2.25rem; --alto: 1.4375rem; }
+}
+/* E abaixo de 15rem, só o desenho. */
+@media (max-width: 292px), (max-height: 519px) {
+    html:not(.larga):not(.ipad) .dupla .convite-curto { display: none; }
+    html:not(.larga):not(.ipad) .dupla #btn-invite { flex: none; width: 2.5rem; padding: 0; }
+}
 :is(.convidar, .como-jogar):active { transform: scale(0.97); }
 :is(.convidar, .como-jogar) svg { width: 1.125rem; height: 1.125rem; color: var(--rotulo); }
 /* O "Como jogar" é escuro, com o aro e o livro em latão. */
@@ -3681,6 +3740,7 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     font-weight: 700;
     font-size: 1.6rem;
     line-height: 1;
+    text-transform: uppercase;
     text-align: center;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
@@ -3724,7 +3784,7 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     html:is(.larga, .ipad) .cfg-rotulo { display: block; grid-row: 3; margin: 0.375rem 0 0.125rem; }
     html:is(.larga, .ipad) .caixa-config :is(.mode-card, .cfg-tempo, .confirma-botoes) { margin-top: 0.5rem; }
     html:is(.larga, .ipad) .cfg-tempo { align-content: center; }
-    html:is(.larga, .ipad) #online-card-aberta { grid-area: 4 / 1; }
+    html:is(.larga, .ipad) #online-card-conversa { grid-area: 4 / 1; }
     html:is(.larga, .ipad) #online-card-party { grid-area: 5 / 1; }
     html:is(.larga, .ipad) .cfg-tempo[data-tempo="xerife"] { grid-area: 6 / 1; }
     html:is(.larga, .ipad) .cfg-tempo[data-tempo="voto"] { grid-area: 7 / 1; }
@@ -3760,7 +3820,7 @@ html.ipad body[data-cena="noite"] #cenario,
 html.ipad body[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade.jpg'); }
 html.ipad body[data-cena="salao"] #cenario { background-image: url('images/ipad/salao.jpg'); }
 html.ipad body[data-cena="fila"] #cenario { background-image: url('images/ipad/fila.jpg'); }
-html.ipad #cenario > .turma { background-image: url('images/ipad/turma.webp'); }
+html.ipad #cenario > .turma { background-image: url('images/ipad/turma.png'); }
 html.ipad #cenario { --sol-x: 0.465; --sol-y: 0.59; }
 html.ipad body.bg-winner-law[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade-lei.jpg'); }
 html.ipad body.bg-winner-outlaw[data-cena="fim"] #cenario { background-image: url('images/ipad/cidade-fora.jpg'); }
@@ -3822,7 +3882,8 @@ html.ipad .selectable-item.has-avatar .avatar-wrap { width: 2.75rem; height: 2.7
 html.ipad .selectable-item.has-avatar .player-name { font-size: 1.5rem; }
 html.ipad #waiting-players-list .jogador-sala { font-size: 1.7rem; }
 html.ipad .linha-sala { flex-wrap: nowrap; gap: 0.5rem; }
-html.ipad .linha-sala > * { flex: 1 1 0; }
+html.ipad .linha-sala > .party-sala { flex: 1 1 0; }
+html.ipad .linha-sala > #btn-config { flex: 1.5 1 0; }
 html.ipad .roles-reveal-final .final-li { font-size: 1.6rem; padding-top: 0.1875rem; padding-bottom: 0.1875rem; }
 html.ipad .roles-reveal-final { padding-bottom: 0.875rem; }
 /* Quem propôs a equipe (ou tem o revólver): a mesma plaquinha, maior. */
@@ -3955,7 +4016,7 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     /* Os jogadores da sala em duas colunas, e no fim de jogo um time de cada lado. */
     html.ipad #waiting-players-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
     html.ipad #screen-online-waiting .setup-actions { padding-top: 0.625rem; gap: 0.5rem; }
-    html.ipad .linha-sala .btn { min-height: 2.75rem; padding-top: 0.3125rem; padding-bottom: 0.3125rem; }
+    html.ipad .linha-sala .btn { min-height: 3rem; gap: 0.125rem; padding-top: 0.3125rem; padding-bottom: 0.3125rem; }   /* as duas linhas longe do filete, com 10 na sala */
     html.ipad .roles-reveal-final {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3993,6 +4054,10 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     /* A estrela do anfitrião vai no canto do rosto, e o nome fica com a linha. */
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .jogador-sala { position: relative; }
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .anfitriao { position: absolute; left: 1.6875rem; bottom: 0.25rem; width: 1.0625rem; height: 1.0625rem; display: grid; place-items: center; border-radius: 50%; background: var(--creme); font-size: 0.95rem; line-height: 1; }
+    /* A lixeira também, e aí o toque vale no rosto todo: do lado do nome, ela não
+       deixava ler quem era. */
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .tira-jogador { position: absolute; left: 0; top: 0; bottom: 0; width: 2.9375rem; margin: 0; padding: 0; }
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .tira-jogador svg { position: absolute; left: 1.5rem; bottom: 0.125rem; width: 1.3125rem; height: 1.3125rem; padding: 0.1875rem; border-radius: 50%; background: var(--creme); }
 
     /* "Qui êtes-vous ?" numa linha só. */
     html:not(.ipad):not(.larga) #screen-online-profile > .titulo-tela { font-size: 1.4rem; white-space: nowrap; }
@@ -4025,4 +4090,38 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     #screen-online-game-over .list-group { gap: 0.25rem; margin: 0; }
     #screen-online-game-over .reveal-li { min-height: 2.6875rem; padding-top: 0.1875rem; padding-bottom: 0.1875rem; font-size: 1.15rem; }
     #screen-online-game-over .reveal-li .avatar-wrap { width: 1.8125rem; height: 1.8125rem; }
+}
+
+/* ── Telas estreitas (iPhone SE antigo, ou o iPhone com o zoom de tela ligado) ──
+   As cinco fichas cabem no papel, e a pílula dá ao nome a sobra dos lados. */
+@media (max-width: 350px) {
+    html:not(.ipad):not(.larga) .board-status { padding-left: 0.75rem; padding-right: 0.75rem; }
+    html:not(.ipad):not(.larga) .board-status .mission-track { gap: 0.375rem; padding: 0; }
+    html:not(.ipad):not(.larga) .board-status .mission-bubble { width: 2.75rem; height: 2.75rem; }
+    html:not(.ipad):not(.larga) .reject-track { gap: 0.375rem; }
+    html:not(.ipad):not(.larga) .reject-track p { font-size: 0.8rem; letter-spacing: 0.03em; }
+    html:not(.ipad):not(.larga) .reject-dots { gap: 0.1875rem; }
+    html:not(.ipad):not(.larga) .reject-dot { width: 1.0625rem; height: 1.0625rem; }
+    html:not(.ipad):not(.larga) .selectable-item { padding-left: 0.625rem; padding-right: 1.875rem; letter-spacing: 0.04em; }
+    html:not(.ipad):not(.larga) .selectable-item::after { right: 0.4375rem; width: 1.1875rem; height: 1.1875rem; margin-top: -0.59375rem; }
+    html:not(.ipad):not(.larga) .selectable-item.has-avatar { gap: 0.375rem; padding-left: 0.3125rem; }
+    html:not(.ipad):not(.larga) .selectable-item.has-avatar .avatar-wrap { width: 1.875rem; height: 1.875rem; }
+    html:not(.ipad):not(.larga) .selectable-item.has-avatar .player-name { letter-spacing: 0.03em; }
+    /* O filme: título numa linha e papel menor, para a mesa não ficar miudinha. */
+    html:not(.ipad):not(.larga) #tutorial-title { font-size: 1.35rem; white-space: nowrap; }
+    html:not(.ipad):not(.larga) .aula-legenda { left: 0.375rem; right: 0.375rem; top: 0.375rem; min-height: 4.5rem; padding: 0.5rem 0.5rem 0.5625rem; }
+    html:not(.ipad):not(.larga) .aula-legenda h2 { font-size: 0.95rem; margin-bottom: 0.25rem; }
+    html:not(.ipad):not(.larga) .aula-legenda p { font-size: 0.97rem; line-height: 1.24; }
+    html:not(.ipad):not(.larga) #screen-tutorial .setup-actions { padding-top: 0.5rem; }
+    /* "Quem é você?": as cinco abas com respiro. */
+    html:not(.ipad):not(.larga) .editor-abas button { font-size: 0.86rem; letter-spacing: 0.02em; padding: 0 0.1875rem; }
+}
+/* E, sendo também curta, a figura menor deixa os botões à vista sem rolar. */
+@media (max-width: 350px) and (max-height: 600px) {
+    html:not(.ipad):not(.larga) .perfil-figura { --figura: 6rem; }
+    html:not(.ipad):not(.larga) #perfil-sorteia { right: -1.25rem; width: 2.75rem; height: 2.75rem; }
+    html:not(.ipad):not(.larga) #perfil-sorteia svg { width: 1.375rem; height: 1.375rem; }
+    html:not(.ipad):not(.larga) .perfil-eu { gap: 0.8125rem; }
+    html:not(.ipad):not(.larga) .editor-opcoes { gap: 0.5rem 0.6875rem; }
+    html:not(.ipad):not(.larga) #screen-online-profile .setup-actions { padding-top: 0.375rem; }
 }

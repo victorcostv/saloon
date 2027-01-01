@@ -164,9 +164,14 @@ const Personagem = (() => {
         function marca() {
             botoes.forEach((b, i) => b.setAttribute('aria-checked', String(i) === codigo[aba]));
             [...abas.children].forEach((b, i) => b.setAttribute('aria-selected', i === aba));
-            const b = abas.children[aba], nome = b.textContent;
-            abas.style.setProperty('--x', b.offsetLeft + 'px');
-            abas.style.setProperty('--l', b.offsetWidth + 'px');
+            const b = abas.children[aba], nome = b.textContent, largura = b.offsetWidth;
+            if (largura) {                                        // escondida, não há o que medir
+                const primeira = !abas.style.getPropertyValue('--l');
+                abas.classList.toggle('parada', primeira);        // na primeira vez ela já nasce no lugar
+                abas.style.setProperty('--x', b.offsetLeft + 'px');
+                abas.style.setProperty('--l', largura + 'px');
+                if (primeira) { void abas.offsetWidth; abas.classList.remove('parada'); }
+            }
             opcoes.setAttribute('aria-label', nome);
             botoes.forEach((b, i) => b.setAttribute('aria-label', `${nome} ${i + 1}`));
         }

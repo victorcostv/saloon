@@ -197,7 +197,7 @@ function despedeTela(tela, lado) {
             width: tela.offsetWidth + 'px', height: tela.offsetHeight + 'px'
         });
     }
-    tela.style.setProperty('--vai', !tela.classList.contains('screen') ? '0px' : lado === 'volta' ? '18px' : '-18px');
+    tela.style.setProperty('--vai', !tela.classList.contains('screen') || lado === 'rosto' ? '0px' : lado === 'volta' ? '18px' : '-18px');
     tela.classList.add('indo');
     _saidas.set(tela, setTimeout(() => recebeTela(tela), 200));
 }
@@ -207,6 +207,56 @@ function recebeTela(tela) {
     _saidas.delete(tela);
     tela.classList.remove('indo');
     ['display', 'position', 'margin', 'left', 'top', 'width', 'height', '--vai'].forEach(p => tela.style.removeProperty(p));
+}
+
+// ── A foto do canto da lista de salas e a figura do "Quem é você?" ──
+// São a mesma pessoa: a foto cresce do canto até o lugar da figura, ou encolhe de
+// volta, por cima de tudo. O resto das duas telas só se apaga e acende, parado
+// (.pelo-rosto, no style.css). `troca` muda a tela, com a direção 'rosto'.
+let _voo = null;
+function voaRosto(troca) {
+    if (_voo) _voo();
+    const foto = document.getElementById('btn-meu-rosto'), figura = document.getElementById('perfil-figura');
+    const abre = !!foto.offsetWidth;                   // está na lista: vai abrir o perfil
+    const de = (abre ? foto : figura).getBoundingClientRect();
+    if (REDUCED_MOTION || !figura.animate || !de.width) return troca();
+    const voa = document.createElement('div'), copia = figura.cloneNode();
+    voa.className = 'rosto-voa';
+    copia.removeAttribute('id');
+    copia.getContext('2d').drawImage(figura, 0, 0);
+    voa.append(copia, document.createElement('i'), document.createElement('i'));
+    const pousa = _voo = () => {
+        _voo = null;
+        voa.remove();
+        figura.classList.remove('voando');
+        foto.classList.remove('voando');
+    };
+    figura.classList.add('voando');                    // as de verdade só aparecem no pouso
+    foto.classList.add('voando');
+    foto.style.animation = abre ? '' : 'none';
+    const pe = () => document.querySelector('.screen.active > .setup-actions .btn').getBoundingClientRect().top;
+    const antes = pe();
+    troca();
+    const nova = document.querySelector('.screen.active').classList;
+    nova.add('pe-parado');
+    if (Math.abs(pe() - antes) > 1) nova.remove('pe-parado');
+    // A foto do canto é posta pela própria lista (salas.js), logo depois da troca.
+    queueMicrotask(() => {
+        const para = (abre ? figura : foto).getBoundingClientRect();
+        if (_voo !== pousa) return;
+        if (!para.width) return pousa();
+        const grande = abre ? para : de, pequena = abre ? de : para, k = pequena.width / grande.width;
+        Object.assign(voa.style, { left: grande.left + 'px', top: grande.top + 'px', width: grande.width + 'px', height: grande.height + 'px' });
+        voa.style.setProperty('--k', k);
+        document.body.append(voa);
+        const noCanto = { transform: `translate(${pequena.left - grande.left}px, ${pequena.top - grande.top}px) scale(${k})` };
+        const jeito = { duration: abre ? 430 : 360, easing: 'cubic-bezier(0.3, 0.8, 0.25, 1)', fill: 'both' };
+        const lados = (a, b) => (abre ? [a, b] : [b, a]);
+        voa.animate(lados(noCanto, { transform: 'none' }), jeito).onfinish = pousa;
+        voa.children[1].animate(lados({ opacity: 1 }, { opacity: 0 }), jeito);   // o aro da foto
+        voa.children[2].animate(lados({ opacity: 0 }, { opacity: 1 }), jeito);   // e o da figura
+        setTimeout(() => { if (_voo === pousa) pousa(); }, 900);                 // se o app foi para o fundo no meio
+    });
 }
 
 // O nome da vez é Ultra em caixa alta, e nomes longos (GUILHERME, MAXIMILIANO)
@@ -220,19 +270,20 @@ function marcaLetras(el) {
     el.style.setProperty('--letras', maior);
 }
 
-// Nas listas (equipe, votos, sala, fim de jogo) o nome cabe na pílula: a letra
+// Nas listas (salas, equipe, votos, sala, fim de jogo) o nome cabe na pílula: a letra
 // encolhe só o necessário, e um nome de duas palavras pode ir para duas linhas,
 // se a altura da linha deixar. As reticências ficam para o que nem assim couber.
 // Mede tudo de uma vez e só depois escreve, para a página ser recalculada uma vez só.
 const NOMES_EM_LISTA = '.selectable-item:not(.has-avatar), .selectable-item .player-name, .dc-lado .sheriff-plaque,'
-    + ' .equipe-rostos .sheriff-plaque, .mr-nome, .votos-lado li > span:last-child, .reveal-name, .final-nome, .jogador-sala .nome';
+    + ' .equipe-rostos .sheriff-plaque, .mr-nome, .votos-lado li > span:last-child, .reveal-name, .final-nome, .jogador-sala .nome, .sala-nome';
 const NOMES_EM_DUAS = '.player-name, .sheriff-plaque, .votos-lado span, .reveal-name, .final-nome, .nome';
-const LETRA_MINIMA = 0.62;
+const LETRA_MINIMA = 0.6;
 function encaixaNomes(raiz = document.querySelector('.screen.active')) {
     if (!raiz) return;
     encaixaTitulo(raiz.querySelector('.screen.active > :is(h1, h2):first-child'));
     const nomes = [...raiz.querySelectorAll(NOMES_EM_LISTA)].filter(e => e.offsetParent && e.textContent);
-    nomes.forEach(e => { e.style.fontSize = e.style.letterSpacing = ''; e.classList.remove('duas-linhas'); });
+    // Com as reticências ligadas, o Safari mede só o pedaço que aparece de cada palavra.
+    nomes.forEach(e => { e.style.fontSize = e.style.letterSpacing = ''; e.style.textOverflow = 'clip'; e.classList.remove('duas-linhas'); });
     const faixa = document.createRange(), folga = (cs, ...lados) => lados.reduce((s, l) => s + parseFloat(cs['padding' + l]), 0);
     nomes.map(e => {
         const cs = getComputedStyle(e), caixa = e.getBoundingClientRect().width, letra = parseFloat(cs.fontSize);
@@ -254,15 +305,25 @@ function encaixaNomes(raiz = document.querySelector('.screen.active')) {
                 : linha.clientHeight - folga(getComputedStyle(linha), 'Top', 'Bottom') - folga(cs, 'Top', 'Bottom');
             emDuas = Math.min(0.86, emDuas * 0.97, (alto + 4) / (2.1 * letra));
         }
-        return { e, letra, espaco: parseFloat(cs.letterSpacing) || 0, fator: cabe / (texto || 1), emDuas };
-    }).forEach(({ e, letra, espaco, fator, emDuas }) => {
-        if (fator >= 1) return;
+        return { e, k, cabe, letra, espaco: parseFloat(cs.letterSpacing) || 0, fator: cabe / (texto || 1), emDuas };
+    }).filter(n => n.fator < 1).map(n => {
+        const { e, letra, espaco, fator, emDuas } = n;
         const emUma = fator >= LETRA_MINIMA ? fator * 0.985 : 0;
-        const duas = emDuas > Math.max(emUma * 1.12, 0.5);
-        e.classList.toggle('duas-linhas', duas);
-        e.style.fontSize = (letra * (duas ? emDuas : emUma || LETRA_MINIMA)).toFixed(2) + 'px';
+        n.duas = emDuas > Math.max(emUma * 1.12, 0.5);
+        n.corta = !n.duas && !emUma;
+        n.tamanho = letra * (n.duas ? emDuas : emUma || LETRA_MINIMA);
+        e.classList.toggle('duas-linhas', n.duas);
+        e.style.fontSize = n.tamanho.toFixed(2) + 'px';
         e.style.letterSpacing = (espaco / letra).toFixed(3) + 'em';      // herdado em px, não encolhia junto
-    });
+        return n;
+    }).map(n => {
+        // Confere: há letra que não encolhe na conta exata (o arredondamento muda com o tamanho).
+        faixa.selectNodeContents(n.e);
+        const texto = faixa.getBoundingClientRect().width / n.k, linhas = n.duas ? faixa.getClientRects().length : 1;
+        n.ajuste = n.corta ? 1 : Math.min(1, n.cabe / (texto || 1), linhas > 2 ? 0.94 : 1);
+        return n;
+    }).forEach(n => { if (n.ajuste < 1) n.e.style.fontSize = (n.tamanho * n.ajuste * 0.985).toFixed(2) + 'px'; });
+    nomes.forEach(e => { e.style.textOverflow = ''; });
 }
 // O título tem folga dos dois lados, por causa do botão do menu. Uma palavra
 // comprida ("Einschüchterung") passava dela e saía do centro: a letra encolhe.
@@ -784,9 +845,12 @@ function playMissionResult(opts) {
                 AudioManager.playSFX('thud');
                 Haptics.thud();
                 clarao('vermelho');
-                const stage = document.getElementById('app-container');
-                stage.classList.add('result-shake');
-                setTimeout(() => stage.classList.remove('result-shake'), RM ? 0 : 500);
+                // Treme só a tela. Com a tremida no #app-container, o que é fixo nele
+                // (o menu, a conversa) saía do lugar numa janela larga.
+                if (!RM && tela && tela.animate) {
+                    tela.animate([[0, 0], [-0.4375, 0.1875], [0.375, -0.25], [-0.25, 0.125], [0.1875, -0.125], [0, 0]]
+                        .map(([x, y]) => ({ transform: `translate(${x}rem, ${y}rem)`, easing: 'ease' })), 350);
+                }
             }, t);
             t += 600;
         } else {

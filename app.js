@@ -406,6 +406,7 @@ function showScreen(screenId, direcao) {
     const velha = document.querySelector('.screen.active');
     const troca = !!target && !!velha && velha !== target;
     if (troca) {
+        if (_voo && direcao !== 'rosto') _voo();   // a foto ainda voando de uma tela para a outra
         guardaFundo();
         // Numa passagem a tela já se apagou, e a primeira, quando a câmera passa
         // pela porta dela, tem a própria troca (inicio.js).
@@ -420,6 +421,7 @@ function showScreen(screenId, direcao) {
     if (target) {
         recebeTela(target);
         target.classList.toggle('volta', direcao === 'volta');
+        target.classList.toggle('pelo-rosto', direcao === 'rosto' && !REDUCED_MOTION);
         if (troca || !velha) target.classList.remove('na-passagem');
         if (Passagem.mexendo) entraNaPassagem(target);
         target.classList.add('active');
@@ -614,8 +616,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ['card-back.jpg', 'card-front-law.jpg', 'card-front-outlaw.jpg',
          // os cenários que entram depois da cidade
          ...(document.documentElement.classList.contains('larga')
-             ? ['fila-larga.jpg', 'turma-larga.webp', 'salao-larga.jpg', 'cidade-larga-lei.jpg', 'cidade-larga-fora.jpg']
-             : ['fila.jpg', 'turma.webp', 'salao.jpg', 'cidade-lei.jpg', 'cidade-fora.jpg']).map(n => 'cenarios/' + n)]
+             ? ['fila-larga.jpg', 'turma-larga' + RECORTADA, 'salao-larga.jpg', 'cidade-larga-lei.jpg', 'cidade-larga-fora.jpg']
+             : ['fila.jpg', 'turma' + RECORTADA, 'salao.jpg', 'cidade-lei.jpg', 'cidade-fora.jpg']).map(n => 'cenarios/' + n)]
             .forEach(nome => {
                 const img = new Image();
                 // no iPad, a mesma arte em alta

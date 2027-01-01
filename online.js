@@ -34,7 +34,7 @@ const podeSerTelao = () => temTelao() && Math.min(screen.width, screen.height) >
 // que as versões anteriores do jogo mostram.
 let onlineProfile = { name: '', avatar: '', look: '' };
 const usaPersonagem = (look) => { onlineProfile.look = look; onlineProfile.avatar = Personagem.antigo(look); };
-const fichaMinha = (isHost) => ({ name: onlineProfile.name, avatar: onlineProfile.avatar, look: onlineProfile.look || null, isHost, id: MEU_ID });
+const fichaMinha = (isHost) => ({ name: onlineProfile.name, avatar: onlineProfile.avatar, look: onlineProfile.look || null, isHost, id: MEU_ID, fala: true });
 let currentRoom = null;
 // MODO PARTY: true se este aparelho é o telão (mostra a mesa, não joga)
 let isScreenDevice = false;
@@ -439,6 +439,7 @@ function paraDeEscutar() {
     vivo = {};
     limpaRelogios();
     esqueceAjuste();
+    Conversa.sai();
 }
 
 // A sala sumiu ou este aparelho não está mais nela.
@@ -465,8 +466,8 @@ function salaSumiu(msg) {
 
 let ocupado = false;   // evita criar/entrar duas vezes com toque duplo
 
-// A sala nasce fechada: só entra quem tem o código. O anfitrião abre nas
-// configurações, e aí ela aparece na lista (salas.js).
+// A sala nasce fechada: só entra quem tem o código. O anfitrião abre no botão
+// "Sala aberta", e aí ela aparece na lista (salas.js).
 async function criaSala() {
     if (ocupado) return;
     ocupado = true;
@@ -479,6 +480,7 @@ async function criaSala() {
                 host: nome,
                 hostAvatar: onlineProfile.avatar,
                 aberta: false,
+                conversa: false,   // o chat nasce desligado; o anfitrião liga nas configurações
                 screenMode: false,
                 status: 'waiting',
                 criadaEm: Date.now(),
@@ -487,7 +489,9 @@ async function criaSala() {
             };
             const r = await comPrazo(banco().ref('rooms/' + code)
                 .transaction(atual => atual === null ? sala : undefined, undefined, false));
-            if (r && r.committed) return entraNaSala(code);
+            if (!r || !r.committed) continue;
+            Conversa.apaga(code);
+            return entraNaSala(code);
         }
         return avisar(t('no_connection'));
     } catch (e) {
@@ -548,15 +552,18 @@ const nomeOcupado = async (nome) => { await avisar(t('name_taken', { name: nome 
 // Abre no convite, para quem entra ou cria uma sala sem ter escolhido um nome, e
 // pelo rosto no canto da lista. O botão dele diz o que vem depois.
 let depoisDoPerfil = null, voltaDoPerfil = null;
-function abrePerfil(rotulo, depois, volta = irParaInicio) {
+function abrePerfil(rotulo, depois, volta = irParaInicio, direcao) {
     depoisDoPerfil = depois;
     voltaDoPerfil = volta;
     const b = document.getElementById('btn-perfil-pronto');
     b.dataset.i18n = rotulo;
     b.innerText = t(rotulo);
-    showScreen('screen-online-profile');
+    showScreen('screen-online-profile', direcao);
 }
 const mostraSalas = () => showScreen('screen-online-lobby', 'volta');
+// Pelo rosto no canto da lista: a foto cresce e vira a figura, e na volta encolhe.
+const salasPeloRosto = () => voaRosto(() => showScreen('screen-online-lobby', 'rosto'));
+const perfilPeloRosto = () => voaRosto(() => abrePerfil('done', salasPeloRosto, salasPeloRosto, 'rosto'));
 
 // Entra e, se não der, volta para a lista. Com o nome ocupado, fica no perfil
 // para a pessoa trocar e tentar de novo a mesma sala.
@@ -570,9 +577,10 @@ async function tentaCriar() {
     await criaSala();
     if (!currentRoom && !ocupado && !document.getElementById('screen-online-lobby').classList.contains('active')) mostraSalas();
 }
-// Da lista: quem já tem nome vai direto.
-const entraPelaLista = (code) => (onlineProfile.name ? tentaEntrar(code, true)
-    : abrePerfil('enter_room', () => tentaEntrar(code, true), mostraSalas));
+// Da lista: quem já tem nome vai direto. Quem digitou o código foi convidado, e
+// não conta como gente que o anfitrião não conhece.
+const entraPelaLista = (code, tinhaOCodigo) => (onlineProfile.name ? tentaEntrar(code, !tinhaOCodigo)
+    : abrePerfil('enter_room', () => tentaEntrar(code, !tinhaOCodigo), mostraSalas));
 const criaPelaLista = () => (onlineProfile.name ? tentaCriar() : abrePerfil('create_room', tentaCriar, mostraSalas));
 
 // Liga este celular à sala. A partir daqui, a tela segue a sala.
@@ -599,6 +607,7 @@ function entraNaSala(code) {
             return avisar(t('party_unsupported'));
         }
         salaAtual = sala;
+        Conversa.atualiza(code, sala);
         const fase = chaveDaFase(sala);
         if (fase !== faseAtual) {
             const de = faseAtual;
@@ -635,7 +644,11 @@ function saiDaSala() {
             s.host = resto[0];
         }
         return s;
-    }, undefined, false).catch(() => {});
+    }, undefined, false).then(r => {
+        // Não ficou ninguém que use o chat (ou ninguém mesmo): ele vai junto. A
+        // versão 1.4 do app não sabe apagar.
+        if (r && r.committed && !jogadoresDe(r.snapshot.val() || {}).some(p => p.fala)) Conversa.apaga(code);
+    }).catch(() => {});
 }
 
 // Pergunta se volta para a sala em que este aparelho estava.
@@ -911,9 +924,15 @@ function mostraSalaDeEspera(code, sala) {
 function renderSalaDeEspera(sala) {
     const jogadores = jogadoresDe(sala);
     const anfitriao = souAnfitriao();
+    // Quem manda vê se a sala está aberta no próprio botão; os outros, em cima do código.
     const rotulo = document.querySelector('#screen-online-waiting .sala-rotulo');
-    rotulo.dataset.i18n = sala.aberta ? 'room_is_open' : 'room_label';
+    rotulo.dataset.i18n = sala.aberta && !anfitriao ? 'room_is_open' : 'room_label';
     rotulo.innerText = t(rotulo.dataset.i18n);
+    const abertaBtn = document.getElementById('btn-aberta'), mostraAberta = anfitriao && !sala.screenMode;
+    abertaBtn.classList.toggle('hidden', !mostraAberta);
+    abertaBtn.parentElement.classList.toggle('dupla', mostraAberta);
+    abertaBtn.setAttribute('aria-checked', !!sala.aberta);
+    abertaBtn.querySelector('.custom-checkbox').classList.toggle('checked-visual', !!sala.aberta);
 
     const ul = document.getElementById('waiting-players-list');
     // Numa sala aberta entra gente que o anfitrião não conhece: ele pode tirar.
@@ -969,11 +988,12 @@ async function tiraJogador(nome) {
 // ============================================
 // CONFIGURAÇÕES DA PARTIDA
 // ============================================
-// A janela é a mesma na sala e no telão: se a sala é aberta, o Modo Party, o tempo
-// do xerife, o da votação e as expansões. Só muda quem manda na sala, e só na
-// espera; os outros veem.
+// A janela é a mesma na sala e no telão: o chat, o Modo Party, o tempo do xerife,
+// o da votação e as expansões. Só muda quem manda na sala, e só na espera; os
+// outros veem.
 //
-// A sala aberta e o Modo Party não andam juntos: com um ligado, o outro não liga.
+// Com o telão, a mesa está toda no mesmo lugar: o Modo Party pede a sala fechada
+// (que abre e fecha no botão da sala), e nele o chat não liga.
 
 // O anfitrião ou, no Modo Party, o telão.
 const mandaNaSala = () => isScreenDevice || souAnfitriao();
@@ -1001,10 +1021,9 @@ function renderConfiguracoes(sala) {
         linha.querySelector('.cfg-mais').disabled = segundos >= Math.max(...OPCOES_DE_TEMPO);
     });
 
-    // Com o telão, a mesa está toda no mesmo lugar: a sala não vai para a lista.
     const party = !!sala.screenMode, falta = faltaParaOParty(sala);
-    document.getElementById('online-card-aberta').classList.toggle('disabled-card', party);
-    document.getElementById('online-chk-aberta').classList.toggle('checked-visual', !!sala.aberta);
+    document.getElementById('online-card-conversa').classList.toggle('disabled-card', party);
+    document.getElementById('online-chk-conversa').classList.toggle('checked-visual', Conversa.ligada(sala));
     document.getElementById('online-card-party').classList.toggle('disabled-card', !party && !!falta);
     document.getElementById('online-chk-party').classList.toggle('checked-visual', party);
     document.querySelector('#janela-config .caixa-config').classList.toggle('sem-telao', !podeSerTelao());
@@ -1059,19 +1078,37 @@ function abreConfiguracoes() {
     abreJanela('janela-config', gravaAjuste);
 }
 
-// O cartão que não deixa o outro ligar balança.
+// O que não deixa o outro ligar balança.
 function treme(id) {
-    const cartao = document.getElementById(id);
-    cartao.classList.add('shake-req');
-    setTimeout(() => cartao.classList.remove('shake-req'), 500);
+    const peca = document.getElementById(id);
+    peca.classList.add('shake-req');
+    setTimeout(() => peca.classList.remove('shake-req'), 500);
 }
 
-function mudaAberta() {
+// "Sala aberta", na sala de espera. Na primeira vez neste aparelho, explica o que
+// aparece na lista antes de abrir.
+const SABE_DA_LISTA = 'saloon-sala-aberta';
+async function mudaAberta() {
+    if (!currentRoom || !salaAtual || salaAtual.status !== 'waiting' || !souAnfitriao()) return;
+    const code = currentRoom, abre = !salaAtual.aberta;
+    if (abre && !guarda.le(SABE_DA_LISTA)) {
+        const sim = await perguntar({ titulo: t('open_room_title'), texto: t('open_room_text'), sim: t('open_room_yes'), nao: t('rejoin_no') });
+        if (!sim || currentRoom !== code) return;
+        guarda.grava(SABE_DA_LISTA, true);
+    }
+    avancaSala(code, null, sala => {
+        if (sala.status !== 'waiting' || sala.screenMode || !!sala.aberta === abre) return false;
+        sala.aberta = abre;
+    });
+}
+
+function mudaConversa() {
     if (!currentRoom || !salaAtual || salaAtual.status !== 'waiting' || !mandaNaSala()) return;
     if (salaAtual.screenMode) return treme('online-card-party');
+    const liga = !Conversa.ligada(salaAtual);
     avancaSala(currentRoom, null, sala => {
-        if (sala.status !== 'waiting' || sala.screenMode) return false;
-        sala.aberta = !sala.aberta;
+        if (sala.status !== 'waiting' || sala.screenMode || !!sala.conversa === liga) return false;
+        sala.conversa = liga;
     });
 }
 
@@ -1080,7 +1117,7 @@ function mudaParty() {
     if (!currentRoom || !salaAtual || salaAtual.status !== 'waiting' || !mandaNaSala()) return;
     if (isScreenDevice) return desligaModoParty();
     const falta = faltaParaOParty(salaAtual);
-    if (falta) return treme(salaAtual.aberta && podeSerTelao() ? 'online-card-aberta' : 'online-card-party');
+    if (falta) return treme('online-card-party');
     ligaModoParty();
 }
 
@@ -1180,6 +1217,7 @@ async function criaSalaParty() {
         for (let tentativa = 0; tentativa < 6; tentativa++) {
             const code = novoCodigo();
             const sala = {
+                conversa: false,
                 screenMode: true,
                 status: 'waiting',
                 criadaEm: Date.now(),
@@ -1187,7 +1225,9 @@ async function criaSalaParty() {
             };
             const r = await comPrazo(banco().ref('rooms/' + code)
                 .transaction(atual => atual === null ? sala : undefined, undefined, false));
-            if (r && r.committed) return listenToRoomAsScreen(code);
+            if (!r || !r.committed) continue;
+            Conversa.apaga(code);
+            return listenToRoomAsScreen(code);
         }
         avisar(t('no_connection'));
     } catch (e) {
@@ -1398,6 +1438,7 @@ function mostraVotacao(code, sala) {
 function mostraResultadoVotacao(code, sala, fase) {
     if (faseAtual !== fase || !sala) return;
     const eu = onlineProfile.name;
+    Conversa.daLicenca();
     showScreen('screen-online-vote-result');
     const nomes = nomesDe(sala);
     const votos = sala.votes || {};
@@ -1514,6 +1555,7 @@ function mostraResultadoMissao(code, sala) {
         total: res.total || cfg.missions[res.missionIndex || 0],
         missionSuccess: missaoCumprida(sala, res),
         sorte: sorteDaSala(code, sala, res.missionIndex || 0),
+        aoVeredito: Conversa.revelou,
         onNext: () => avancaSala(code, fase, aplicaResultadoMissao)
     });
 
@@ -1789,6 +1831,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (hashCode.length >= 4) pendingRoomCode = hashCode;
     const vaiParaASala = (codigo) => {
         pendingRoomCode = codigo;
+        // O link pode chegar com uma janela aberta: ela ficava por cima do perfil.
+        ['janela-idioma', 'janela-config', 'janela-feedback'].forEach(fechaJanela);
         showHamburger();
         abrePerfil('enter_room', () => {
             pendingRoomCode = null;
@@ -1838,7 +1882,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // As salas
-    $('btn-meu-rosto').onclick = () => abrePerfil('done', mostraSalas, mostraSalas);
+    $('btn-meu-rosto').onclick = perfilPeloRosto;
     $('btn-create-room').onclick = criaPelaLista;
 
     // Sala de espera
@@ -1850,7 +1894,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Configurações da partida
     $('btn-config').onclick = abreConfiguracoes;
     $('config-fechar').onclick = () => fechaJanela('janela-config');
-    $('online-card-aberta').onclick = mudaAberta;
+    $('online-card-conversa').onclick = mudaConversa;
     $('online-card-party').onclick = mudaParty;
     document.querySelectorAll('#janela-config .cfg-passo button').forEach(b => {
         b.onclick = () => mudaTempo(b.closest('.cfg-tempo').dataset.tempo, b.classList.contains('cfg-mais') ? 1 : -1);
@@ -1873,12 +1917,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
     // Modo Party: também tem um botão na sala e outro no "Pass and play" (celular
-    // não tem). Com a sala aberta, o da sala mostra onde fechar.
-    $('btn-party-sala').onclick = () => {
-        if (!salaAtual || !salaAtual.aberta) return mudaParty();
-        abreConfiguracoes();
-        setTimeout(mudaParty, 300);   // balança com a janela já no lugar
-    };
+    // não tem). Com a sala aberta, balança o botão que fecha.
+    $('btn-party-sala').onclick = () => (salaAtual && salaAtual.aberta ? treme('btn-aberta') : mudaParty());
     $('btn-party-local').classList.toggle('hidden', !podeSerTelao());
     $('btn-party-local').onclick = () => {
         fecharBarraNome();
@@ -1894,6 +1934,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showScreen('screen-online-lobby', 'volta');
     };
     $('btn-invite').onclick = convidaAmigos;
+    $('btn-aberta').onclick = mudaAberta;
     // Troca de idioma na sala de espera: refaz os textos montados aqui.
     document.addEventListener('idioma', () => {
         if (currentRoom && salaAtual && salaAtual.status === 'waiting') renderSalaDeEspera(salaAtual);

@@ -2,7 +2,7 @@
 // BANDO — os cinco da mesa, vivos
 // ════════════════════════════════════════════
 //
-// A mesa da primeira tela é uma folha só (images/inicio/mesa*.webp). Em cima, a
+// A mesa da primeira tela é uma folha só (images/inicio/mesa*). Em cima, a
 // arte sem os dois da frente; embaixo, recortados, os dois e as cartas que o da
 // esquerda segura. Aqui a folha vira uma malha, e cada ponto dela sabe quanto
 // acompanha o peito, a cabeça, o rosto e a mão da sua figura: o pescoço dobra em
@@ -195,8 +195,10 @@ const Bando = (() => {
         };
         const antiga = gl;
         gl = null;
-        let tela = nova();
-        if (REDUCED_MOTION || !ligaPlaca(tela)) { tela = nova(); pinta(tela); }
+        let tela = nova(), viva = false;
+        // Se a placa falhar no meio do caminho, a mesa aparece do mesmo jeito, parada.
+        try { viva = !REDUCED_MOTION && ligaPlaca(tela); } catch (e) { gl = null; }
+        if (!viva) { tela = nova(); pinta(tela); }
         // O sistema pode tomar a placa enquanto o app está no fundo: na volta, a
         // mesa é montada de novo.
         tela.addEventListener('webglcontextlost', () => {

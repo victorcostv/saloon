@@ -9,10 +9,9 @@
 //   nome       o apelido do anfitrião
 //   pais       'BR' (pelo fuso horário, como nas estatísticas)
 //   gente      quantos estão na sala
-//   expansoes  as ligadas: 'distintivo,farsante,duelo'
 //   em         quando foi escrito (hora do banco)
 //
-// A sala nasce fechada; o anfitrião abre nas configurações. Só o aparelho dele
+// A sala nasce fechada; o anfitrião abre no botão da sala. Só o aparelho dele
 // escreve, e só enquanto a sala espera gente: se ela começa, enche, é fechada ou
 // o anfitrião sai, o anúncio some. Se o aparelho cai, o banco apaga sozinho. A
 // sala fechada, a do Modo Party e a criada por uma versão sem isto nunca
@@ -28,7 +27,6 @@ const Salas = (() => {
     const VALE = 4 * 60 * 1000;         // mais velho que isto, ninguém cuida da sala: não aparece
     const LIXO = 60 * 60 * 1000;        // e mais velho que isto, quem abre a lista apaga
     const ESPERA = 10 * 1000;           // sem resposta do banco até aqui, avisa
-    const ARTES = { distintivo: 'extra_roles', farsante: 'extra_farsante', duelo: 'extra_revolver' };
     const GLOBO = '<svg viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="15" cy="10" r="7"/><ellipse cx="15" cy="10" rx="3.2" ry="7"/><path d="M8 10h14"/></svg>';
     const PESSOA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.2" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.6 8.4-7.6s8.4 2.9 8.4 7.6z"/></svg>';
     const SETA = '<svg class="sala-seta" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 3 7 7-7 7"/></svg>';
@@ -52,7 +50,7 @@ const Salas = (() => {
             meu.aoLigar = conexao.on('value', s => { if (s.val() === true) escreve(); });
             meu.renova = setInterval(escreve, RENOVA);
         }
-        const dados = { nome: onlineProfile.name, pais: Estatisticas._pais(), gente, expansoes: Estatisticas._expansoes(sala.extras || {}) };
+        const dados = { nome: onlineProfile.name, pais: Estatisticas._pais(), gente };
         if (JSON.stringify(dados) === JSON.stringify(meu.dados)) return;
         meu.dados = dados;
         escreve();
@@ -84,13 +82,18 @@ const Salas = (() => {
     let achada = null;          // a sala do código digitado: { code, sala }
     let _busca = null;
     const ordem = new Map();    // quem já está na tela não muda de lugar debaixo do dedo
+    let antes = null;           // a lista de quando a pessoa saiu da tela: { salas, em }
 
     function abre() {
         if (olhando) return;
         const esta = olhando = {};
-        abertas = achada = null;
+        // Quem só foi trocar o rosto (ou entrou numa sala e saiu) reencontra a lista,
+        // em vez do "procurando"; o banco acerta o que mudou.
+        esta.velha = !!antes && Date.now() - antes.em < 60 * 1000;
+        abertas = esta.velha ? antes.salas : null;
+        achada = antes = null;
         semRede = false;
-        ordem.clear();
+        if (!esta.velha) ordem.clear();
         $('busca-salas').value = '';
         mostraRosto(true);
         desenha();
@@ -121,11 +124,13 @@ const Salas = (() => {
         clearTimeout(_busca);
         clearInterval(esta.relogio);
         if (esta.ref) esta.ref.off('value', esta.cb);
+        if (abertas) antes = { salas: abertas, em: Date.now() };
         mostraRosto(false);
     }
 
     function falhou(esta) {
-        if (olhando !== esta || abertas) return;
+        if (olhando !== esta || (abertas && !esta.velha)) return;
+        abertas = null;
         semRede = true;
         desenha();
     }
@@ -140,7 +145,7 @@ const Salas = (() => {
     function chegou(esta, anuncios) {
         if (olhando !== esta) return;
         clearTimeout(esta.prazo);
-        semRede = false;
+        semRede = esta.velha = false;
         abertas = Object.keys(anuncios).map(code => confere(code, anuncios[code])).filter(Boolean);
         // As do seu país primeiro e, entre elas, as que estão mais perto de começar.
         const meuPais = Estatisticas._pais();
@@ -158,8 +163,7 @@ const Salas = (() => {
         if (limpaCodigo(code) !== code || !nome || !em || !(gente >= 1 && gente < MAX_ONLINE)) return null;
         return {
             code, nome, em, gente: Math.floor(gente),
-            pais: /^[A-Z]{2}$/.test(a.pais) ? a.pais : '',
-            expansoes: String(a.expansoes || '').split(',').filter(x => Object.prototype.hasOwnProperty.call(ARTES, x))
+            pais: /^[A-Z]{2}$/.test(a.pais) ? a.pais : ''
         };
     }
 
@@ -217,16 +221,14 @@ const Salas = (() => {
     // ── O desenho ──
 
     // Uma linha: [código, o que está escrito, o que o leitor de tela diz].
-    const linha = (code, { frente = '', nome, sub, artes = [], gente }) => [code, frente
-        + `<span class="sala-dados"><span class="sala-nome">${esc(nome)}</span><span class="sala-sub">`
-        + (sub ? `<span>${esc(sub)}</span>` : '')
-        + artes.map(x => `<img class="rule-icon" src="images/extras/${x}.svg" alt="">`).join('') + '</span></span>'
+    const linha = (code, { frente = '', nome, sub, gente }) => [code, frente
+        + `<span class="sala-dados"><span class="sala-nome">${esc(nome)}</span>${sub ? `<span class="sala-sub">${esc(sub)}</span>` : ''}</span>`
         + `<span class="sala-gente">${PESSOA}${gente}/${MAX_ONLINE}</span>` + SETA,
-        [nome, sub, t('room_people', { count: gente, max: MAX_ONLINE })].concat(artes.map(x => t(ARTES[x]))).filter(Boolean).join(', ')];
+        [nome, sub, t('room_people', { count: gente, max: MAX_ONLINE })].filter(Boolean).join(', ')];
 
     const linhaAberta = (s) => linha(s.code, {
         frente: `<span class="bandeira">${s.pais ? `<img src="images/bandeiras/${s.pais}.svg" alt="">` : GLOBO}</span>`,
-        nome: s.nome, sub: nomeDoPais(s.pais), artes: s.expansoes, gente: s.gente
+        nome: s.nome, sub: nomeDoPais(s.pais), gente: s.gente
     });
 
     // A que o código achou: fechada, no Modo Party ou já em partida (quem estava
@@ -296,9 +298,11 @@ const Salas = (() => {
             const b = e.target.closest('.sala');
             if (!b || b.classList.contains('entrando')) return;
             b.classList.add('entrando');
-            await entraPelaLista(b.dataset.code);
+            await entraPelaLista(b.dataset.code, codigoDigitado() === b.dataset.code);
             b.classList.remove('entrando');
         });
+        // Um país sem bandeira no jogo fica com o papel em branco, e não com a imagem quebrada.
+        $('lista-salas').addEventListener('error', (e) => { if (e.target.closest('.bandeira')) e.target.remove(); }, true);
         campo.addEventListener('input', buscou);
         campo.addEventListener('keydown', (e) => {
             if (e.key !== 'Enter') return;

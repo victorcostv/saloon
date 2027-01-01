@@ -27,8 +27,8 @@ const Inicio = (() => {
     // O pedaço da arte em cada arquivo: colunas x0 a x1, quanto teto sobra e o
     // tamanho da mesa dentro da folha dela, em pixels (w × h).
     const CORTES = {
-        pe:    { x0: 180, x1: 1036, teto: 420, sala: 'sala.jpg', mesa: 'mesa.webp', w: 1370, h: 1198 },
-        larga: { x0: 0, x1: 1206, teto: 190, sala: 'sala-larga.jpg', mesa: 'mesa-larga.webp', w: 2412, h: 1498 }
+        pe:    { x0: 180, x1: 1036, teto: 420, sala: 'sala.jpg', mesa: 'mesa' + RECORTADA, w: 1370, h: 1198 },
+        larga: { x0: 0, x1: 1206, teto: 190, sala: 'sala-larga.jpg', mesa: 'mesa-larga' + RECORTADA, w: 2412, h: 1498 }
     };
     const PORTA = { x: 502.4, y: 500 };          // para onde a câmera anda
     const NOTAS = [0.12, 0.29, 0.48];            // as três notas da guitarra (sounds/abertura.m4a)
@@ -38,7 +38,7 @@ const Inicio = (() => {
     let raiz, sala, mesa, folhas, brilho, veu, luz, escuro, po, tinta;
     let L = 0, A = 0, k = 1, esq = 0, topo = 0, fuga = { x: 0, y: 0 }, corte = null;
     let modo = 'esperando', relogio = 0, inicioDoModo = 0, laco = 0, ocioso = 0;
-    let botaoEscolhido = null, trocaDeTela = null;
+    let botaoEscolhido = null, acima = null, trocaDeTela = null;     // acima: o botão que fica em cima do escolhido (em pé)
     let guitarra = Infinity;                     // quando ela começa, contado da abertura
 
     const naTela = () => {
@@ -106,7 +106,8 @@ const Inicio = (() => {
             Bando.veste(c);
         }
         esq = L / 2 - 607 * k;
-        const alto = celular ? 0.352 : emPe ? 0.36 : Math.max(0.2, 0.30 - 0.09 * (r - 1.33));
+        // No celular curto a mesa sobe um pouco, para os botões não a taparem.
+        const alto = celular ? 0.352 - 0.5 * Math.max(0, r - 0.5) : emPe ? 0.36 : Math.max(0.2, 0.30 - 0.09 * (r - 1.33));
         topo = Math.min((c.teto - 18) * k, alto * A - 345 * k);
         const poe = (e, x, y, larg, alt) => {
             e.style.left = esq + x * k + 'px';
@@ -221,7 +222,7 @@ const Inicio = (() => {
                 aparece(p.marca, 1 - lim((d - 0.03) / 0.15));
                 p.cards.forEach(c => {
                     if (c === botaoEscolhido) aparece(c, 1 - lim((d - 0.16) / 0.16), 0, 1 - 0.045 * Math.sin(Math.PI * lim((d + 0.05) / 0.20)));
-                    else aparece(c, 1 - some, 26 * some);
+                    else aparece(c, 1 - some, (c === acima ? -14 : 26) * some);   // cada um para o seu lado
                 });
                 aparece(p.ajuda, 1 - some, 26 * some);
                 if (p.menu) p.menu.style.opacity = 1 - some;
@@ -363,6 +364,7 @@ const Inicio = (() => {
             const eraAbertura = this.abrindo();
             if (eraAbertura) descansa();
             botaoEscolhido = botao;
+            acima = pecas().cards.find(c => c.offsetTop < botao.offsetTop) || null;
             trocaDeTela = ir;
             escuro.style.opacity = 0;
             AudioManager.playSFX('chip');

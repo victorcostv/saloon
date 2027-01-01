@@ -8,7 +8,8 @@
 // (falaDoIPad, no i18n.js) já passou e não alcança estes textos.
 
 // O "i" do Modo Party abre um filme (as frases dele estão em FILME, no fim); por
-// escrito, são estes quadros. O último diz que tela serve, para quem está no celular.
+// escrito, são estes quadros. O último diz que tela serve, para quem está no celular;
+// no app do iPad, que já é o telão, ele só lembra que existe o site (OUTRA_TELA).
 const guiaDoParty = (sub, como, comoTxt, quem, quemTxt, tempo, tempoTxt, [tela, telaTxt]) => `
                 <p class="tut-sub">${sub}</p>
                 <div class="card">
@@ -34,8 +35,16 @@ const QUE_TELA_SERVE = {
     fr: ['Quel écran utiliser', "Un téléphone est trop petit pour servir de grand écran. Ouvrez <strong>saloongame.com.br</strong> sur un ordinateur ou une tablette, ou téléchargez Saloon sur <strong>iPad</strong> dans l'App Store."],
     de: ['Welcher Bildschirm passt', 'Ein Handy ist als großer Bildschirm zu klein. Öffne <strong>saloongame.com.br</strong> auf einem Laptop, Computer oder Tablet, oder lade Saloon aus dem App Store aufs <strong>iPad</strong>.']
 };
+const OUTRA_TELA = {
+    pt: ['Outra tela', 'Prefere uma TV ou um computador como telão? Abra <strong>saloongame.com.br</strong> nessa tela e ligue o Modo Party por lá.'],
+    en: ['Another screen', 'Prefer a TV or a computer as the big screen? Open <strong>saloongame.com.br</strong> on it and turn on Party Mode there.'],
+    es: ['Otra pantalla', '¿Prefieres una TV o un ordenador como pantalla grande? Abre <strong>saloongame.com.br</strong> allí y activa el Modo Party.'],
+    fr: ['Un autre écran', "Vous préférez une télé ou un ordinateur comme grand écran\u00a0? Ouvrez-y <strong>saloongame.com.br</strong> et activez le Mode Party."],
+    de: ['Ein anderer Bildschirm', 'Lieber ein Fernseher oder ein Computer als großer Bildschirm? Öffne dort <strong>saloongame.com.br</strong> und schalte den Party-Modus ein.']
+};
 
 (function () {
+    const noIPad = typeof NO_IPAD !== 'undefined' && NO_IPAD, ULTIMO = noIPad ? OUTRA_TELA : QUE_TELA_SERVE;
     const TELAO = {
         pt: {
             mode_online_sub: 'Cada um no seu celular, ou com o iPad de telão',
@@ -49,7 +58,7 @@ const QUE_TELA_SERVE = {
             party_sub: 'Telão na mesa, celular na mão',
             party_needs_screen: 'Requer tela maior',
             party_needs_closed: 'Requer sala fechada',
-            room_needs_no_party: 'Requer Modo Party desligado',
+            chat_needs_no_party: 'Requer Modo Party desligado',
             party_off_title: 'Desligar o Modo Party?',
             party_off_text: 'Este aparelho deixa de ser o telão e entra na lista de jogadores. A sala continua.',
             party_off_yes: 'Desligar',
@@ -107,7 +116,7 @@ const QUE_TELA_SERVE = {
             party_sub: 'Big screen, phone in hand',
             party_needs_screen: 'Requires a bigger screen',
             party_needs_closed: 'Requires a closed room',
-            room_needs_no_party: 'Requires Party Mode off',
+            chat_needs_no_party: 'Requires Party Mode off',
             party_off_title: 'Turn off Party Mode?',
             party_off_text: 'This device stops being the big screen and joins the player list. The room carries on.',
             party_off_yes: 'Turn off',
@@ -165,7 +174,7 @@ const QUE_TELA_SERVE = {
             party_sub: 'Pantalla grande, móvil en mano',
             party_needs_screen: 'Requiere pantalla más grande',
             party_needs_closed: 'Requiere sala cerrada',
-            room_needs_no_party: 'Requiere Modo Party desactivado',
+            chat_needs_no_party: 'Requiere Modo Party desactivado',
             party_off_title: '¿Desactivar el Modo Party?',
             party_off_text: 'Este dispositivo deja de ser la pantalla grande y entra en la lista de jugadores. La sala sigue.',
             party_off_yes: 'Desactivar',
@@ -223,7 +232,7 @@ const QUE_TELA_SERVE = {
             party_sub: 'Grand écran, téléphone en main',
             party_needs_screen: 'Nécessite un écran plus grand',
             party_needs_closed: 'Nécessite un salon fermé',
-            room_needs_no_party: 'Nécessite le Mode Party désactivé',
+            chat_needs_no_party: 'Nécessite le Mode Party désactivé',
             party_off_title: 'Désactiver le Mode Party\u00a0?',
             party_off_text: "Cet appareil n'est plus le grand écran et rejoint la liste des joueurs. Le salon continue.",
             party_off_yes: 'Désactiver',
@@ -281,7 +290,7 @@ const QUE_TELA_SERVE = {
             party_sub: 'Ein Bildschirm, jeder am Handy',
             party_needs_screen: 'Größerer Bildschirm nötig',
             party_needs_closed: 'Geschlossener Raum nötig',
-            room_needs_no_party: 'Nur ohne Party-Modus',
+            chat_needs_no_party: 'Nur ohne Party-Modus',
             party_off_title: 'Party-Modus ausschalten?',
             party_off_text: 'Dieses Gerät ist dann nicht mehr der große Bildschirm und kommt auf die Spielerliste. Der Raum bleibt bestehen.',
             party_off_yes: 'Ausschalten',
@@ -333,23 +342,23 @@ const QUE_TELA_SERVE = {
         pt: guiaDoParty('O iPad fica no meio da mesa, à vista de todos, e cada um joga pelo próprio celular.',
             'Como funciona', 'O iPad vira o <strong>telão</strong>: ele mostra a trilha, as votações e os resultados para todo mundo. O telão <strong>não joga</strong> e nunca mostra nada secreto.',
             'Os jogadores', 'Cada um entra pelo <strong>próprio celular</strong>, com o QR code ou com o código da sala. Quem tem o app joga pelo app; quem não tem joga pelo navegador, sem instalar nada. A carta, o voto e a missão ficam no celular.',
-            'Tempo', 'A votação dura <strong>1 minuto</strong>: se o tempo acabar, a equipe é aprovada. O Xerife também tem <strong>1 minuto</strong> para montar a equipe: se o tempo acabar, a vez passa e conta como equipe rejeitada. Dá para mudar os dois nas configurações da partida.', QUE_TELA_SERVE.pt),
+            'Tempo', 'A votação dura <strong>1 minuto</strong>: se o tempo acabar, a equipe é aprovada. O Xerife também tem <strong>1 minuto</strong> para montar a equipe: se o tempo acabar, a vez passa e conta como equipe rejeitada. Dá para mudar os dois nas configurações da partida.', ULTIMO.pt),
         en: guiaDoParty('The iPad sits in the middle of the table, where everyone can see it, and each person plays on their own phone.',
             'How it works', 'The iPad becomes the <strong>big screen</strong>: it shows the track, the votes and the results to everyone. The big screen <strong>does not play</strong> and never shows anything secret.',
             'The players', 'Everyone joins from <strong>their own phone</strong>, with the QR code or the room code. If they have the app, they play in the app; if not, they play in the browser, with nothing to install. The card, the vote and the mission stay on the phone.',
-            'Time', 'The vote lasts <strong>1 minute</strong>: if time runs out, the team is approved. The Sheriff also has <strong>1 minute</strong> to build the team: if time runs out, the turn passes and it counts as a rejected team. You can change both in the game settings.', QUE_TELA_SERVE.en),
+            'Time', 'The vote lasts <strong>1 minute</strong>: if time runs out, the team is approved. The Sheriff also has <strong>1 minute</strong> to build the team: if time runs out, the turn passes and it counts as a rejected team. You can change both in the game settings.', ULTIMO.en),
         es: guiaDoParty('El iPad se queda en el centro de la mesa, a la vista de todos, y cada uno juega desde su propio móvil.',
             'Cómo funciona', 'El iPad se convierte en la <strong>pantalla grande</strong>: muestra las misiones, las votaciones y los resultados a todos. La pantalla grande <strong>no juega</strong> y nunca muestra nada secreto.',
             'Los jugadores', 'Cada uno entra desde <strong>su propio móvil</strong>, con el código QR o con el código de la sala. Quien tiene la app juega en la app; quien no la tiene juega en el navegador, sin instalar nada. La carta, el voto y la misión se quedan en el móvil.',
-            'Tiempo', 'La votación dura <strong>1 minuto</strong>: si se acaba el tiempo, el equipo queda aprobado. El Sheriff también tiene <strong>1 minuto</strong> para formar el equipo: si se acaba el tiempo, el turno pasa y cuenta como equipo rechazado. Puedes cambiar los dos en los ajustes de la partida.', QUE_TELA_SERVE.es),
+            'Tiempo', 'La votación dura <strong>1 minuto</strong>: si se acaba el tiempo, el equipo queda aprobado. El Sheriff también tiene <strong>1 minuto</strong> para formar el equipo: si se acaba el tiempo, el turno pasa y cuenta como equipo rechazado. Puedes cambiar los dos en los ajustes de la partida.', ULTIMO.es),
         fr: guiaDoParty("L'iPad reste au milieu de la table, à la vue de tous, et chacun joue sur son propre téléphone.",
             'Comment ça marche', "L'iPad devient le <strong>grand écran</strong>\u00a0: il montre les missions, les votes et les résultats à tout le monde. Le grand écran <strong>ne joue pas</strong> et ne montre jamais rien de secret.",
             'Les joueurs', "Chacun rejoint la partie avec <strong>son propre téléphone</strong>, grâce au QR code ou au code du salon. Avec l'app, on joue dans l'app\u00a0; sans l'app, on joue dans le navigateur, sans rien installer. La carte, le vote et la mission restent sur le téléphone.",
-            'Temps', "Le vote dure <strong>1 minute</strong>\u00a0: si le temps est écoulé, l'équipe est approuvée. Le Shérif a aussi <strong>1 minute</strong> pour former l'équipe\u00a0: si le temps est écoulé, le tour passe et compte comme une équipe rejetée. Les deux se changent dans les réglages de la partie.", QUE_TELA_SERVE.fr),
+            'Temps', "Le vote dure <strong>1 minute</strong>\u00a0: si le temps est écoulé, l'équipe est approuvée. Le Shérif a aussi <strong>1 minute</strong> pour former l'équipe\u00a0: si le temps est écoulé, le tour passe et compte comme une équipe rejetée. Les deux se changent dans les réglages de la partie.", ULTIMO.fr),
         de: guiaDoParty('Das iPad liegt mitten auf dem Tisch, für alle sichtbar, und jeder spielt auf dem eigenen Handy.',
             'So funktioniert es', 'Das iPad wird zum <strong>großen Bildschirm</strong>: Es zeigt allen die Missionen, die Abstimmungen und die Ergebnisse. Der große Bildschirm <strong>spielt nicht mit</strong> und zeigt nie etwas Geheimes.',
             'Die Spieler', 'Alle treten mit dem <strong>eigenen Handy</strong> bei, über den QR-Code oder den Raumcode. Wer die App hat, spielt in der App; alle anderen spielen im Browser, ohne etwas zu installieren. Karte, Stimme und Mission bleiben auf dem Handy.',
-            'Zeit', 'Die Abstimmung dauert <strong>1 Minute</strong>: Ist die Zeit um, gilt das Team als angenommen. Auch der Sheriff hat <strong>1 Minute</strong>, um das Team aufzustellen: Ist die Zeit um, ist der Nächste dran und es zählt als abgelehntes Team. Beides lässt sich in den Spieleinstellungen ändern.', QUE_TELA_SERVE.de)
+            'Zeit', 'Die Abstimmung dauert <strong>1 Minute</strong>: Ist die Zeit um, gilt das Team als angenommen. Auch der Sheriff hat <strong>1 Minute</strong>, um das Team aufzustellen: Ist die Zeit um, ist der Nächste dran und es zählt als abgelehntes Team. Beides lässt sich in den Spieleinstellungen ändern.', ULTIMO.de)
     };
 
     // As frases do filme, na ordem das cenas (PARTY, em aula.js).
@@ -381,12 +390,22 @@ const QUE_TELA_SERVE = {
         ]
     };
 
+    // No app do iPad, a primeira frase é outra, e não há a cena do "que tela serve".
+    const LIGUE = {
+        pt: 'Ligue o <b>Modo Party</b>, e este iPad vira o telão da mesa.',
+        en: 'Turn on <b>Party Mode</b>, and this iPad becomes the big screen.',
+        es: 'Activa el <b>Modo Party</b> y este iPad será la pantalla grande.',
+        fr: 'Activez le <b>Mode Party</b>, et cet iPad devient le grand écran.',
+        de: 'Schalte den <b>Party-Modus</b> ein: Dieses iPad wird zum Bildschirm.'
+    };
+    if (noIPad) for (const lang in LIGUE) { FILME[lang][0][1] = LIGUE[lang]; FILME[lang].length = 2; }
+
     for (const lang in TELAO) {
         const { mode_online_sub, ...resto } = TELAO[lang];
         Object.assign(I18N[lang], resto);
         // No iPhone, que nunca é o telão, a escolha de modo fica como sempre foi.
         // E quem joga num iPad, com outro aparelho de telão, lê "seu iPad avisa".
-        if (typeof NO_IPAD !== 'undefined' && NO_IPAD) {
+        if (noIPad) {
             const dica = { phone_watch_hint: resto.phone_watch_hint };
             falaDoIPad(dica, PALAVRAS_DO_IPAD[lang]);
             Object.assign(I18N[lang], dica, { mode_online_sub });

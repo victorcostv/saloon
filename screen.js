@@ -115,7 +115,10 @@ function encerraTelao() {
     const code = currentRoom;
     paraDeEscutar();
     soltaTelaAcesa();
-    if (code) banco().ref('rooms/' + code).remove();
+    if (code) {
+        banco().ref('rooms/' + code).remove();
+        Conversa.apaga(code);
+    }
     currentRoom = null;
     isScreenDevice = false;
     esqueceSessao();
