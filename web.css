@@ -106,9 +106,9 @@ html.larga .screen > div:not([class]) > p, html.larga :is(#online-duel-owner-are
 }
 /* No celular os botões ficam no pé, perto do polegar. Aqui, as telas curtas
    ficam juntas no meio da janela. */
-html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-duel-action, #screen-duel-reveal, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary) > :first-child { margin-top: auto !important; }
-html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-duel-action, #screen-duel-reveal, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary)::after { content: ''; margin-top: auto; }
-html.larga :is(#screen-setup-advanced, #screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary) > :is(.setup-actions, .acoes-fixas, .pe-fixo, .btn, .aviso-espera) { margin-top: 1.625rem !important; }
+html.larga :is(#screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-duel-action, #screen-duel-reveal, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary) > :first-child { margin-top: auto !important; }
+html.larga :is(#screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-duel-action, #screen-duel-reveal, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary)::after { content: ''; margin-top: auto; }
+html.larga :is(#screen-voting, #screen-online-voting, #screen-online-vote-result, #screen-duel-choose, #screen-online-duel-choose, #screen-boss-assassination, #screen-online-boss-assassination, #screen-game-over, #screen-online-game-over, #screen-phone-summary) > :is(.setup-actions, .acoes-fixas, .pe-fixo, .btn, .aviso-espera) { margin-top: 1.625rem !important; }
 html.larga :is(#screen-duel-action, #screen-duel-reveal) > div { margin: 1.625rem 0 !important; }
 /* O duelo já fica no meio: o resto encosta nele. */
 html.larga .td-cima { justify-content: flex-end; padding-bottom: 0.875rem; }
@@ -162,7 +162,7 @@ html.larga #screen-online-lobby { --abre: 40rem; }
 html.larga #screen-online-lobby > .titulo-tela { margin-bottom: 0.25rem; font-size: 2.1rem; line-height: 2.75rem; }
 html.larga :is(.lista-salas, .salas-aviso) { --folga: 2.75rem; }
 
-/* ── Setup, extras e "Como jogar" ── */
+/* ── Setup e "Como jogar" ── */
 /* Com teclado de verdade, o nome é digitado direto na linha: a barra (que no
    celular fica em cima do teclado) some, mas é ela que recebe o texto. */
 @media (hover: hover) and (pointer: fine) {
@@ -174,8 +174,8 @@ html.larga #player-setup-list li {
     font-size: min(2.2rem, max(1.3rem, calc((100cqh - 3.375rem) / 8 * 0.58)));
 }
 html.larga #player-setup-list:has(> :nth-child(9)) li {
-    height: min(4rem, max(2.375rem, calc((100cqh - 4.125rem) / 10)));
-    font-size: min(2.2rem, max(1.3rem, calc((100cqh - 4.125rem) / 10 * 0.6)));
+    height: min(4rem, max(2rem, calc((100cqh - 4.125rem) / 10)));
+    font-size: min(2.2rem, max(1.2rem, calc((100cqh - 4.125rem) / 10 * 0.6)));
 }
 html.larga .tut-scroll {
     margin: 0 -2.375rem;
@@ -188,7 +188,7 @@ html.larga .tut-scroll {
 html.larga #waiting-players-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
 html.larga #waiting-players-list .jogador-sala { font-size: 1.7rem; }
 html.larga .linha-sala { flex-wrap: nowrap; }
-html.larga .linha-sala > #btn-config { flex: 1.7 1 0; }
+html.larga .linha-sala > .botao-config { flex: 1.7 1 0; }
 html.larga .linha-sala > .party-sala { flex: 1 1 0; }
 html.larga #screen-setup-players .action-row .btn-ghost { font-size: 1.1rem; }
 

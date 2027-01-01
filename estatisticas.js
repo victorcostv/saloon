@@ -8,10 +8,20 @@
 //   modo      'um_celular' ou 'online'
 //   pessoas   quantas jogaram
 //   expansoes 'nenhuma' ou as ligadas: 'distintivo,farsante,duelo'
-//   terminou  true ou false
-//   minutos   quanto durou (só se terminou)
+//   estreia   true se ninguém tinha chegado ao fim de uma partida ali ainda
 //   aparelho  no app, um código sorteado lá, para não confundir um grupo que
 //             jogou dez vezes com dez grupos; no site, sempre o mesmo (SITE)
+// E o que muda enquanto ela anda, para saber até onde foi a que não terminou:
+//   missao    em que missão está, ou parou, de 1 a 5
+//   etapa     e em que ponto dela: 'cartas', 'equipe', 'voto', 'missao',
+//             'resultado', 'duelo' ou 'chefe' (anotaEtapa, em app.js)
+//   placar    as missões já jogadas, na ordem: 'LFL' (L a Lei, F os Fora da Lei)
+//   minutos   quanto durou, ou quanto tinha durado na última vez que andou
+//   terminou  true ou false
+//   fim       como acabou: 'lei_missoes', 'lei_tiro', 'fora_missoes',
+//             'fora_rejeicoes' ou 'fora_tiro' (FINAIS, em app.js)
+//   visto     quando chegou o último envio, pelo relógio do banco: o painel separa
+//             a partida que ainda está rolando da que parou
 //
 // Nomes, apelidos e código de sala nunca saem daqui. O `aparelho` também não
 // é o MEU_ID do modo online: aquele fica gravado na sala, ao lado do apelido.
@@ -34,8 +44,11 @@ const Estatisticas = {
     FILA:     'saloon-estatisticas-fila',       // o que falta enviar
     MAX_FILA: 100,
     SITE:     'site00000000',                   // o banco exige 12 letras ou números; o painel conhece este
+    ANTES:    ['comecou', 'pais', 'modo', 'pessoas', 'expansoes', 'terminou', 'minutos', 'aparelho'],
 
     _enviando: false,
+    _rolando: false,         // há uma partida acontecendo nesta página agora
+    _regrasAntigas: false,   // o banco só aceita os campos de ANTES
 
     noApp()  { return !!window.Capacitor; },
     // Só no endereço de verdade: teste numa cópia do site não vira partida.
@@ -44,6 +57,8 @@ const Estatisticas = {
 
     init() {
         document.addEventListener('saloon:partida-comecou',  e => this.comecou(e.detail));
+        document.addEventListener('saloon:partida-andou',    e => this.andou(e.detail));
+        document.addEventListener('saloon:partida-parou',    () => this.parou());
         document.addEventListener('saloon:partida-terminou', e => this.terminou(e.detail));
         this.rotulo();
         if (this.noApp()) this.preparaPergunta();
@@ -52,6 +67,9 @@ const Estatisticas = {
         const tenta = () => this._envia();
         window.addEventListener('online', tenta);
         document.addEventListener('resume', tenta);
+        // Quem desiste quase sempre só fecha o jogo: fica o tempo até ali.
+        document.addEventListener('visibilitychange', () => (document.hidden ? this._marcaTempo() : tenta()));
+        window.addEventListener('pagehide', () => this._marcaTempo());
         tenta();
     },
 
@@ -94,38 +112,77 @@ const Estatisticas = {
     },
 
     // ── A partida ──
-    // `chave` só existe no online e só serve aqui dentro, para casar o fim com
-    // o começo da mesma partida. Ela nunca é enviada.
+    // `chave` só existe no online e só serve aqui dentro, para casar cada passo e o
+    // fim com o começo da mesma partida. Ela nunca é enviada.
 
     comecou({ modo, pessoas, extras, chave }) {
         if (!this.ligada()) return;
         const agora = new Date();
         const id = this._sorteia(20);
-        this._grava(this.ABERTA, { id, modo, chave: chave || null, inicio: agora.getTime() });
+        this._rolando = true;
+        this._grava(this.ABERTA, { id, modo, chave: chave || null, inicio: agora.getTime(), minutos: 0 });
         this._poe(id, {
             comecou: this._hora(agora),
             pais: this._pais(),
             modo, pessoas,
             expansoes: this._expansoes(extras || {}),
-            terminou: false,
-            aparelho: this._aparelho()
+            estreia: primeiraVez(),
+            aparelho: this._aparelho(),
+            missao: 1, etapa: 'cartas', minutos: 0,
+            terminou: false
         });
     },
 
-    terminou({ modo, chave }) {
-        const p = this._le(this.ABERTA);
-        if (!p || p.modo !== modo || p.chave !== (chave || null)) return;
-        this._apaga(this.ABERTA);
-        if (!this.ligada()) return;
-        const minutos = Math.round((Date.now() - p.inicio) / 60000);
-        this._poe(p.id, { terminou: true, minutos: Math.min(1440, Math.max(0, minutos)) });
+    andou({ modo, chave, missao, etapa, placar }) {
+        const p = this._aberta(modo, chave), onde = [missao, etapa, placar].join();
+        if (!p || !this.ligada()) return;
+        this._rolando = true;
+        if (p.onde === onde) return;   // a mesma tela, desenhada de novo
+        p.onde = onde;
+        p.minutos = this._minutos(p);
+        this._grava(this.ABERTA, p);
+        this._poe(p.id, Object.assign({ missao, etapa, minutos: p.minutos }, placar && { placar }));
     },
 
+    // Alguém saiu da partida. Na do online dá para voltar, e aí ela anda de novo.
+    parou() {
+        this._marcaTempo();
+        this._rolando = false;
+    },
+
+    terminou({ modo, chave, fim, placar }) {
+        const p = this._aberta(modo, chave);
+        if (!p) return;
+        this._rolando = false;
+        this._apaga(this.ABERTA);
+        if (!this.ligada()) return;
+        this._poe(p.id, Object.assign({ terminou: true, minutos: this._minutos(p) }, fim && { fim }, placar && { placar }));
+    },
+
+    // O tempo até aqui, sem a partida ter andado.
+    _marcaTempo() {
+        const p = this._rolando && this._le(this.ABERTA);
+        if (!p || !this.ligada() || p.minutos === this._minutos(p)) return;
+        p.minutos = this._minutos(p);
+        this._grava(this.ABERTA, p);
+        this._poe(p.id, { minutos: p.minutos });
+    },
+
+    _aberta(modo, chave) {
+        const p = this._le(this.ABERTA);
+        return p && p.modo === modo && p.chave === (chave || null) ? p : null;
+    },
+
+    _minutos(p) { return Math.min(1440, Math.max(0, Math.round((Date.now() - p.inicio) / 60000))); },
+
     // ── A fila ──
+    // Um item por partida, com o que ainda não foi. Ele ganha outro `n` quando muda:
+    // se mudou no meio de um envio, vai de novo.
 
     _poe(id, dados) {
-        const fila = this._le(this.FILA) || [];
-        fila.push({ n: this._sorteia(8), id, dados });
+        const fila = this._le(this.FILA) || [], item = fila.find(i => i.id === id);
+        if (item) Object.assign(item, { n: this._sorteia(8), dados: Object.assign({}, item.dados, dados) });
+        else fila.push({ n: this._sorteia(8), id, dados });
         this._grava(this.FILA, fila.slice(-this.MAX_FILA));
         this._envia();
     },
@@ -136,20 +193,36 @@ const Estatisticas = {
         try {
             let fila;
             while (this.ligada() && (fila = this._le(this.FILA) || []).length) {
-                // Começo e fim da mesma partida que esperavam juntos vão num envio só.
+                // A fila de uma versão antiga pode ter dois itens da mesma partida: vão juntos.
                 const id = fila[0].id;
                 const vao = fila.filter(i => i.id === id);
-                const r = await fetch(FIREBASE_CONFIG.databaseURL + '/partidas/' + id + '.json?print=silent', {
-                    method: 'PATCH',
-                    body: JSON.stringify(Object.assign({}, ...vao.map(i => i.dados)))
-                });
+                const r = await this._manda(id, Object.assign({}, ...vao.map(i => i.dados)));
                 // Banco fora do ar: fica na fila. Recusado pelas regras: insistir não adianta.
-                if (r.status >= 500 || r.status === 429) break;
+                if (this._fora(r)) break;
                 const foram = vao.map(i => i.n);
                 this._grava(this.FILA, (this._le(this.FILA) || []).filter(i => !foram.includes(i.n)));
             }
         } catch (e) { /* sem internet: fica na fila */ }
         this._enviando = false;
+    },
+
+    _fora: (r) => r.status >= 500 || r.status === 429,
+
+    // Enquanto as regras do banco forem as de antes, ele recusa a partida inteira por
+    // causa de um campo que não conhece: aí vai sem os campos novos.
+    async _manda(id, dados) {
+        const pede = (corpo) => fetch(FIREBASE_CONFIG.databaseURL + '/partidas/' + id + '.json?print=silent', {
+            method: 'PATCH',
+            body: JSON.stringify(corpo),
+            keepalive: document.hidden   // com o jogo fechando, o envio continua sem ele
+        });
+        if (!this._regrasAntigas) {
+            const r = await pede(Object.assign({}, dados, { visto: { '.sv': 'timestamp' } }));
+            if (r.ok || this._fora(r)) return r;
+        }
+        const r = await pede(Object.fromEntries(Object.entries(dados).filter(([campo]) => this.ANTES.includes(campo))));
+        if (r.ok) this._regrasAntigas = true;
+        return r;
     },
 
     // ── Ajudas ──

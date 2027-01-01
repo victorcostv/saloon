@@ -1494,14 +1494,8 @@ a.menu-btn { text-decoration: none; }
     letter-spacing: 0.03125rem;
 }
 
-.advanced-cards-container {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-}
-
 /* Lista de jogadores do setup: mais compacta que as listas de resultado,
-   porque com 7–10 nomes cada pílula de 80pt empurrava o "Próximo" para fora. */
+   porque com 7–10 nomes cada pílula de 80pt empurrava os botões para fora. */
 /* ════════════════════════════════════════════
    SETUP — 10 nomes sem rolagem
    ════════════════════════════════════════════
@@ -1531,7 +1525,7 @@ a.menu-btn { text-decoration: none; }
     position: relative;
     flex-shrink: 0;
     height: 3.125rem;
-    height: min(3.75rem, max(2.125rem, calc((100cqh - 3.75rem) / 10)));   /* 34px: os dez cabem no iPhone SE */
+    height: min(3.75rem, max(2.0625rem, calc((100cqh - 3.75rem) / 10)));   /* 33px: os dez cabem no iPhone SE */
     font-size: 1.6rem;
     font-size: min(1.95rem, max(1.2rem, calc((100cqh - 3.75rem) / 10 * 0.52)));
     padding: 0;
@@ -1607,16 +1601,16 @@ a.menu-btn { text-decoration: none; }
     to   { opacity: 0; margin-top: -3.5rem; margin-top: calc(-1 * min(3.75rem, max(2.375rem, calc((100cqh - 3.75rem) / 10))) - 0.375rem); transform: scale(0.96); }
 }
 
-/* Rodapé do setup: "Voltar" e "Próximo" lado a lado e, em cima deles, o
-   "Como jogar" redondo, para sobrar altura para a lista. */
+/* Rodapé do setup: o "Como jogar", as configurações da partida e, no pé, "Voltar" e
+   "Abrir a mesa!" lado a lado. Tudo baixo, para sobrar altura para a lista. */
 #screen-setup-players .setup-actions { padding-top: 0.75rem; gap: 0.5rem; }
 #screen-setup-players .setup-actions .error-msg { margin-top: 0; }
-:is(#screen-setup-players, #screen-setup-advanced, #screen-online-profile, #screen-online-lobby, #screen-online-waiting) .action-row .btn {
+:is(#screen-setup-players, #screen-online-profile, #screen-online-lobby, #screen-online-waiting) .action-row .btn {
     min-height: 3.75rem;
     font-size: 1.1rem;
     padding: 0 0.625rem;
 }
-:is(#screen-setup-players, #screen-setup-advanced, #screen-online-profile, #screen-online-lobby, #screen-online-waiting) .action-row .btn-primary { flex: 1.4; }
+:is(#screen-setup-players, #screen-online-profile, #screen-online-lobby, #screen-online-waiting) .action-row .btn-primary { flex: 1.4; }
 
 /* ── Barra de digitação, colada em cima do teclado ──
    Fica fora das telas (position: fixed); o JS põe o topo dela em
@@ -1675,7 +1669,7 @@ a.menu-btn { text-decoration: none; }
 }
 
 /* Extras (prancha, quadro Extras): cartão de papel com a medalha, o texto,
-   o "i" e o interruptor. Ligado, o papel ganha o anel de sol. */
+   o "i" e o interruptor. */
 .mode-card {
     position: relative;
     background: var(--creme);
@@ -1690,9 +1684,6 @@ a.menu-btn { text-decoration: none; }
     box-shadow: var(--filete), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
 }
 .mode-card:active { transform: scale(0.98); }
-.mode-card.selected {
-    box-shadow: var(--filete), 0 0 0 0.125rem var(--sol), 0 0.875rem 2.125rem rgba(42, 11, 6, 0.38);
-}
 
 .card-icon-container {
     width: 3.875rem; height: 3.875rem;
@@ -2574,34 +2565,6 @@ body.suspense-dim::after {
 /* Requisito não atendido: o cartão fica apagado. */
 .mode-card.disabled-card { filter: opacity(0.5); }   /* filter, não opacity: a entrada anima a opacidade */
 
-/* "Um só celular" numa coluna estreita (iPhone SE no navegador, celular com zoom de
-   tela): o "i" ficava por cima do nome da expansão. --falta é quanto a coluna tem a
-   menos que 22.5rem, e o cartão encolhe com ela. Na coluna normal, nada muda. */
-#screen-setup-advanced {
-    --falta: clamp(0rem, calc(22.5rem - var(--coluna)), 6.5rem);
-    --nome: 1.35rem;
-    --entre: 0.06em;
-}
-#screen-setup-advanced:lang(de) { --nome: 1.2rem; --entre: 0.03em; }   /* HOCHSTAPLER */
-#screen-setup-advanced .mode-card {
-    gap: calc(0.875rem - var(--falta) * 0.07);
-    padding-left: calc(1rem - var(--falta) * 0.08);
-    padding-right: calc(1rem - var(--falta) * 0.06);
-}
-#screen-setup-advanced .card-icon-container { width: calc(3.875rem - var(--falta) * 0.2); height: calc(3.875rem - var(--falta) * 0.2); }
-#screen-setup-advanced .rule-title {
-    font-size: calc(var(--nome) - var(--falta) * 0.05);
-    letter-spacing: max(0em, calc(var(--entre) - var(--falta) * 0.008));
-}
-#screen-setup-advanced .info-btn { width: calc(1.75rem - var(--falta) * 0.04); height: calc(1.75rem - var(--falta) * 0.04); }
-#screen-setup-advanced .custom-checkbox {
-    --trilho: calc(3.25rem - var(--falta) * 0.1);
-    --altura: calc(2rem - var(--falta) * 0.06);
-    width: var(--trilho); height: var(--altura);
-}
-#screen-setup-advanced .custom-checkbox::after { width: calc(var(--altura) - 0.5rem); height: calc(var(--altura) - 0.5rem); }
-#screen-setup-advanced .hidden-check:checked + .custom-checkbox::after { transform: translateX(calc(var(--trilho) - var(--altura))); }
-
 /* Subtítulo do nome da expansão (os personagens) */
 .rule-sub {
     display: block;
@@ -3155,9 +3118,8 @@ html.ipad .no-grande, html.larga .no-grande { display: inline; }
 @keyframes opcoesTrocam { from { opacity: 0.35; transform: translateY(0.375rem); } to { opacity: 1; transform: none; } }
 
 .perfil-form { width: 100%; }
-:is(#screen-setup-advanced, #screen-online-profile) .setup-actions { margin-top: 0; padding-top: 0.75rem; gap: 0.5rem; }
+#screen-online-profile .setup-actions { margin-top: 0; padding-top: 0.75rem; gap: 0.5rem; }
 #screen-online-lobby .setup-actions { flex: none; margin-top: 0; padding-top: 0; }
-#screen-setup-advanced .setup-actions { margin-top: auto; }
 
 /* ── As salas (salas.js) ──
    O título e a busca ficam parados em cima, os botões no pé, e só a lista rola.
@@ -3653,11 +3615,11 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     transition: padding-bottom 0.25s ease;
 }
 
-/* Os botões da sala: o nome e, embaixo, o que está ligado. Dividem a linha;
+/* Os botões da sala (e da tela dos jogadores): o nome e, embaixo, o que está ligado. Dividem a linha;
    sozinho, um ocupa a linha toda. */
 .linha-sala { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .linha-sala > * { flex: 1 1 calc(50% - 0.3125rem); min-width: 0; }
-.linha-sala > #btn-config { flex-basis: 17rem; }   /* o resumo numa linha: se apertar, o Party desce */
+.linha-sala > .botao-config { flex-basis: 17rem; }   /* o resumo numa linha: se apertar, o Party desce */
 .linha-sala .btn { padding: 0.4375rem 0.625rem; font-size: 1.05rem; letter-spacing: 0.06em; }
 .botao-sala { flex-direction: column; gap: 0.25rem; line-height: 1; }
 .resumo-sala {
@@ -3680,7 +3642,8 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
 .resumo-artes { display: flex; gap: 0.25rem; margin: 0 0 -0.1875rem; }
 .resumo-artes .rule-icon { width: 1.1875rem; height: 1.1875rem; box-shadow: 0 0 0 0.0625rem rgba(42, 11, 6, 0.6); }
 
-/* Configurações da partida: a janela com os dois tempos e as três expansões.
+/* Configurações da partida: a janela com os dois tempos e as três expansões (no "Um só
+   celular", só as expansões).
    Numa tela baixa só o miolo rola; o título e o "Pronto" ficam à vista. */
 .cfg-lado { display: contents; }
 #janela-config { padding: 1rem; }
@@ -3694,7 +3657,7 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
 }
 .caixa-config > :is(h3, p) { text-align: center; text-wrap: balance; }
 .caixa-config > h3 { font-size: min(1.4rem, calc((100vw - 4.5rem) / 17)); margin-bottom: 0.25rem; }   /* numa linha só */
-.caixa-config > #config-nota { margin-bottom: 0.125rem; }
+.caixa-config > p { margin-bottom: 0.125rem; }
 /* A folga em cima e embaixo é do tamanho do esfumado: parada, nada some. */
 .cfg-rola {
     display: flex;
@@ -3771,21 +3734,27 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     .caixa-config .mode-card { gap: 0.5rem; padding-left: 0.5rem; padding-right: 0.625rem; }
 }
 @media (max-width: 340px) { .caixa-config .rule-title { font-size: 1rem; letter-spacing: 0; } }
+/* HOCHSTAPLER, em alemão, é o nome mais comprido: sem isto, encosta no "i". */
+@media (max-width: 380px) { :lang(de) .caixa-config .extras-sala .rule-title { letter-spacing: 0.01em; } }
+@media (max-width: 340px) {
+    :lang(de) .caixa-config .extras-sala .rule-title { font-size: 0.94rem; letter-spacing: 0; }
+    :lang(de) .caixa-config .extras-sala .card-icon-container { width: 2.25rem; height: 2.25rem; }
+}
 /* Na tela deitada (computador e tablet), os ajustes de um lado e as expansões do
    outro: oito lugares do mesmo tamanho, e o "Pronto" fica com o último. */
 .cfg-ajustes { display: none; }
 @media (orientation: landscape) {
-    html:is(.larga, .ipad) .caixa-config {
+    html:is(.larga, .ipad) #janela-config .caixa-config {
         display: grid;
         grid-template: auto auto auto repeat(4, 1fr) / repeat(2, minmax(0, 1fr));
         column-gap: 1rem;
         width: min(100%, 53.5rem);
         padding-bottom: 1.375rem;
     }
-    html:is(.larga, .ipad) :is(.cfg-rola, .cfg-lado, .caixa-config .extras-sala) { display: contents; }
-    html:is(.larga, .ipad) .caixa-config > :is(h3, #config-nota) { grid-column: 1 / -1; }
-    html:is(.larga, .ipad) .cfg-rotulo { display: block; grid-row: 3; margin: 0.375rem 0 0.125rem; }
-    html:is(.larga, .ipad) .caixa-config :is(.mode-card, .cfg-tempo, .confirma-botoes) { margin-top: 0.5rem; }
+    html:is(.larga, .ipad) #janela-config :is(.cfg-rola, .cfg-lado, .extras-sala) { display: contents; }
+    html:is(.larga, .ipad) #janela-config :is(h3, #config-nota) { grid-column: 1 / -1; }
+    html:is(.larga, .ipad) #janela-config .cfg-rotulo { display: block; grid-row: 3; margin: 0.375rem 0 0.125rem; }
+    html:is(.larga, .ipad) #janela-config :is(.mode-card, .cfg-tempo, .confirma-botoes) { margin-top: 0.5rem; }
     html:is(.larga, .ipad) .cfg-tempo { align-content: center; }
     html:is(.larga, .ipad) #online-card-conversa { grid-area: 4 / 1; }
     html:is(.larga, .ipad) #online-card-party { grid-area: 5 / 1; }
@@ -3794,7 +3763,7 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { wid
     html:is(.larga, .ipad) #online-card-roles { grid-area: 4 / 2; }
     html:is(.larga, .ipad) #online-card-farsante { grid-area: 5 / 2; }
     html:is(.larga, .ipad) #online-card-revolver { grid-area: 6 / 2; }
-    html:is(.larga, .ipad) .caixa-config .confirma-botoes { grid-area: 7 / 2; }
+    html:is(.larga, .ipad) #janela-config .confirma-botoes { grid-area: 7 / 2; }
 }
 /* Quem não manda na sala vê tudo, mas não mexe (o "i" continua valendo). */
 .caixa-config.so-ver .cfg-passo button { display: none; }
@@ -3876,8 +3845,8 @@ html.ipad #player-setup-list li {
     font-size: min(2.2rem, max(1.3rem, calc((100cqh - 3.375rem) / 8 * 0.58)));
 }
 html.ipad #player-setup-list:has(> :nth-child(9)) li {
-    height: min(4rem, max(2.375rem, calc((100cqh - 4.125rem) / 10)));
-    font-size: min(2.2rem, max(1.3rem, calc((100cqh - 4.125rem) / 10 * 0.6)));
+    height: min(4rem, max(2rem, calc((100cqh - 4.125rem) / 10)));
+    font-size: min(2.2rem, max(1.2rem, calc((100cqh - 4.125rem) / 10 * 0.6)));
 }
 html.ipad .selectable-item { min-height: 3.625rem; line-height: 3.625rem; font-size: 1.5rem; }
 html.ipad .selectable-item.has-avatar { line-height: 1.1; padding-top: 0.375rem; padding-bottom: 0.375rem; }
@@ -3886,7 +3855,7 @@ html.ipad .selectable-item.has-avatar .player-name { font-size: 1.5rem; }
 html.ipad #waiting-players-list .jogador-sala { font-size: 1.7rem; }
 html.ipad .linha-sala { flex-wrap: nowrap; gap: 0.5rem; }
 html.ipad .linha-sala > .party-sala { flex: 1 1 0; }
-html.ipad .linha-sala > #btn-config { flex: 1.5 1 0; }
+html.ipad .linha-sala > .botao-config { flex: 1.5 1 0; }
 html.ipad .roles-reveal-final .final-li { font-size: 1.6rem; padding-top: 0.1875rem; padding-bottom: 0.1875rem; }
 html.ipad .roles-reveal-final { padding-bottom: 0.875rem; }
 /* Quem propôs a equipe (ou tem o revólver): a mesma plaquinha, maior. */
@@ -4062,6 +4031,13 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .tira-jogador { position: absolute; left: 0; top: 0; bottom: 0; width: 2.9375rem; margin: 0; padding: 0; }
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .tira-jogador svg { position: absolute; left: 1.5rem; bottom: 0.125rem; width: 1.3125rem; height: 1.3125rem; padding: 0.1875rem; border-radius: 50%; background: var(--creme); }
 
+    /* "Um só celular": título e botões mais baixos, para os dez nomes caberem. */
+    html:not(.ipad):not(.larga) #screen-setup-players .titulo-tela { font-size: 1rem; margin-bottom: 0.5rem; }
+    html:not(.ipad):not(.larga) #screen-setup-players .setup-actions { padding-top: 0.5rem; gap: 0.375rem; }
+    html:not(.ipad):not(.larga) #screen-setup-players .como-jogar { min-height: 2.375rem; font-size: 1rem; }
+    html:not(.ipad):not(.larga) #screen-setup-players .linha-sala .btn { min-height: 2.75rem; gap: 0.125rem; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    html:not(.ipad):not(.larga) #screen-setup-players .action-row .btn { min-height: 3.25rem; }
+
     /* "Qui êtes-vous ?" numa linha só. */
     html:not(.ipad):not(.larga) #screen-online-profile > .titulo-tela { font-size: 1.4rem; white-space: nowrap; }
     html:not(.ipad):not(.larga) #screen-phone-summary > .tl-dica { font-size: 1rem; line-height: 1.35; }
@@ -4093,6 +4069,14 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     #screen-online-game-over .list-group { gap: 0.25rem; margin: 0; }
     #screen-online-game-over .reveal-li { min-height: 2.6875rem; padding-top: 0.1875rem; padding-bottom: 0.1875rem; font-size: 1.15rem; }
     #screen-online-game-over .reveal-li .avatar-wrap { width: 1.8125rem; height: 1.8125rem; }
+}
+
+/* Celular deitado, no site: o "Como jogar" fica só no menu e o botão das configurações, só
+   com o nome, para a lista de jogadores ter lugar. */
+@media (max-height: 450px) {
+    html:not(.ipad):not(.larga) #screen-setup-players :is(.como-jogar, .resumo-sala) { display: none; }
+    html:not(.ipad):not(.larga) #screen-setup-players .linha-sala .btn { min-height: 2.25rem; font-size: 0.85rem; letter-spacing: 0.03em; }
+    html:not(.ipad):not(.larga) #screen-setup-players .action-row .btn { min-height: 2.75rem; font-size: 1rem; }
 }
 
 /* ── Telas estreitas (iPhone SE antigo, ou o iPhone com o zoom de tela ligado) ──

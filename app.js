@@ -568,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const aberta = document.querySelector('.screen.active');
         if (!aberta) return;
         if (aberta.id === 'screen-tutorial' && tutorialAtual) showTutorial(tutorialAtual, regrasPorEscrito);
-        if (aberta.id === 'screen-setup-players') _sincronizaSetup();
+        if (aberta.id === 'screen-setup-players') { _sincronizaSetup(); refreshExtraCards(); }
     });
 
     // Troca de idioma: a janela fecha e a gaveta, ainda aberta, já mostra
@@ -633,12 +633,13 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSetupUI();
         showScreen('screen-setup-players');
     });
-    document.getElementById('btn-go-to-advanced').onclick  = () => {
-        refreshExtraCards();
-        showScreen('screen-setup-advanced');
-    };
     document.getElementById('btn-back-from-players').onclick = irParaInicio;
-    document.getElementById('btn-back-to-players').onclick = () => showScreen('screen-setup-players', 'volta');
+    document.getElementById('btn-config-local').onclick = () => {
+        largaTeclado();
+        document.querySelector('#janela-config-local .cfg-rola').scrollTop = 0;
+        abreJanela('janela-config-local');
+    };
+    document.getElementById('config-local-fechar').onclick = () => fechaJanela('janela-config-local');
 });
 
 // ============================================
@@ -774,6 +775,7 @@ function perguntar({ titulo, texto, sim, nao }) {
 }
 
 function resetGameState() {
+    avisaPartida('parou');
     state.emAndamento = false;
     state.players.forEach(p => { p.role = null; p.isBoss = false; p.isDelegado = false; p.isEscrivao = false; p.isFalsificador = false; });
     state.currentMissionIndex = 0;
@@ -864,7 +866,7 @@ function _garanteLinhaVazia(animar) {
     }
 }
 
-// Lê os nomes das linhas, marca repetidos e libera o "Próximo".
+// Lê os nomes das linhas, marca repetidos e libera o "Abrir a mesa!".
 function _sincronizaSetup() {
     const linhas = [...setupLista().querySelectorAll('.linha-jogador:not(.vazia):not(.some)')];
     const nomes = linhas.map(_nomeDa);
@@ -880,7 +882,7 @@ function _sincronizaSetup() {
     state.players = nomes.filter(Boolean).map(name => ({ name, role: null }));
     guardaNomes(state.players.map(p => p.name));
     const n = state.players.length;
-    document.getElementById('btn-go-to-advanced').disabled = repetido || n < 5 || n > MAX_JOGADORES;
+    document.getElementById('btn-start-game').disabled = repetido || n < 5 || n > MAX_JOGADORES;
     if (repetido)           showError(t('name_exists'));
     else if (n > 0 && n < 5) showError(t('min_players'));
     else                     showError('');
@@ -895,6 +897,7 @@ function updateSetupUI() {
     state.players.forEach(p => lista.appendChild(_linhaJogador(p.name)));
     _garanteLinhaVazia();
     _sincronizaSetup();
+    refreshExtraCards();
 }
 
 // ── A barra de digitação, colada em cima do teclado ──
@@ -984,6 +987,12 @@ function fecharBarraNome() {
     if (barra) _mostraLinhaEditada();
 }
 
+// Um botão da tela foi tocado com o teclado aberto: o nome fica e o teclado sai.
+function largaTeclado() {
+    fecharBarraNome();
+    campoNome().blur();
+}
+
 // Com a barra aberta, tocar noutra linha não pode tirar o foco do campo —
 // senão o teclado fecha e abre de novo.
 setupLista().addEventListener('pointerdown', (e) => {
@@ -1037,17 +1046,19 @@ campoNome().addEventListener('keydown', (e) => {
     _confirmaLinha();
     if (prox) { editarLinha(prox); return; }
     // Última linha: fecha a barra de vez — não depende de o campo perder o foco.
-    fecharBarraNome();
-    campoNome().blur();
+    largaTeclado();
 });
 
 campoNome().addEventListener('blur', () => fecharBarraNome());
-document.getElementById('barra-ok').addEventListener('click', () => { fecharBarraNome(); campoNome().blur(); });
+document.getElementById('barra-ok').addEventListener('click', largaTeclado);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { _posicionaBarra(); _marcaTeclado(); });
 
 // Sortear os papéis e montar a primeira cena pesa no celular: é feito com a tela
-// de extras já apagada, sem ninguém ver.
-document.getElementById('btn-start-game').addEventListener('click', () => Passagem.passa(initializeGame));
+// dos jogadores já apagada, sem ninguém ver.
+document.getElementById('btn-start-game').addEventListener('click', () => {
+    largaTeclado();
+    Passagem.passa(initializeGame);
+});
 
 // ============================================
 // INICIALIZAÇÃO DA PARTIDA
@@ -1056,9 +1067,7 @@ document.getElementById('btn-start-game').addEventListener('click', () => Passag
 function initializeGame() {
     const pCount = state.players.length;
     state.config = GAME_CONFIG[pCount];
-    state.extras.roles    = document.getElementById('chk-roles').checked;
-    state.extras.revolver = document.getElementById('chk-revolver').checked;
-    state.extras.farsante = document.getElementById('chk-farsante').checked && state.extras.roles;
+    state.extras = extrasEscolhidas();
     state.currentSheriffIndex = Math.floor(Math.random() * pCount);
 
     let roles = [];
@@ -1118,11 +1127,19 @@ function initializeGame() {
     startInteractionLoop();
 }
 
-// Avisa que uma partida começou ou terminou (quem escuta é o estatisticas.js).
-// `chave` identifica a partida no modo online.
-function avisaPartida(fase, detail) {
+// Avisa que uma partida começou, andou, parou (alguém saiu dela) ou terminou: quem
+// escuta é o estatisticas.js. `chave` identifica a partida no modo online.
+function avisaPartida(fase, detail = {}) {
     document.dispatchEvent(new CustomEvent('saloon:partida-' + fase, { detail }));
 }
+
+// Até onde a partida foi. As etapas: 'cartas', 'equipe' (o xerife escolhe), 'voto',
+// 'missao' (as fichas), 'resultado', 'duelo' e 'chefe' (o tiro no Delegado).
+function anotaEtapa(etapa) {
+    avisaPartida('andou', { modo: 'um_celular', etapa, missao: state.currentMissionIndex + 1, placar: placarDe(state.missionResults) });
+}
+// As missões já jogadas, na ordem: 'LFL' (L, a Lei venceu; F, os Fora da Lei).
+const placarDe = (resultados) => Object.values(resultados || {}).filter(r => typeof r === 'boolean').map(r => (r ? 'L' : 'F')).join('');
 
 // ============================================
 // LOOP DE INTERAÇÕES (PASS-AND-PLAY)
@@ -1248,6 +1265,7 @@ function executeRevealPhase(playerIdx) {
 // ============================================
 
 function startBoardTurn() {
+    anotaEtapa('equipe');
     showScreen('screen-board');
     updateBoardUI();
 
@@ -1326,6 +1344,7 @@ function validateTeamSubmitBtn(reqSize) {
 // ============================================
 
 function showGroupVotingPhase() {
+    anotaEtapa('voto');
     showScreen('screen-voting');
     const majority = Math.floor(state.players.length / 2) + 1;
     document.getElementById('majority-number').innerText = majority;
@@ -1351,11 +1370,12 @@ function processGroupVote(approved) {
         state.currentPlayerInteractionIndex = 0;
         state.pendingAction = 'MISSION';
         state.missionChoices = [];
+        anotaEtapa('missao');
         startInteractionLoop();
     } else {
         state.rejectedTeams++;
         if (state.rejectedTeams >= 5) {
-            return endGame(t('win_outlaw_rejects'), 'OUTLAW');
+            return endGame('win_outlaw_rejects');
         }
         state.currentSheriffIndex = (state.currentSheriffIndex + 1) % state.players.length;
         startBoardTurn();
@@ -1413,6 +1433,7 @@ function processMission() {
     const missionSuccess = sabotages < failsRequired;
     state.missionResults[state.currentMissionIndex] = missionSuccess;
     state._justResolvedMission = state.currentMissionIndex;
+    anotaEtapa('resultado');
 
     playMissionResult({
         rowId: 'result-chip-row',
@@ -1430,9 +1451,9 @@ function processMission() {
 
             if (winsLaw >= 3) {
                 if (state.extras.roles) return showBossAssassination();
-                else return endGame(t('win_law_missions'), "LAW");
+                else return endGame('win_law_missions');
             } else if (winsOutlaw >= 3) {
-                return endGame(t('win_outlaw_missions'), "OUTLAW");
+                return endGame('win_outlaw_missions');
             }
 
             if ((state.currentMissionIndex === 1 || state.currentMissionIndex === 2) && state.extras.revolver) {
@@ -1451,6 +1472,7 @@ function processMission() {
 // ============================================
 
 function startDuelChoosePhase() {
+    anotaEtapa('duelo');
     state.duel.shooterIndex = state.revolverOwnerIndex;
     showScreen('screen-duel-choose');
     document.getElementById('duel-owner-name').innerHTML = t('duel_owner_has', { name: `<span class="sheriff-plaque">${escapaHtml(state.players[state.duel.shooterIndex].name)}</span>` });
@@ -1597,6 +1619,7 @@ function finishDuelEntirely() {
 // ============================================
 
 function showBossAssassination() {
+    anotaEtapa('chefe');
     showScreen('screen-boss-assassination');
     carimba(document.querySelector('#screen-boss-assassination h2'), 120);
     const assassinateList = document.getElementById('assassination-list');
@@ -1628,9 +1651,9 @@ function showBossAssassination() {
         AudioManager.playSFX('shot');
         Haptics.thud();
         if (targetSelected === state.delegadoIndex) {
-            endGame(t('win_boss_shot'), "OUTLAW");
+            endGame('win_boss_shot');
         } else {
-            endGame(t('win_boss_missed'), "LAW");
+            endGame('win_boss_missed');
         }
     };
 }
@@ -1638,6 +1661,12 @@ function showBossAssassination() {
 // ============================================
 // FIM DE JOGO
 // ============================================
+
+// Ninguém chegou ao fim de uma partida neste aparelho ainda: as configurações
+// recomendam começar sem expansões.
+function primeiraVez() {
+    try { return !(parseInt(localStorage.getItem('saloon_partidas'), 10) > 0); } catch (e) { return false; }
+}
 
 // Pede avaliação na App Store no fim da partida: nunca na primeira do
 // aparelho e no máximo uma vez por semana. Quem decide se o aviso aparece é
@@ -1671,12 +1700,22 @@ function contaPartidaEPedeAvaliacao(chave) {
     }, REDUCED_MOTION ? 0 : 2500);
 }
 
-function endGame(reason, winner) {
+// Os cinco finais: a chave é a do texto que explica. Quem vence e o nome que vai para
+// as estatísticas.
+const FINAIS = {
+    win_law_missions:    ['LAW',    'lei_missoes'],
+    win_boss_missed:     ['LAW',    'lei_tiro'],
+    win_outlaw_missions: ['OUTLAW', 'fora_missoes'],
+    win_outlaw_rejects:  ['OUTLAW', 'fora_rejeicoes'],
+    win_boss_shot:       ['OUTLAW', 'fora_tiro'],
+};
+function endGame(motivo) {
+    const [winner, fim] = FINAIS[motivo];
     showScreen('screen-game-over');
     carimba(document.getElementById('game-over-title'), 150);
-    avisaPartida('terminou', { modo: 'um_celular' });
+    avisaPartida('terminou', { modo: 'um_celular', fim, placar: placarDe(state.missionResults) });
     contaPartidaEPedeAvaliacao();
-    document.getElementById('game-over-reason').innerText = reason;
+    document.getElementById('game-over-reason').innerText = t(motivo);
 
     document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
     if (winner === 'LAW') {
@@ -1745,28 +1784,47 @@ function toggleExtra(nome) {
     refreshExtraCards();
 }
 
+// As expansões ligadas no "Um só celular". A Farsante só vale com o Distintivo.
+function extrasEscolhidas() {
+    const ligada = (nome) => document.getElementById('chk-' + nome).checked;
+    return { roles: ligada('roles'), revolver: ligada('revolver'), farsante: ligada('farsante') && ligada('roles') };
+}
+
+// O desenho de cada expansão ligada, para o botão das configurações (aqui e na sala).
+function artesDasExpansoes(ex) {
+    const artes = [ex.roles && ['distintivo', 'extra_roles'], ex.roles && ex.farsante && ['farsante', 'extra_farsante'], ex.revolver && ['duelo', 'extra_revolver']]
+        .filter(Boolean).map(([arte, nome]) => `<img class="rule-icon" src="images/extras/${arte}.svg" alt="${t(nome)}">`).join('');
+    return artes && `<span class="resumo-artes">${artes}</span>`;
+}
+
 function refreshExtraCards() {
     const rolesOn = document.getElementById('chk-roles').checked;
 
     ['roles', 'farsante', 'revolver'].forEach(nome => {
-        const card = document.getElementById('card-' + nome);
-        card.classList.toggle('selected', document.getElementById('chk-' + nome).checked);
-        card.setAttribute('aria-checked', document.getElementById('chk-' + nome).checked);
+        document.getElementById('card-' + nome).setAttribute('aria-checked', document.getElementById('chk-' + nome).checked);
     });
 
     // O aviso "Requer Distintivo" só faz sentido enquanto o requisito não foi atendido.
     document.getElementById('card-farsante').classList.toggle('disabled-card', !rolesOn);
     document.getElementById('card-farsante').setAttribute('aria-disabled', !rolesOn);
+
+    // O botão da tela dos jogadores diz o que está ligado.
+    const artes = artesDasExpansoes(extrasEscolhidas()), resumo = document.getElementById('config-local-resumo');
+    resumo.innerHTML = artes || t(primeiraVez() ? 'no_expansions_first' : 'no_expansions');
+    resumo.classList.toggle('ligadas', !!artes);
+    document.getElementById('config-local-nota').classList.toggle('hidden', !primeiraVez());
 }
 
 let tutorialAtual = null;
 let regrasPorEscrito = false;
+let janelaDeVolta = null;   // a janela em que estava o "i" desta explicação
 function showTutorial(type, escrito = false) {
     tutorialAtual = type;
     regrasPorEscrito = escrito;
     const activeScreen = document.querySelector('.screen.active');
     if (activeScreen && activeScreen.id !== 'screen-tutorial') {
         lastScreenId = activeScreen.id;
+        janelaDeVolta = null;
     }
     const contentDiv = document.getElementById('tutorial-content');
     const titulos = { GENERAL: 'how_to_play', DELEGADO: 'extra_roles', FARSANTE: 'extra_farsante', REVOLVER: 'extra_revolver', PARTY: 'party_mode_title' };
@@ -1880,4 +1938,15 @@ function _avisoRolar(contentDiv) {
 function closeTutorial() {
     Aula.para();
     showScreen(lastScreenId);
+    if (janelaDeVolta) abreJanela(janelaDeVolta.id, janelaDeVolta.aoFechar);
+    janelaDeVolta = null;
+}
+
+// O "i" de uma expansão, na janela das configurações: ela sai da frente da explicação e
+// volta quando a explicação fecha. Se a partida começar antes, não volta mais.
+function explicaDaJanela(type, id) {
+    const aoFechar = document.getElementById(id)._aoFechar;
+    fechaJanela(id);
+    showTutorial(type);
+    janelaDeVolta = { id, aoFechar };
 }

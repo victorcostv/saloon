@@ -243,6 +243,17 @@ function sorteiaPapeis(sala) {
 // Uma partida desta sala (a sala guarda quantas já começaram nela).
 const chaveDaPartida = (code, sala) => code + '|' + (sala.partida || 0);
 
+// Até onde a partida da sala foi (anotaEtapa, em app.js). Chamada em cada troca de
+// fase; quem não deu a partida não registra nada.
+const ETAPAS = { revealing: 'cartas', board: 'equipe', voting: 'voto', mission: 'missao', missionResult: 'resultado',
+    duel_choose: 'duelo', duel_action: 'duelo', duel_result: 'duelo', boss_assassination: 'chefe' };
+function anotaAndamento(code, sala) {
+    const etapa = ETAPAS[sala.status], res = sala.missionResult;
+    if (!etapa) return;
+    const resultados = Object.assign({}, sala.missionResults, res && { [res.missionIndex || 0]: missaoCumprida(sala, res) });
+    avisaPartida('andou', { modo: 'online', chave: chaveDaPartida(code, sala), etapa, missao: (sala.currentMissionIndex || 0) + 1, placar: placarDe(resultados) });
+}
+
 // Dá a partida: é o botão do anfitrião e, no Modo Party, o do telão. Só quem
 // tirou a sala da espera avisa o começo (avisaPartida, em app.js): cada
 // partida conta uma vez, não importa quantos aparelhos estão na sala.
@@ -431,6 +442,7 @@ function escutaSala(code, aoMudar) {
 }
 
 function paraDeEscutar() {
+    avisaPartida('parou');
     Salas.recolhe();
     paraDeVigiarConexao();
     if (salaRef && salaCb) salaRef.off('value', salaCb);
@@ -687,6 +699,7 @@ function rota(code, sala, de) {
     if (sala.status !== 'waiting') fechaJanela('janela-config');
     const st = sala.status;
     if (st !== 'waiting') garanteMinhaCarta(sala);
+    anotaAndamento(code, sala);
     mostraFase(code, sala, de);
     // O relógio some junto com a tela em que estava (tirá-lo antes fazia tudo
     // subir enquanto ela se apagava).
@@ -963,13 +976,10 @@ function renderSalaDeEspera(sala) {
     renderConfiguracoes(sala);
     // O botão da sala mostra o que está ligado: os tempos e o desenho de cada
     // expansão, numa linha só.
-    const ex = sala.extras || {};
-    const tempos = temposPorExtenso(sala).join(' · ');
-    const expansoes = [ex.roles && ['distintivo', 'extra_roles'], ex.roles && ex.farsante && ['farsante', 'extra_farsante'], ex.revolver && ['duelo', 'extra_revolver']]
-        .filter(Boolean).map(([arte, nome]) => `<img class="rule-icon" src="images/extras/${arte}.svg" alt="${t(nome)}">`).join('');
+    const tempos = temposPorExtenso(sala).join(' · '), artes = artesDasExpansoes(sala.extras || {});
     const resumo = document.getElementById('config-resumo');
-    resumo.innerHTML = (tempos && `<span>${tempos}</span>`) + (expansoes && `<span class="resumo-artes">${expansoes}</span>`) || t('settings_none');
-    resumo.classList.toggle('ligadas', !!(tempos || expansoes));
+    resumo.innerHTML = (tempos && `<span>${tempos}</span>`) + artes || t('settings_none');
+    resumo.classList.toggle('ligadas', !!(tempos || artes));
 }
 
 // Quem é tirado não volta para esta sala (o aparelho fica anotado nela).
@@ -1010,7 +1020,12 @@ function temposPorExtenso(sala) {
 function renderConfiguracoes(sala) {
     const manda = mandaNaSala();
     document.querySelector('#janela-config .caixa-config').classList.toggle('so-ver', !manda);
-    document.getElementById('config-nota').classList.toggle('hidden', manda);
+    // Embaixo do título: que só quem criou a sala muda ou, para ela na primeira vez,
+    // que o melhor é começar sem expansões.
+    const nota = document.getElementById('config-nota');
+    nota.dataset.i18n = manda ? 'first_game_tip' : 'settings_host_only';
+    nota.innerText = t(nota.dataset.i18n);
+    nota.classList.toggle('hidden', manda && !primeiraVez());
 
     const tempos = ajuste || temposDaSala(sala);
     document.querySelectorAll('#janela-config .cfg-tempo').forEach(linha => {
@@ -1221,7 +1236,7 @@ async function criaSalaParty() {
                 screenMode: true,
                 status: 'waiting',
                 criadaEm: Date.now(),
-                extras: { roles: false, revolver: false, farsante: false }
+                extras: extrasEscolhidas()   // as que já estavam ligadas no "Um só celular"
             };
             const r = await comPrazo(banco().ref('rooms/' + code)
                 .transaction(atual => atual === null ? sala : undefined, undefined, false));
@@ -1736,9 +1751,16 @@ function mostraChefe(code, sala) {
 // FIM DE JOGO
 // ============================================
 
+function avisaFimDaSala(code, sala) {
+    const final = DESFECHOS[sala.status];
+    avisaPartida('terminou', { modo: 'online', chave: chaveDaPartida(code, sala), fim: final && FINAIS[final[1]][1], placar: placarDe(sala.missionResults) });
+}
+
 function mostraFimDeJogo(code, sala) {
     const [vencedor, motivo] = DESFECHOS[sala.status] || ['LAW', ''];
     const lei = vencedor === 'LAW';
+
+    contaPartidaEPedeAvaliacao(chaveDaPartida(code, sala));
 
     // MODO PARTY: os papéis aparecem no telão; o celular aponta para ele.
     if (sala.screenMode) {
@@ -1751,8 +1773,7 @@ function mostraFimDeJogo(code, sala) {
     document.body.classList.remove('bg-winner-law', 'bg-winner-outlaw');
     document.body.classList.add(lei ? 'bg-winner-law' : 'bg-winner-outlaw');
     AudioManager.playSFX(lei ? 'success' : 'fail');
-    avisaPartida('terminou', { modo: 'online', chave: chaveDaPartida(code, sala) });
-    contaPartidaEPedeAvaliacao(chaveDaPartida(code, sala));
+    avisaFimDaSala(code, sala);
 
     const linha = (p) => {
         let suitKey = p.role, tag = '';
@@ -1832,7 +1853,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const vaiParaASala = (codigo) => {
         pendingRoomCode = codigo;
         // O link pode chegar com uma janela aberta: ela ficava por cima do perfil.
-        ['janela-idioma', 'janela-config', 'janela-feedback'].forEach(fechaJanela);
+        ['janela-idioma', 'janela-config', 'janela-config-local', 'janela-feedback'].forEach(fechaJanela);
         showHamburger();
         abrePerfil('enter_room', () => {
             pendingRoomCode = null;
@@ -1919,9 +1940,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Modo Party: também tem um botão na sala e outro no "Pass and play" (celular
     // não tem). Com a sala aberta, balança o botão que fecha.
     $('btn-party-sala').onclick = () => (salaAtual && salaAtual.aberta ? treme('btn-aberta') : mudaParty());
-    $('btn-party-local').classList.toggle('hidden', !podeSerTelao());
+    $('party-local').classList.toggle('hidden', !podeSerTelao());
     $('btn-party-local').onclick = () => {
-        fecharBarraNome();
+        largaTeclado();
         prontoParaOnline().catch(() => {});   // já vai carregando enquanto a pessoa lê
         criaSalaParty();
     };

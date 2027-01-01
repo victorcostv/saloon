@@ -97,7 +97,7 @@ function updateTension(screenId) {
 //            vence (ver CSS)
 const CENARIOS = {
     'screen-mode-select': 'inicio', 'screen-setup-players': 'cidade',
-    'screen-setup-advanced': 'cidade', 'screen-tutorial': 'cidade', 'screen-online-profile': 'cidade',
+    'screen-tutorial': 'cidade', 'screen-online-profile': 'cidade',
     'screen-online-lobby': 'cidade', 'screen-online-waiting': 'cidade',
     'screen-board': 'hora', 'screen-voting': 'hora', 'screen-duel-choose': 'hora',
     'screen-online-board': 'hora', 'screen-online-voting': 'hora', 'screen-online-vote-result': 'hora',

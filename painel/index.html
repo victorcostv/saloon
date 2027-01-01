@@ -9,14 +9,14 @@
     <link rel="icon" href="../images/icon.png">
     <link rel="apple-touch-icon" href="../images/icon.png">
     <!-- Página do dono do jogo: lê partidas/ (gravadas pelo estatisticas.js, no app e no site).
-         Duas abas: Partidas, que abre primeiro, com a lista de todas; e Dados, com os números
-         e os gráficos do período escolhido.
+         Duas abas: Partidas, que abre primeiro, com a lista de todas e até onde cada uma foi;
+         e Dados, com os números e os gráficos do período escolhido.
          O código é público, os dados não: só a conta liberada nas regras do banco lê. -->
     <style>
         @font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('../fonts/barlow-latin-500.woff2') format('woff2'); }
         @font-face { font-family: 'Barlow'; font-weight: 700; font-display: swap; src: url('../fonts/barlow-latin-700.woff2') format('woff2'); }
         @font-face { font-family: 'Ultra'; font-weight: 400; font-display: swap; src: url('../fonts/ultra-latin.woff2') format('woff2'); }
-        :root { --creme: #FFF1D8; --papel: #FFF9EE; --silhueta: #2A0B06; --tinta: #6B3A1A; --filete: #E6CFA6; --barra: #8A4A1C; --fora: #A3281A; }
+        :root { --creme: #FFF1D8; --papel: #FFF9EE; --silhueta: #2A0B06; --tinta: #6B3A1A; --filete: #E6CFA6; --barra: #8A4A1C; --fora: #A3281A; --time-lei: #3F78B5; --time-fora: #C4321F; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             background: var(--creme); color: var(--silhueta);
@@ -56,6 +56,10 @@
         .linha { display: grid; grid-template-columns: 7.5em 1fr 2.2em; align-items: center; gap: 10px; }
         .linha i { display: block; height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--barra); }
         .linha b { text-align: right; font-variant-numeric: tabular-nums; }
+        .linha i.lei { background: var(--time-lei); }
+        .linha i.fora { background: var(--time-fora); }
+        .larga .linha { grid-template-columns: 13.5em 1fr 2.2em; }
+        .nota { margin-top: 12px; font-size: 0.875rem; color: var(--tinta); }
 
         .horas { position: relative; display: flex; align-items: flex-end; height: 116px; padding-top: 22px; border-bottom: 1px solid var(--filete); }
         .horas button { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; min-width: 0; }
@@ -72,6 +76,14 @@
         .partida time { font-weight: 700; font-variant-numeric: tabular-nums; }
         .partida .fim { text-align: right; font-variant-numeric: tabular-nums; }
         .partida .fim.nao { color: var(--fora); }
+        .partida .fim.agora { font-weight: 700; }
+        .partida .fim.agora::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #EA7A1C; }
+        .partida .andou { color: inherit; }
+        .missoes { display: flex; gap: 4px; margin-right: 6px; }
+        .missoes i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--filete); }
+        .missoes .lei { background: var(--time-lei); box-shadow: none; }
+        .missoes .fora { background: var(--time-fora); box-shadow: none; }
+        .missoes .aqui { box-shadow: inset 0 0 0 2.5px var(--silhueta); }
         .partida small { grid-column: 2 / -1; font-size: 0.875rem; color: var(--tinta); }
         .ligadas { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.875rem; }
         .ligadas img { width: 28px; height: 28px; border-radius: 50%; }
@@ -125,10 +137,14 @@
             <section class="numeros">
                 <div class="maior"><b id="n-partidas">0</b><span id="r-partidas">partidas começaram</span></div>
                 <div><b id="n-terminaram">0</b><span id="r-terminaram">terminaram</span></div>
-                <div><b id="n-duracao">0</b><span>duração típica</span></div>
+                <div><b id="n-duracao">0</b><span>duração típica das que terminam</span></div>
+                <div><b id="n-parou">0</b><span>é quando param as que não terminam</span></div>
+                <div><b id="n-estreia">0</b><span>das primeiras partidas terminam</span></div>
                 <div><b id="n-aparelhos">0</b><span id="r-aparelhos">aparelhos jogaram no app</span></div>
                 <div><b id="n-voltaram">0</b><span id="r-voltaram">jogaram no app em mais de um dia</span></div>
             </section>
+            <section class="grafico andamento"><h2>Onde param as que não terminam</h2><div class="linhas" id="paradas"></div><p class="nota" data-nota="paradas"></p></section>
+            <section class="grafico andamento"><h2>Quem vence</h2><div class="linhas larga" id="finais"></div><p class="nota" data-nota="finais"></p></section>
             <section class="grafico"><h2>App ou site</h2><div class="linhas" id="origens"></div></section>
             <section class="grafico"><h2>Quem mais joga no app</h2><div id="ranking"></div><button class="mais" id="mais-ranking" hidden>Mostrar todos</button></section>
             <section class="grafico"><h2>Modo</h2><div class="linhas" id="modos"></div></section>
@@ -204,10 +220,51 @@ function duracao(min) {
     return min < 60 ? min + ' min' : Math.floor(min / 60) + 'h' + String(min % 60).padStart(2, '0');
 }
 
+// ── Até onde a partida foi ──
+// As partidas antigas não guardam isto: `etapa` só existe nas novas.
+const NA_ETAPA = { equipe: 'escolhendo a equipe', voto: 'na votação', missao: 'com as fichas', resultado: 'no resultado' };
+const ONDE = (p) => ({ cartas: 'vendo as cartas', duelo: 'no duelo, depois da missão ' + p.missao, chefe: 'no tiro do Chefe' })[p.etapa]
+    || 'na missão ' + p.missao + (NA_ETAPA[p.etapa] ? ', ' + NA_ETAPA[p.etapa] : '');
+// Os finais (FINAIS, em app.js): quem venceu, a frase da lista e a do gráfico.
+const FINAIS = {
+    lei_missoes: ['lei', (x) => 'A Lei venceu por ' + x, 'Lei: três missões'],
+    lei_tiro: ['lei', () => 'A Lei venceu: o Chefe errou o tiro', 'Lei: o Chefe errou'],
+    fora_missoes: ['fora', (x) => 'Os Fora da Lei venceram por ' + x, 'Fora da Lei: três missões'],
+    fora_tiro: ['fora', () => 'Os Fora da Lei venceram: o Chefe acertou o Delegado', 'Fora da Lei: o Chefe acertou'],
+    fora_rejeicoes: ['fora', () => 'Os Fora da Lei venceram: cinco equipes rejeitadas', 'Fora da Lei: cinco rejeitadas']
+};
+// Ainda está acontecendo: não terminou e deu notícia há menos de meia hora (`visto` é a
+// hora do banco). Não conta como parada.
+const rolando = (p) => !p.terminou && p.visto > Date.now() - 30 * 60000;
+const missoesDe = (p) => [...String(p.placar || '')].map(m => (m === 'L' ? 'lei' : 'fora'));
+function placar(p) {
+    const m = missoesDe(p), lei = m.filter(x => x === 'lei').length, fora = m.length - lei;
+    return Math.max(lei, fora) + ' a ' + Math.min(lei, fora);
+}
+// A frase da lista.
+function andou(p) {
+    const f = FINAIS[p.fim];
+    return p.terminou ? (f ? f[1](placar(p)) : 'Terminou') : (rolando(p) ? 'Agora ' : 'Parou ') + ONDE(p);
+}
+// As cinco missões: azul a Lei, vermelho os Fora da Lei, aro onde a partida parou.
+function missoes(p) {
+    const m = missoesDe(p), fichas = el('span', undefined, 'missoes');
+    fichas.append(...[1, 2, 3, 4, 5].map(n => el('i', undefined, m[n - 1] || (!p.terminou && p.etapa !== 'cartas' && n === p.missao ? 'aqui' : ''))));
+    return fichas;
+}
+// À direita, na lista e no ranking: quanto durou, em vermelho se não terminou. Das
+// antigas que não terminaram, não se sabe.
+const temTempo = (p) => typeof p.minutos === 'number';
+function comoFoi(p) {
+    if (rolando(p)) return ['jogando', 'agora'];
+    return p.terminou || temTempo(p) ? [duracao(p.minutos || 0), p.terminou ? '' : 'nao'] : ['não terminou', 'nao'];
+}
+
+// conta: [nome, quantas, e se for o caso a classe da barra].
 function barras(id, conta) {
     const caixa = $(id), maior = Math.max(1, ...conta.map(c => c[1]));
-    caixa.replaceChildren(...conta.map(([nome, n]) => {
-        const l = el('div', undefined, 'linha'), i = el('i');
+    caixa.replaceChildren(...conta.map(([nome, n, classe]) => {
+        const l = el('div', undefined, 'linha'), i = el('i', undefined, classe);
         i.style.width = (100 * n / maior) + '%';
         l.append(el('span', nome), i, el('b', n));
         return l;
@@ -230,11 +287,13 @@ function desenhaPartidas() {
         const d = quando(p);
         const dia = d.toLocaleDateString('pt-BR', Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, d.getFullYear() !== esteAno && { year: 'numeric' }));
         if (dia !== ultimo) { lista.push(el('div', dia[0].toUpperCase() + dia.slice(1), 'dia')); ultimo = dia; }
-        const l = el('div', undefined, 'partida');
+        const l = el('div', undefined, 'partida'), [fim, classe] = comoFoi(p);
         l.append(el('time', p.comecou.slice(11)), el('span', p.pessoas + ' pessoas, ' + (MODOS[p.modo] || p.modo).toLowerCase()),
-            el('span', p.terminou ? duracao(p.minutos || 0) : 'não terminou', 'fim' + (p.terminou ? '' : ' nao')),
-            el('small', pais(p.pais) + ' · ' + (doSite(p) ? 'pelo site' : 'aparelho ' + String(p.aparelho).slice(0, 4))),
-            ligadas(p));
+            el('span', fim, 'fim ' + classe),
+            el('small', pais(p.pais) + ' · ' + (doSite(p) ? 'pelo site' : 'aparelho ' + String(p.aparelho).slice(0, 4)) + (p.estreia ? ' · primeira vez' : '')));
+        if (p.etapa) l.append(el('small', andou(p), 'andou'));
+        else if (!p.terminou && temTempo(p)) l.append(el('small', 'Não terminou', 'andou'));
+        l.append(ligadas(p));
         lista.push(l);
     });
     if (!todas.length) lista.push(el('p', 'Nenhuma partida ainda.'));
@@ -242,14 +301,14 @@ function desenhaPartidas() {
     $('mais').hidden = todas.length <= mostrando;
 }
 
-// As expansões que estavam ligadas na partida, só com o desenho que têm no jogo.
+// As missões e as expansões que estavam ligadas, só com o desenho que têm no jogo.
 // O nome aparece ao passar o mouse e é o que o leitor de tela lê. Uma expansão
 // que ainda não tem desenho aqui entra escrita, para não sumir da lista.
 function ligadas(p) {
-    const quais = expansoesDe(p);
-    if (quais[0] === 'nenhuma') return el('small', 'Sem expansões');
-    const caixa = el('div', undefined, 'ligadas');
-    caixa.append(...quais.map(k => {
+    const quais = expansoesDe(p), caixa = el('div', undefined, 'ligadas');
+    if (p.etapa) caixa.append(missoes(p));
+    if (quais[0] === 'nenhuma') caixa.append(el('small', 'Sem expansões'));
+    else caixa.append(...quais.map(k => {
         if (!EXPANSOES[k]) return el('span', k);
         const i = el('img');
         i.alt = i.title = EXPANSOES[k];
@@ -273,8 +332,22 @@ function desenhaDados() {
     $('r-partidas').textContent = plural(ps.length, 'partida começou', 'partidas começaram');
     $('n-terminaram').textContent = fim.length.toLocaleString('pt-BR');
     $('r-terminaram').textContent = plural(fim.length, 'terminou', 'terminaram') + (ps.length ? ' (' + Math.round(100 * fim.length / ps.length) + '%)' : '');
-    const m = mediana(fim.map(p => p.minutos).filter(x => typeof x === 'number'));
-    $('n-duracao').textContent = m === null ? '–' : duracao(m);
+    const tipica = (lista) => { const m = mediana(lista.filter(temTempo).map(p => p.minutos)); return m === null ? '–' : duracao(m); };
+    const semFim = ps.filter(p => !p.terminou && !rolando(p)), estreias = ps.filter(p => p.estreia && !rolando(p));
+    $('n-duracao').textContent = tipica(fim);
+    $('n-parou').textContent = tipica(semFim);
+    $('n-estreia').textContent = estreias.length ? Math.round(100 * estreias.filter(p => p.terminou).length / estreias.length) + '%' : '–';
+    $('n-parou').parentElement.hidden = $('n-estreia').parentElement.hidden = !semFim.some(temTempo) && !estreias.length;
+
+    // Até onde vão: só as partidas que guardam isso.
+    const pararam = semFim.filter(p => p.etapa), acabaram = fim.filter(p => FINAIS[p.fim]);
+    document.querySelectorAll('.andamento').forEach(s => { s.hidden = !ps.some(p => p.etapa); });
+    barras('paradas', [['Cartas', p => p.etapa === 'cartas'], ...[1, 2, 3, 4, 5].map(n => ['Missão ' + n, p => p.missao === n && p.etapa !== 'cartas' && p.etapa !== 'chefe']), ['Tiro do Chefe', p => p.etapa === 'chefe']]
+        .map(([nome, vale]) => [nome, pararam.filter(vale).length]));
+    barras('finais', Object.entries(FINAIS).map(([k, [time, , nome]]) => [nome, acabaram.filter(p => p.fim === k).length, time]));
+    const nota = (id, n, de) => { document.querySelector('[data-nota=' + id + ']').textContent = n === de ? '' : 'Entram ' + n + ' das ' + de + ': as mais antigas não guardam isso.'; };
+    nota('paradas', pararam.length, semFim.length);
+    nota('finais', acabaram.length, fim.length);
 
     const doApp = ps.filter(p => !doSite(p));
     barras('origens', [['App', doApp.length], ['Site', ps.length - doApp.length]]);
@@ -302,8 +375,9 @@ function desenhaDados() {
             el('small', 'em ' + n + ' ' + plural(n, 'dia', 'dias') + ', última ' + curta(dele[0]) + ' às ' + dele[0].comecou.slice(11)));
         ul.append(...dele.map(p => {
             const li = el('li');
+            const [fim, classe] = comoFoi(p);
             li.append(el('span', curta(p) + ' às ' + p.comecou.slice(11) + ', ' + p.pessoas + ' pessoas'),
-                el('span', p.terminou ? duracao(p.minutos || 0) : 'não terminou', p.terminou ? '' : 'nao'));
+                el('span', (classe === 'nao' && p.etapa ? (p.etapa === 'cartas' ? 'cartas, ' : 'missão ' + p.missao + ', ') : '') + fim, classe));
             return li;
         }));
         d.dataset.aparelho = dele[0].aparelho;
@@ -338,6 +412,9 @@ function desenhaDados() {
         return b;
     }));
 }
+
+// Uma partida que estava rolando pode ter parado: confere de minuto em minuto.
+setInterval(() => { if (todas.some(p => !p.terminou && p.visto > Date.now() - 32 * 60000)) desenha(); }, 60000);
 
 function mostra(logado) { $('entrada').hidden = logado; $('painel').hidden = !logado; }
 

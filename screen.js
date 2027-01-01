@@ -185,6 +185,7 @@ document.addEventListener('idioma', () => {
 function routeScreenStatus(code, sala, de) {
     const st = sala.status;
     if (st !== 'waiting') fechaJanela('janela-config');
+    anotaAndamento(code, sala);
     if (st === 'waiting')            return showScreen('screen-screen-lobby');
     if (st === 'revealing')          return renderScreenRevealing(code, sala);
     if (st === 'board')              return renderScreenBoard(code, sala, de);
@@ -587,7 +588,8 @@ function renderScreenGameOver(code, sala) {
     // A cidade fica azul ou vermelha; showScreen() volta ao laranja na próxima tela.
     document.body.classList.add(lei ? 'bg-winner-law' : 'bg-winner-outlaw');
     AudioManager.playSFX(lei ? 'success' : 'fail');
-    avisaPartida('terminou', { modo: 'online', chave: chaveDaPartida(code, sala) });
+    avisaFimDaSala(code, sala);
+    contaPartidaEPedeAvaliacao(chaveDaPartida(code, sala));
 
     // Nova partida: a sala volta à entrada com os mesmos jogadores, e os
     // celulares voltam sozinhos para a sala de espera.
