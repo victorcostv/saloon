@@ -561,8 +561,9 @@ async function joinRoomByCode(code, pelaLista) {
 const nomeOcupado = async (nome) => { await avisar(t('name_taken', { name: nome })); return 'nome'; };
 
 // ── O perfil ("Quem é você?") ──
-// Abre no convite, para quem entra ou cria uma sala sem ter escolhido um nome, e
-// pelo rosto no canto da lista. O botão dele diz o que vem depois.
+// A primeira tela do online, sempre: o personagem e o nome vêm antes da lista de
+// salas e antes da sala do convite. Da lista, o rosto no canto traz de volta. O botão
+// dele diz o que vem depois.
 let depoisDoPerfil = null, voltaDoPerfil = null;
 function abrePerfil(rotulo, depois, volta = irParaInicio, direcao) {
     depoisDoPerfil = depois;
@@ -573,7 +574,8 @@ function abrePerfil(rotulo, depois, volta = irParaInicio, direcao) {
     showScreen('screen-online-profile', direcao);
 }
 const mostraSalas = () => showScreen('screen-online-lobby', 'volta');
-// Pelo rosto no canto da lista: a foto cresce e vira a figura, e na volta encolhe.
+// Entre o perfil e a lista a figura encolhe até o canto; pelo rosto no canto, ela
+// cresce de volta.
 const salasPeloRosto = () => voaRosto(() => showScreen('screen-online-lobby', 'rosto'));
 const perfilPeloRosto = () => voaRosto(() => abrePerfil('done', salasPeloRosto, salasPeloRosto, 'rosto'));
 
@@ -585,15 +587,6 @@ async function tentaEntrar(code, pelaLista) {
     if (r === 'nome') abrePerfil('enter_room', () => tentaEntrar(code, pelaLista), mostraSalas);
     else if (!document.getElementById('screen-online-lobby').classList.contains('active')) mostraSalas();
 }
-async function tentaCriar() {
-    await criaSala();
-    if (!currentRoom && !ocupado && !document.getElementById('screen-online-lobby').classList.contains('active')) mostraSalas();
-}
-// Da lista: quem já tem nome vai direto. Quem digitou o código foi convidado, e
-// não conta como gente que o anfitrião não conhece.
-const entraPelaLista = (code, tinhaOCodigo) => (onlineProfile.name ? tentaEntrar(code, !tinhaOCodigo)
-    : abrePerfil('enter_room', () => tentaEntrar(code, !tinhaOCodigo), mostraSalas));
-const criaPelaLista = () => (onlineProfile.name ? tentaCriar() : abrePerfil('create_room', tentaCriar, mostraSalas));
 
 // Liga este celular à sala. A partir daqui, a tela segue a sala.
 function entraNaSala(code) {
@@ -1836,11 +1829,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (await saiDeOndeEstou()) irParaInicio();
     };
 
-    // Escolha de modo: o online abre na lista de salas (salas.js), que carrega o
-    // SDK. Um convite que ainda não foi usado volta para o perfil dele.
+    // Escolha de modo: o online abre sempre no perfil, mesmo para quem já tem nome, e
+    // segue para a lista de salas (salas.js) ou para a sala de um convite que ainda
+    // não foi usado. O SDK vai carregando enquanto a pessoa se arruma, mas só depois
+    // de ela passar pela porta: antes, travaria a animação.
     $('btn-mode-online').onclick = () => Inicio.sai($('btn-mode-online'), () => {
         if (pendingRoomCode) vaiParaASala(pendingRoomCode);
-        else showScreen('screen-online-lobby');
+        else abrePerfil('continue_btn', salasPeloRosto);
+        setTimeout(() => prontoParaOnline().catch(() => {}), REDUCED_MOTION ? 0 : 700);
     });
     $('btn-back-from-profile').onclick = () => (voltaDoPerfil || irParaInicio)();
     $('btn-back-to-mode').onclick = irParaInicio;
@@ -1904,7 +1900,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // As salas
     $('btn-meu-rosto').onclick = perfilPeloRosto;
-    $('btn-create-room').onclick = criaPelaLista;
+    $('btn-create-room').onclick = criaSala;
 
     // Sala de espera
     $('waiting-players-list').addEventListener('click', (e) => {

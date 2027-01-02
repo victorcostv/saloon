@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════
 // SALOON — as salas abertas (app e site)
 // ════════════════════════════════════════════
-// A primeira tela do online: a busca, as salas abertas com a bandeira do país
-// e o botão de criar.
+// A tela do online depois do "Quem é você?": a busca, as salas abertas com a
+// bandeira do país e o botão de criar.
 //
 // Cada sala aberta tem um anúncio em rooms/_abertas/<CÓDIGO>, só com o que a
 // lista mostra:
@@ -98,8 +98,8 @@ const Salas = (() => {
         mostraRosto(true);
         desenha();
         esta.relogio = setInterval(desenha, 30 * 1000);   // para os anúncios velhos saírem
-        // Quem vem da tela inicial ainda está passando pela porta: carregar o SDK
-        // agora travaria a animação.
+        // Quem passou correndo pelo perfil chega antes do SDK: carregá-lo agora
+        // travaria a troca de tela.
         const espera = window.db || window.firebase || REDUCED_MOTION ? 0 : 700;
         esta.comeco = setTimeout(() => escuta(esta), espera);
     }
@@ -280,9 +280,8 @@ const Salas = (() => {
         $('btn-salas-de-novo').classList.toggle('hidden', !semRede || !!linhas.length);
     }
 
-    // O rosto no canto, do outro lado do botão de menu, abre "Quem é você?". Fica ali
-    // desde a primeira vez, com o personagem do começo, para a pessoa montar o dela
-    // antes de entrar numa sala. Quem for entrar ou criar sem nome passa por lá também.
+    // O rosto no canto, do outro lado do botão de menu, volta ao "Quem é você?" sem
+    // sair do online.
     function mostraRosto(mostra) {
         const b = $('btn-meu-rosto');
         b.classList.toggle('hidden', !mostra);
@@ -299,7 +298,8 @@ const Salas = (() => {
             const b = e.target.closest('.sala');
             if (!b || b.classList.contains('entrando')) return;
             b.classList.add('entrando');
-            await entraPelaLista(b.dataset.code, codigoDigitado() === b.dataset.code);
+            // Quem digitou o código foi convidado: não conta como gente que o anfitrião não conhece.
+            await tentaEntrar(b.dataset.code, codigoDigitado() !== b.dataset.code);
             b.classList.remove('entrando');
         });
         // Um país sem bandeira no jogo fica com o papel em branco, e não com a imagem quebrada.

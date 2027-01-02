@@ -9,8 +9,8 @@ Saloon completo (offline + online) com o Modo Party integrado.
   (TV/notebook) e mostra o tabuleiro para todos; os jogadores usam o celular como controle.
 
 ## Salas abertas
-- "Online" abre a lista de salas (salas.js): busca por nome, país ou código, a bandeira do
-  país do anfitrião e o botão de criar.
+- "Online" abre sempre no "Quem é você?" (o personagem e o nome) e o "Continuar" leva à lista de
+  salas (salas.js): busca por nome, país ou código, a bandeira do país do anfitrião e o botão de criar.
 - Toda sala nasce fechada (só entra quem tem o código). O anfitrião abre nas configurações
   da partida, e aí ela aparece na lista enquanto espera gente.
 - Bandeiras em images/bandeiras (country-flag-icons, licença MIT).
