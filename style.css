@@ -297,22 +297,25 @@ body.bg-winner-outlaw::before {
     to   { opacity: 1; transform: none; }
 }
 
-/* Pela foto do canto da lista de salas (voaRosto, em fx.js): a figura voa de uma
-   tela para a outra e o resto se apaga e acende no lugar. Quando os botões das duas
-   ficam no mesmo ponto (no celular), eles nem piscam: .pe-parado. */
+/* Pela miniatura, no canto da lista de salas ou na sala de espera (voaRosto, em fx.js):
+   a figura voa de uma tela para a outra e o resto se apaga e acende no lugar. Quando os
+   botões das duas ficam no mesmo ponto (no celular), eles nem piscam: .pe-parado. */
 .screen.active.pelo-rosto { animation: none; }
 .screen.active.pelo-rosto > :not(.perfil-eu), .pelo-rosto .perfil-form { animation: chegaNoLugar 0.32s cubic-bezier(0.2, 0.8, 0.25, 1) 0.12s backwards; }
 .screen.active.pelo-rosto > .editor { animation-delay: 0.18s; }
 .screen.active.pelo-rosto.pe-parado > .setup-actions { animation: none; }
+.screen.active.pelo-rosto > #waiting-players-list { animation-name: soAparece; }     /* parada: a figura vai pousar nela */
 .pelo-rosto #perfil-sorteia { animation: dadoChega 0.36s cubic-bezier(0.3, 1.5, 0.5, 1) 0.34s backwards; }
-.indo .voando ~ #perfil-sorteia { opacity: 0; transition: opacity 0.08s; }      /* na volta, o dado não fica sozinho */
+.rosto-voando .indo #perfil-sorteia { opacity: 0; transition: opacity 0.08s; }      /* na volta, o dado não fica sozinho */
+.rosto-voando :is(#btn-meu-rosto, .meu-rosto, #perfil-figura) { visibility: hidden; }
 @keyframes chegaNoLugar { from { opacity: 0; transform: translateY(0.5rem); } }
 @keyframes dadoChega { from { opacity: 0; transform: scale(0.3) rotate(-140deg); } }
 .rosto-voa { position: fixed; z-index: 21; pointer-events: none; transform-origin: 0 0; will-change: transform; }
 .rosto-voa > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
 .rosto-voa canvas { background: var(--silhueta); }
-/* Os dois aros, cada um do tamanho certo na sua ponta do voo: o da foto e o da figura. */
+/* Os dois aros, cada um do tamanho certo na sua ponta do voo: o da miniatura e o da figura. */
 .rosto-voa i:nth-of-type(1) { box-shadow: 0 0 0 calc(0.125rem / var(--k)) var(--creme), 0 calc(0.375rem / var(--k)) calc(1rem / var(--k)) rgba(42, 11, 6, 0.4); }
+.rosto-voa.da-sala i:nth-of-type(1) { box-shadow: 0 0 0 calc(0.125rem / var(--k)) var(--silhueta); }
 .rosto-voa i:nth-of-type(2) { box-shadow: 0 0 0 0.125rem var(--silhueta), 0 0 0 0.375rem var(--creme), 0 0.75rem 1.625rem rgba(42, 11, 6, 0.4); }
 
 /* Listas e cartões sobem um atrás do outro quando a tela aparece. */
@@ -3148,7 +3151,6 @@ html.ipad .no-grande, html.larga .no-grande { display: inline; }
     animation: soAparece 0.3s 0.1s backwards;
 }
 #btn-meu-rosto:active { transform: scale(0.92); }
-.voando { visibility: hidden; }
 #btn-meu-rosto img { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .busca { position: relative; flex: none; }
 .busca > svg { position: absolute; left: 1rem; top: 50%; width: 1.5rem; height: 1.5rem; margin-top: -0.75rem; color: var(--rotulo); pointer-events: none; }
@@ -3232,6 +3234,16 @@ html.ipad .no-grande, html.larga .no-grande { display: inline; }
 .jogador-sala .av { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 0.125rem var(--silhueta); flex-shrink: 0; }
 .jogador-sala .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jogador-sala .anfitriao { color: var(--rotulo); }
+/* O rosto de quem está neste aparelho abre o "Quem é você?": leva um lápis, e o toque
+   vale na linha toda. (Quem encolhe no toque é o rosto: no botão, a linha perderia o toque.) */
+.jogador-sala.eu { position: relative; }
+.list-group li .meu-rosto, .list-group li .meu-rosto:hover { flex: none; padding: 0; color: inherit; transform: none; }
+.meu-rosto::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.meu-rosto > span { position: relative; display: block; transition: transform 0.1s; }
+.meu-rosto:active > span { transform: scale(0.92); }
+.meu-rosto .av { display: block; }
+/* O papel da linha em volta do lápis. */
+.lapis { position: absolute; right: -0.4375rem; bottom: -0.3125rem; width: 1.25rem; height: 1.25rem; padding: 0.15625rem; border-radius: 50%; background: var(--creme); color: var(--silhueta); }
 .list-group li .tira-jogador { margin: -0.375rem -0.5rem -0.375rem 0; padding: 0.5rem; }   /* o dedo é maior que a lixeira */
 .extras-sala { display: flex; flex-direction: column; gap: 0.625rem; }
 .extras-sala .mode-card { cursor: pointer; }
@@ -3273,6 +3285,7 @@ html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .jogador-
     padding-bottom: 0;
 }
 html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .av { width: 1.8125rem; height: 1.8125rem; }
+html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(8)) .lapis { width: 1.0625rem; height: 1.0625rem; padding: 0.125rem; }
 
 /* ── Textos de espera e contagens ── */
 /* Avisos de espera numa pílula clara: o pé do deserto é escuro (cactos),
@@ -4023,11 +4036,17 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0.4375rem; }
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .jogador-sala { min-height: 2.875rem; padding: 0.25rem 0.75rem 0.25rem 0.375rem; font-size: 1.35rem; }
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .av { width: 2.125rem; height: 2.125rem; }
-    /* A estrela do anfitrião vai no canto do rosto, e o nome fica com a linha. */
+    /* A estrela do anfitrião fica à direita do nome, como nas outras telas, mais justa. Nas
+       colunas estreitas (iPhone SE), tudo na linha se aperta para o nome caber com ela. */
+    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .anfitriao { margin: 0 -0.25rem 0 -0.4375rem; font-size: 1.15rem; line-height: 1; letter-spacing: 0; }
+    @container (max-width: 18.75rem) {
+        html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .jogador-sala { gap: 0.5625rem; }
+        html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .av { width: 2rem; height: 2rem; }
+        html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .anfitriao { margin: 0 -0.4375rem 0 -0.375rem; font-size: 0.9375rem; }
+    }
+    /* A lixeira vai no canto do rosto, e o toque vale no rosto todo: do lado do nome, ela
+       não deixava ler quem era. */
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .jogador-sala { position: relative; }
-    html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .anfitriao { position: absolute; left: 1.6875rem; bottom: 0.25rem; width: 1.0625rem; height: 1.0625rem; display: grid; place-items: center; border-radius: 50%; background: var(--creme); font-size: 0.95rem; line-height: 1; }
-    /* A lixeira também, e aí o toque vale no rosto todo: do lado do nome, ela não
-       deixava ler quem era. */
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .tira-jogador { position: absolute; left: 0; top: 0; bottom: 0; width: 2.9375rem; margin: 0; padding: 0; }
     html:not(.ipad):not(.larga) #waiting-players-list:has(> :nth-child(5)) .tira-jogador svg { position: absolute; left: 1.5rem; bottom: 0.125rem; width: 1.3125rem; height: 1.3125rem; padding: 0.1875rem; border-radius: 50%; background: var(--creme); }
 
@@ -4074,24 +4093,31 @@ html.ipad .roles-reveal-final:has(.list-group > :nth-child(5)) h3.time-fora { ma
 /* Celular deitado, no site: o "Como jogar" fica só no menu e o botão das configurações, só
    com o nome, para a lista de jogadores ter lugar. */
 @media (max-height: 450px) {
-    html:not(.ipad):not(.larga) #screen-setup-players :is(.como-jogar, .resumo-sala) { display: none; }
-    html:not(.ipad):not(.larga) #screen-setup-players .linha-sala .btn { min-height: 2.25rem; font-size: 0.85rem; letter-spacing: 0.03em; }
-    html:not(.ipad):not(.larga) #screen-setup-players .action-row .btn { min-height: 2.75rem; font-size: 1rem; }
+    html:not(.ipad):not(.larga) :is(#screen-setup-players, #screen-online-waiting) :is(.como-jogar, .resumo-sala) { display: none; }
+    html:not(.ipad):not(.larga) :is(#screen-setup-players, #screen-online-waiting) .linha-sala .btn { min-height: 2.25rem; font-size: 0.85rem; letter-spacing: 0.03em; }
+    html:not(.ipad):not(.larga) :is(#screen-setup-players, #screen-online-waiting) .action-row :is(.btn, .aviso-espera) { min-height: 2.75rem; font-size: 1rem; }
+    html:not(.ipad):not(.larga) #screen-online-waiting .action-row .aviso-espera { padding: 0.25rem 0.5rem; font-size: 0.85rem; line-height: 1.15; }
 }
-/* E o "Quem é você?" se abre para os lados, como no computador: na coluna em pé as abas
-   ficavam uma por cima da outra e o "Continuar", fora da tela. (A largura deixa de fora o
-   celular em pé com o teclado aberto, que em alguns Androids também encurta a janela.) */
+/* E estas duas se abrem para os lados, como no computador. Na coluna em pé, no "Quem é
+   você?" as abas ficavam uma por cima da outra e o "Continuar", fora da tela; na sala de
+   espera, a lista sumia. (A largura deixa de fora o celular em pé com o teclado aberto,
+   que em alguns Androids também encurta a janela.) */
 @media (min-width: 560px) and (max-height: 560px) {
     html:not(.ipad):not(.larga) #app-container { overflow: visible; }
-    html:not(.ipad):not(.larga) #screen-online-profile:is(.active, .indo) {
+    html:not(.ipad):not(.larga) :is(#screen-online-profile, #screen-online-waiting):is(.active, .indo) {
         display: grid;
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-        align-content: center;
-        align-items: center;
         gap: 0.5rem 1.75rem;
         align-self: center;
         width: calc(min(100vw - 2.5rem - env(safe-area-inset-left) - env(safe-area-inset-right), 40rem) + 2.5rem);
     }
+    html:not(.ipad):not(.larga) #screen-online-profile:is(.active, .indo) { align-content: center; align-items: center; }
+    /* A sala: o código, os convites e os botões de um lado; do outro, a lista. */
+    html:not(.ipad):not(.larga) #screen-online-waiting:is(.active, .indo) { grid-template-rows: auto auto auto minmax(min-content, 1fr); row-gap: 0; }
+    html:not(.ipad):not(.larga) #screen-online-waiting > :is(.sala-rotulo, .codigo-sala) { margin-top: 0; }
+    html:not(.ipad):not(.larga) #screen-online-waiting > .codigo-sala { font-size: 2.1rem; }
+    html:not(.ipad):not(.larga) #screen-online-waiting > .setup-actions { align-self: end; margin-top: 0; }
+    html:not(.ipad):not(.larga) #waiting-players-list { grid-area: 1 / 2 / 5 / 3; margin-top: 2.5rem; }
     html:not(.ipad):not(.larga) #screen-online-profile > :is(.titulo-tela, .setup-actions) { grid-column: 1 / -1; margin: 0; }
     html:not(.ipad):not(.larga) #screen-online-profile .setup-actions { justify-self: center; width: min(100%, 22.5rem); padding-top: 0; }
     html:not(.ipad):not(.larga) #screen-online-profile .action-row .btn { min-height: 2.75rem; }

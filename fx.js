@@ -209,30 +209,31 @@ function recebeTela(tela) {
     ['display', 'position', 'margin', 'left', 'top', 'width', 'height', '--vai'].forEach(p => tela.style.removeProperty(p));
 }
 
-// ── A foto do canto da lista de salas e a figura do "Quem é você?" ──
-// São a mesma pessoa: a foto cresce do canto até o lugar da figura, ou encolhe de
-// volta, por cima de tudo. O resto das duas telas só se apaga e acende, parado
-// (.pelo-rosto, no style.css). `troca` muda a tela, com a direção 'rosto'.
+// ── A miniatura e a figura do "Quem é você?" ──
+// São a mesma pessoa: a miniatura (no canto da lista de salas ou na própria linha da
+// sala de espera) cresce até o lugar da figura, ou encolhe de volta, por cima de tudo.
+// O resto das duas telas só se apaga e acende, parado (.pelo-rosto, no style.css).
+// `troca` muda a tela, com a direção 'rosto'. `acha` devolve a miniatura, e não a própria,
+// porque a sala refaz a lista a cada mudança.
 let _voo = null;
-function voaRosto(troca) {
+function voaRosto(troca, acha) {
     if (_voo) _voo();
-    const foto = document.getElementById('btn-meu-rosto'), figura = document.getElementById('perfil-figura');
-    const abre = !!foto.offsetWidth;                   // está na lista: vai abrir o perfil
+    const foto = acha(), figura = document.getElementById('perfil-figura');
+    const abre = !document.querySelector('#screen-online-profile.active');
+    if (REDUCED_MOTION || !figura.animate || !foto) return troca();
     const de = (abre ? foto : figura).getBoundingClientRect();
-    if (REDUCED_MOTION || !figura.animate || !de.width) return troca();
+    if (!de.width) return troca();
     const voa = document.createElement('div'), copia = figura.cloneNode();
-    voa.className = 'rosto-voa';
+    voa.className = 'rosto-voa' + (foto.closest('.jogador-sala') ? ' da-sala' : '');
     copia.removeAttribute('id');
     copia.getContext('2d').drawImage(figura, 0, 0);
     voa.append(copia, document.createElement('i'), document.createElement('i'));
     const pousa = _voo = () => {
         _voo = null;
         voa.remove();
-        figura.classList.remove('voando');
-        foto.classList.remove('voando');
+        document.body.classList.remove('rosto-voando');
     };
-    figura.classList.add('voando');                    // as de verdade só aparecem no pouso
-    foto.classList.add('voando');
+    document.body.classList.add('rosto-voando');       // as de verdade só aparecem no pouso
     foto.style.animation = abre ? '' : 'none';
     const pe = () => document.querySelector('.screen.active > .setup-actions .btn').getBoundingClientRect().top;
     const antes = pe();
@@ -240,11 +241,11 @@ function voaRosto(troca) {
     const nova = document.querySelector('.screen.active').classList;
     nova.add('pe-parado');
     if (Math.abs(pe() - antes) > 1) nova.remove('pe-parado');
-    // A foto do canto é posta pela própria lista (salas.js), logo depois da troca.
+    // A do canto é posta pela própria lista (salas.js), logo depois da troca.
     queueMicrotask(() => {
-        const para = (abre ? figura : foto).getBoundingClientRect();
+        const alvo = abre ? figura : acha(), para = alvo && alvo.getBoundingClientRect();
         if (_voo !== pousa) return;
-        if (!para.width) return pousa();
+        if (!para || !para.width) return pousa();
         const grande = abre ? para : de, pequena = abre ? de : para, k = pequena.width / grande.width;
         Object.assign(voa.style, { left: grande.left + 'px', top: grande.top + 'px', width: grande.width + 'px', height: grande.height + 'px' });
         voa.style.setProperty('--k', k);

@@ -13,6 +13,8 @@ Saloon completo (offline + online) com o Modo Party integrado.
   salas (salas.js): busca por nome, país ou código, a bandeira do país do anfitrião e o botão de criar.
 - Toda sala nasce fechada (só entra quem tem o código). O anfitrião abre nas configurações
   da partida, e aí ela aparece na lista enquanto espera gente.
+- Na sala de espera, o rosto da própria linha (o que tem um lápis) abre o "Quem é você?" para trocar
+  o personagem ou o nome. Os outros veem quando a pessoa toca em "Pronto".
 - Bandeiras em images/bandeiras (country-flag-icons, licença MIT).
 
 ## Modo Party

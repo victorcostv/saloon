@@ -186,10 +186,11 @@ const Personagem = (() => {
         };
         function muda(novo, semOpcoes) {
             codigo = novo;
-            pinta(grande, codigo).catch(() => {});
+            const pintou = pinta(grande, codigo).catch(() => {});
             marca();
             if (!semOpcoes) pintaOpcoes();
             aoMudar(codigo);
+            return pintou;
         }
 
         abas.onclick = (e) => {
@@ -221,7 +222,7 @@ const Personagem = (() => {
         setTimeout(() => PARTES.forEach((p, i) => {
             for (let n = 0; n < OPCOES; n++) Promise.all(camadas(troca(codigo, i, n)).map(peca)).catch(() => {});
         }), 1200);
-        return { marca, poe: muda };
+        return { marca, poe: muda, codigo: () => codigo };
     }
 
     return { PARTES, PADRAO, valido, sorteia, antigo, pinta, img, editor };

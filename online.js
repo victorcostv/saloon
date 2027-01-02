@@ -539,9 +539,12 @@ async function joinRoomByCode(code, pelaLista) {
                 });
                 if (!sim) return;
                 await comPrazo(banco().ref('rooms/' + code + '/players/' + nome + '/id').set(MEU_ID));
+                // No outro aparelho pode estar outro personagem: vale o que a mesa conhece.
+                onlineProfile.avatar = eu.avatar || onlineProfile.avatar;
+                onlineProfile.look = eu.look || '';
+            } else if (eu.look !== onlineProfile.look) {
+                await comPrazo(gravaPersonagem(code));
             }
-            onlineProfile.avatar = eu.avatar || onlineProfile.avatar;
-            onlineProfile.look = eu.look || '';
             return entraNaSala(code);
         }
         if (sala.status !== 'waiting') return avisar(t('match_started'));
@@ -576,8 +579,84 @@ function abrePerfil(rotulo, depois, volta = irParaInicio, direcao) {
 const mostraSalas = () => showScreen('screen-online-lobby', 'volta');
 // Entre o perfil e a lista a figura encolhe até o canto; pelo rosto no canto, ela
 // cresce de volta.
-const salasPeloRosto = () => voaRosto(() => showScreen('screen-online-lobby', 'rosto'));
-const perfilPeloRosto = () => voaRosto(() => abrePerfil('done', salasPeloRosto, salasPeloRosto, 'rosto'));
+const rostoNoCanto = () => document.getElementById('btn-meu-rosto');
+const salasPeloRosto = () => voaRosto(() => showScreen('screen-online-lobby', 'rosto'), rostoNoCanto);
+const perfilPeloRosto = () => voaRosto(() => abrePerfil('done', salasPeloRosto, salasPeloRosto, 'rosto'), rostoNoCanto);
+
+// ── O perfil na sala de espera ──
+// O rosto da própria linha também abre o "Quem é você?". Para os outros, o que mudou
+// aparece no "Pronto".
+let editorDoPerfil = null;   // Personagem.editor
+let nomeNovo = '';           // pedido à sala, que ainda não respondeu
+let pedidoDeNome = null;     // e a resposta dela: true, ou false se recusou
+const rostoNaSala = () => document.querySelector('#waiting-players-list .meu-rosto');
+const salaPeloRosto = () => voaRosto(() => showScreen('screen-online-waiting', 'rosto'), rostoNaSala);
+
+async function perfilNaSala() {
+    await perfilComoNaSala();
+    voaRosto(() => abrePerfil('done', null, () => perfilComoNaSala().then(salaPeloRosto), 'rosto'), rostoNaSala);
+}
+
+// O perfil volta a ser o que a sala mostra: o que não teve "Pronto" não vale.
+async function perfilComoNaSala() {
+    const eu = salaAtual.players[onlineProfile.name], look = eu.look || '';
+    document.getElementById('online-name-input').value = eu.name;
+    if (Personagem.valido(look) && editorDoPerfil.codigo() !== look) await editorDoPerfil.poe(look);
+    Object.assign(onlineProfile, { avatar: eu.avatar, look });
+}
+
+// O "Pronto" na sala.
+async function mudaNaSala(nome) {
+    const code = currentRoom;
+    if (!nomeNovo && nome === onlineProfile.name) {
+        gravaPersonagem(code, true);
+        guardaSessao();
+        guardaPerfil();
+        return salaPeloRosto();
+    }
+    if (!nomeNovo) pedidoDeNome = pedeNome(code, nome);   // um toque a mais espera a mesma resposta
+    const mudou = await comPrazo(pedidoDeNome).catch(() => null);
+    // Enquanto isso a partida pode ter começado, ou a pessoa ter saído da sala.
+    if (currentRoom !== code || !document.querySelector('#screen-online-profile.active')) return;
+    if (mudou) salaPeloRosto();
+    else avisar(mudou === null ? t('no_connection') : t('name_taken', { name: nome }));
+}
+
+// O nome é a chave do jogador na sala: trocar de nome é mudar a ficha de lugar, de uma
+// vez só, e a sala recusa se já tiver alguém com ele.
+function pedeNome(code, nome) {
+    const { name: de, avatar, look } = onlineProfile;
+    nomeNovo = nome;
+    return banco().ref('rooms/' + code).transaction(s => {
+        if (!s) return s;
+        const eu = s.players && s.players[de];
+        if (s.status !== 'waiting' || !eu || eu.id !== MEU_ID || s.players[nome]) return;
+        delete s.players[de];
+        s.players[nome] = Object.assign(eu, { name: nome, avatar, look: look || null });
+        if (eu.isHost) Object.assign(s, { host: nome, hostAvatar: avatar });
+        return s;
+    }, undefined, false).then(r => {
+        if (r.committed && nomeNovo && currentRoom === code) assumeNome();
+        return r.committed;
+    }).finally(() => { nomeNovo = ''; });
+}
+function assumeNome() {
+    onlineProfile.name = nomeNovo;
+    nomeNovo = '';
+    guardaSessao();
+    guardaPerfil();
+}
+
+// O personagem de agora vai para a ficha deste jogador. `logo`: aparece neste aparelho
+// sem esperar o banco (só com a sala já escutada, senão ele apagaria a ficha por um instante).
+function gravaPersonagem(code, logo = false) {
+    const { name, avatar, look } = onlineProfile;
+    return banco().ref('rooms/' + code + '/players/' + name).transaction(p => {
+        if (!p) return p;
+        if (p.id !== MEU_ID) return;
+        return Object.assign(p, { avatar, look: look || null });
+    }, undefined, logo).catch(() => {});
+}
 
 // Entra e, se não der, volta para a lista. Com o nome ocupado, fica no perfil
 // para a pessoa trocar e tentar de novo a mesma sala.
@@ -598,9 +677,18 @@ function entraNaSala(code) {
     limpaHash();
     showHamburger();
     document.getElementById('room-code-display').innerText = code;
-    escutaSala(code, sala => {
+    let ultima = null;
+    const mudou = (sala) => {
+        ultima = sala;
         if (!sala || !sala.status) return salaSumiu(t('room_closed'));
-        const eu = sala.players && sala.players[onlineProfile.name];
+        const fichas = sala.players || {};
+        if (nomeNovo && !fichas[onlineProfile.name]) {
+            if ((fichas[nomeNovo] || {}).id === MEU_ID) assumeNome();
+            // Nem o nome antigo nem o novo: a troca chega em dois pedaços, ou tiraram este
+            // jogador. Quem diz é a resposta do pedido.
+            else return pedidoDeNome.catch(() => false).then(ok => { if (!ok && ultima === sala && currentRoom === code) mudou(sala); });
+        }
+        const eu = fichas[onlineProfile.name];
         if (!eu) return salaSumiu(t('removed_from_room'));
         if (eu.id && eu.id !== MEU_ID) return salaSumiu(t('replaced_device'));
         // O anfitrião ligou o Modo Party pelo site (só dá na sala de espera):
@@ -619,10 +707,13 @@ function entraNaSala(code) {
             faseAtual = fase;
             vivo = {};
             limpaRelogios();
+            // Começou com alguém ainda se arrumando: vale o que já estava montado.
+            if (de && de.startsWith('waiting') && (eu.look || '') !== onlineProfile.look) gravaPersonagem(code);
             rota(code, sala, de);
         }
         aoVivo(code, sala);
-    });
+    };
+    escutaSala(code, mudou);
 }
 
 // Sair por vontade própria. No meio da partida a vaga continua na sala
@@ -927,6 +1018,8 @@ function mostraSalaDeEspera(code, sala) {
     showScreen('screen-online-waiting');
 }
 
+const LAPIS_SVG = '<svg class="lapis" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+    + '<path d="M2.6 21.4 4.9 14.9l7.8-7.8 4.2 4.2-7.8 7.8zM14 5.8l1.5-1.5a3 3 0 0 1 4.24 0 3 3 0 0 1 0 4.24L18.2 10z"/></svg>';
 function renderSalaDeEspera(sala) {
     const jogadores = jogadoresDe(sala);
     const anfitriao = souAnfitriao();
@@ -944,8 +1037,11 @@ function renderSalaDeEspera(sala) {
     // Numa sala aberta entra gente que o anfitrião não conhece: ele pode tirar.
     const tira = (p) => (anfitriao && (sala.aberta || p.daLista)
         ? `<button type="button" class="tira-jogador" data-nome="${esc(p.name)}" aria-label="${esc(t('remove_player'))}">${TRASH_SVG}</button>` : '');
+    // O rosto da própria linha, com um lápis, abre o "Quem é você?" (perfilNaSala).
+    const rosto = (p) => `<img class="av" ${Personagem.img(p)} alt="">`, souEu = (p) => p.name === onlineProfile.name;
     ul.innerHTML = jogadores.map(p =>
-        `<li class="jogador-sala"><img class="av" ${Personagem.img(p)} alt="">`
+        `<li class="jogador-sala${souEu(p) ? ' eu' : ''}">`
+        + (souEu(p) ? `<button type="button" class="meu-rosto" aria-label="${esc(t('profile_title'))}"><span>${rosto(p)}${LAPIS_SVG}</span></button>` : rosto(p))
         + `<span class="nome">${esc(p.name)}</span>${p.isHost ? '<span class="anfitriao">★</span>' : tira(p)}</li>`).join('');
 
     const n = jogadores.length;
@@ -1878,7 +1974,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Perfil: nome e personagem do último jogo já vêm preenchidos.
     const perfil = guarda.le('saloon-perfil') || {};
     if (perfil.name) $('online-name-input').value = onlineProfile.name = limpaNome(perfil.name);
-    Personagem.editor(perfil.look, usaPersonagem);
+    editorDoPerfil = Personagem.editor(perfil.look, usaPersonagem);
 
     // O Enter do teclado só fecha o teclado: a pessoa pode pôr o nome primeiro
     // e arrumar o personagem depois. Quem segue é o botão.
@@ -1891,6 +1987,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const nome = limpaNome(campo.value);
         campo.value = nome;
         if (!nome) return avisar(t('fill_name'));
+        if (currentRoom && !isScreenDevice) return mudaNaSala(nome);
         onlineProfile.name = nome;
         guardaPerfil();
         // Quem veio pelo QR não passou pela tela inicial: a música começa aqui.
@@ -1906,6 +2003,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('waiting-players-list').addEventListener('click', (e) => {
         const b = e.target.closest('.tira-jogador');
         if (b) tiraJogador(b.dataset.nome);
+        else if (e.target.closest('.meu-rosto')) perfilNaSala();
     });
 
     // Configurações da partida
